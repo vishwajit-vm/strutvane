@@ -17,11 +17,13 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-11-30, ~13:30 IST — ▶ working; the lead's cap: 80% weekly)
+## 0. Live status dashboard (updated 2026-11-30, ~19:45 IST — ▶ working; the lead's cap: 85% weekly)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
-> **▶ 2026-11-30 ~13:30 IST:** the personal identity is back (identity-check exit 0). All the work from 25–29 Nov is now **committed and pushed**: 11 public branches on GitHub, 9 security branches in the private repo. Next: coordinator 3× gates, then merges and releases, until 80% weekly usage.
+> **▶ 2026-11-30 ~19:45 IST:** released today: framework 0.2.0-next.4, auth 0.2.0-next.3 + next.4, ui 0.2.0-next.2; create-strutvane 0.2.0-next.5 staged (the last step before `npm create strutvane` works end to end). Skeleton v2 merged. `main` protected in 53 repos.
+>
+> **Earlier, ~13:30 IST:** the personal identity is back (identity-check exit 0). All the work from 25–29 Nov is now **committed and pushed**: 11 public branches on GitHub, 9 security branches in the private repo. Next: coordinator 3× gates, then merges and releases, until 80% weekly usage.
 > - **Live as `latest`:** framework 0.2.0-next.2 · auth 0.2.0-next.2 · redis 0.2.0-next.1 · health 0.2.0-next.1 · ui, design-crisp, design-vivid 0.2.0-next.1 · social-login, strutvane 0.2.0-next.0.
 > - **Copyright** is Vishwajit Mall (#136).
 
@@ -37,7 +39,7 @@ This section is updated at every milestone and before every stop, together with 
 ### 0.1 Overall progress
 | Measure | Value |
 |---|---|
-| Release 0.2 (full flow) | **~90% done.** Left: coordinator 3× gates, the framework merges, the installer release, the demo acceptance re-run |
+| Release 0.2 (full flow) | **~97% done.** Left: the lead approves create-strutvane 0.2.0-next.5, then the demo acceptance from npm |
 | Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **~60%.** All built and pushed; tests agent-reported; not merged or released |
 | Add-ons (log-viewer, files, search, import-export, charts) | **~65%.** Built with security fixes; backed up privately until released |
 | Released on npm (v2) | **9 packages live as `latest`** |
@@ -48,22 +50,22 @@ This section is updated at every milestone and before every stop, together with 
 
 | Package | Branch (head) | Tests | Pushed | Released | Overall | |
 |---|---|---|---|---|---|---|
-| framework 0.2 core | main | 3,221 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.2 | 90% | 🟡 |
-| framework demo fixes | `v2/app-runtime` 5252e94 · `v2/data-crud` 89367bc | 3,796 / 3,286 ×3 | ✅ | ⬜ | 75% | 🔧 |
-| framework #132 env / databases | `v2/env-connections` df4c3ca | 3,713 ×3 | ✅ | ⬜ | 70% | 🔧 |
+| framework 0.2 core | main | 4,354 + CI 3× all OS (coordinator) | ✅ | ✅ 0.2.0-next.4 | 95% | 🟡 |
+| framework demo fixes | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
+| framework #132 env / databases | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
 | framework queues | `v2/queues` 3ff0241 | 3,492 ×3 | ✅ | ⬜ | 70% | 🔧 |
 | framework mail + notifications | `v2/mail` 3448f2a | 3,411 ×3; with notifications 3,556 ×1 | ✅ | ⬜ | 60% | 🔧 |
 | framework scheduler | `v2/scheduler` 214b9e1 | 3,501 ×3 | ✅ | ⬜ | 65% | 🔧 |
 | framework cache | `v2/cache` 62c8e3f | 3,436 ×1 | ✅ | ⬜ | 55% | 🔧 |
-| auth | `fix/hardening-2` 8c64802 (private) | 962 ×3 + 70 | 🔒 private | ✅ 0.2.0-next.2 | 90% | 🟡 |
-| ui | `fix/demo` 379dc79 | 583 ×3 | ✅ | ✅ 0.2.0-next.1 | 90% | 🟡 |
+| auth | main (auth#6, #9) | 1,016 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
+| ui | main (ui#5) | 583 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.2 | 100% | ✅ |
 | design-crisp, design-vivid | main | 106 / 233 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | redis | main | 80 + 154 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | health | main | 190 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | strutvane (npx) | main | 116 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.0 | 100% | ✅ |
 | social-login | `fix/hardening-2026-11-20` 35a9da1 (private) | 3× | 🔒 private | ✅ 0.2.0-next.0 | 90% | 🟡 |
-| create-strutvane (installer) | `release/0.2.0-next.3` de58891 | 569 | ✅ | 🟡 v1 only | 75% | 🟡 |
-| skeleton | `fix/tenant-role-scopes` da1b1d3 | 76 ×3 | ✅ | n/a | 90% | 🟡 |
+| create-strutvane (installer) | main (create-strutvane#4) | 576 ×3 (coordinator) | ✅ | 🟡 0.2.0-next.5 staged | 95% | 🟡 |
+| skeleton | main (skeleton#1) | 82 ×3 + e2e 12/12 (coordinator) | ✅ | n/a | 100% | ✅ |
 | tooling | `feat/release-hygiene` ecdd069 (private) | 212 ×3 (coordinator) | 🔒 private | n/a | 90% | 🟡 |
 | docs site | `docs/framework-0.2` | build not checked | ✅ | live (Pages) | 60% | 🟡 |
 | log-viewer | `v2/log-viewer` d1139fe (private) | 289 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
