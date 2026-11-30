@@ -7,7 +7,8 @@
 // `packages/` in one go:
 //   1. the version on the repo's `main` (what the release workflow stages),
 //   2. the registry's `latest` and `next` dist-tags (what `npm install` really gets),
-//   3. whether the repo's release script is the one that stages to `latest` (tooling 14c0922+).
+//   3. whether the repo's release script is the one that stages to `latest` (tooling 14c0922+),
+//   4. whether a leftover `next` dist-tag points at an older version (the `npm i <pkg>@next` trap).
 //
 // Note: the npmjs.com WEBSITE can show an older version for a while after an approval because the
 // site caches package pages. The registry (checked here) is what `npm install` uses.
@@ -43,6 +44,8 @@ async function distTags(name) {
 }
 
 const rows = []
+/** Packages whose `next` dist-tag points at a version other than `latest`. */
+const staleTags = []
 let problems = 0
 for (const dir of readdirSync(PACKAGES).sort()) {
   const repo = join(PACKAGES, dir)
@@ -61,7 +64,15 @@ for (const dir of readdirSync(PACKAGES).sort()) {
   else if (latest.startsWith('0.0.0-reserved')) state = 'not released yet (name reserved)'
   else state = `main is ${pkg.version}: release pending or not approved`
   if (!ignored && !scriptOk) state += '; OLD release script (would stage to next)'
-  if (!ignored && (!scriptOk || (latest !== pkg.version && !latest.startsWith('0.0.0-reserved')))) problems++
+  // A `next` tag that isn't `latest` is a trap: `npm i <pkg>@next` (or an old install command in a
+  // blog post or chat) gets an OLDER version. Since #131 every release goes to `latest`, so the tag
+  // is only a leftover; the fix is removing it (needs the lead's npm login and 2FA).
+  const staleNext = !ignored && tags.next !== undefined && tags.next !== latest
+  if (staleNext) {
+    state += `; STALE next tag (${tags.next}): remove it`
+    staleTags.push(pkg.name)
+  }
+  if (!ignored && (staleNext || !scriptOk || (latest !== pkg.version && !latest.startsWith('0.0.0-reserved')))) problems++
   rows.push([pkg.name, dir, pkg.version, latest, tags.next ?? '—', state])
 }
 
@@ -71,4 +82,8 @@ const line = (r) => r.map((c, i) => String(c).padEnd(widths[i])).join('  ')
 process.stdout.write(`${line(head)}\n${widths.map((w) => '-'.repeat(w)).join('  ')}\n`)
 for (const r of rows) process.stdout.write(`${line(r)}\n`)
 process.stdout.write(problems ? `\n${problems} package(s) need attention.\n` : '\nOK: every released package installs its newest version by default.\n')
+if (staleTags.length > 0) {
+  process.stdout.write('\nRemove the stale `next` tags (needs your npm login and 2FA):\n')
+  for (const name of staleTags) process.stdout.write(`  npm dist-tag rm ${name} next\n`)
+}
 process.exitCode = problems ? 1 : 0
