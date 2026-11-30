@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-11-30 ~20:45 IST: account A — stopped by the lead ("stop now, push everything"); 0.2 core train fully live
+- Live today: framework 0.2.0-next.4, auth 0.2.0-next.3 → next.4, ui 0.2.0-next.2, **create-strutvane 0.2.0-next.5** (the v2 installer; `npm create strutvane` no longer gets the placeholder). Skeleton v2 on `main`. Stale `next` tags removed (lead).
+- Pushed: framework `release/0.3` f3a080c (WIP, untested). Security branches (charts, import-export, search, files, log-viewer, social-login, health, redis, tooling release-hygiene) backed up privately by `backup-private.mjs`.
+- Stopped: the 0.3 integration agent (mid-gate) and the demo run (mid-`npm install`); their containers/processes were removed. No agents, crons or test containers left.
+- Next session: §1, then (1) demo acceptance from `npm create strutvane@latest demo -- --db sqlite --no-docker --yes` (+ start, sign in, UI), (2) finish `release/0.3` (NEXT.md there), (3) add-on releases, (4) a local secrets pre-check so fake test credentials are marked before the first commit.
+
 ### 2026-11-30 ~19:45 IST: account A — 0.2 core train released; installer staged (cap 85% weekly; at 77%)
 - Released (lead approved): framework 0.2.0-next.4, auth 0.2.0-next.3 + next.4, ui 0.2.0-next.2. Staged: create-strutvane 0.2.0-next.5. Skeleton v2 on `main`. All through PRs (now mandatory: "Protect main" ruleset in 53 repos).
 - Verified by re-running: framework 4,354 (+ CI 3x all OS), auth 1,007 / 1,016 x3, ui 583 x3, skeleton 82 x3 + end-to-end 12/12, installer 576 x3, tooling 148 x3.
