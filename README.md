@@ -15,7 +15,7 @@ Declare models as fields and types, run one command, and get migrations, a secur
 </div>
 
 > [!NOTE]
-> **Phase 0 (foundations) is complete; Phase 1 is next.** This repository holds the technical blueprint, the decision records (ADRs 0001–0019), the RFCs and the results of the nine Phase 0 [spikes](spikes/) (419 tests). Shared tooling, the [docs site](https://vishwajit-vm.github.io/strutvane-docs/) and the `@strutvane/contracts` v0 draft are built and tested. Nothing is released on npm yet: the packages there are name placeholders. How the project is run: [GOVERNANCE.md](GOVERNANCE.md).
+> **Phase 0 (foundations) is complete; Phase 1 is next.** This repository holds the technical blueprint, the decision records (ADRs 0001–0019), the RFCs and the results of the nine Phase 0 [spikes](spikes/) (419 tests). Shared tooling, the [docs site](https://strutvane-docs.vercel.app/) and the `@strutvane/contracts` v0 draft are built and tested. Nothing is released on npm yet: the packages there are name placeholders. How the project is run: [GOVERNANCE.md](GOVERNANCE.md).
 
 ## The idea
 
@@ -53,7 +53,7 @@ export default defineModel('Invoice', {
 | `@strutvane/devkit` | [strutvane-devkit](https://github.com/vishwajit-vm/strutvane-devkit) | SDK for installers, generators, plugins |
 | `create-strutvane` | [create-strutvane](https://github.com/vishwajit-vm/create-strutvane) | `npm create strutvane@next` |
 | *(internal)* | [strutvane-tooling](https://github.com/vishwajit-vm/strutvane-tooling) | Shared configs, CI/release workflows, config sync |
-| *(docs site)* | [strutvane-docs](https://github.com/vishwajit-vm/strutvane-docs) | Friendly public documentation ([live site](https://vishwajit-vm.github.io/strutvane-docs/)) |
+| *(docs site)* | [strutvane-docs](https://github.com/vishwajit-vm/strutvane-docs) | Friendly public documentation ([live site](https://strutvane-docs.vercel.app/), mirror on [GitHub Pages](https://vishwajit-vm.github.io/strutvane-docs/)) |
 
 **Planned next:** `notify`, `files`, `payments`, `billing`, `logs`, `reports`, `analytics`, `search`, `realtime`, `i18n`.
 

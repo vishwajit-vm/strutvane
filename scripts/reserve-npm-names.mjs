@@ -84,7 +84,7 @@ for (const [id, repo] of Object.entries(PACKAGES)) {
           description: 'Reserved name for a planned Strutvane package. Not built yet: do not install.',
           license: 'MIT',
           repository: { type: 'git', url: `git+https://github.com/${ORG}/${repo}.git` },
-          homepage: 'https://vishwajit-vm.github.io/strutvane-docs/',
+          homepage: 'https://strutvane-docs.vercel.app/',
           files: ['README.md'],
           publishConfig: { access: 'public', tag: 'reserved' },
         },

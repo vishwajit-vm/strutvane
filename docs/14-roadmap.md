@@ -29,7 +29,7 @@
 | `tooling` repo: canonical configs, CI/release workflows (SHA-pinned, trusted publishing, release gated by `RELEASE_ENABLED`), sync with repo profiles + drift check, shared ecosystem memory | ✅ Done. CI green on 3 OS × Node 24/26 |
 | CodeQL code scanning (extended suite) on repos with code | ✅ Enabled 2026-11-14 |
 | Local workspace setup script ([scripts/setup-workspace.mjs](../scripts/setup-workspace.mjs)) | ✅ Done (clone/check/pull, never destructive) |
-| Docs site (Astro Starlight, friendly, GitHub Pages) | ✅ Live at https://vishwajit-vm.github.io/strutvane-docs/ |
+| Docs site (Astro Starlight, friendly; Vercel, GitHub Pages mirror) | ✅ Live at https://strutvane-docs.vercel.app/ |
 | `@strutvane/contracts` v0: implemented, 18 tests incl. type tests, 100% coverage, publint clean | ✅ Done, CI green; not released (by design) |
 | Spike 1: model → migration diff ([ADR-0009](adr/0009-migration-engine-owns-rename-resolution.md)) | ✅ PG + SQLite. MySQL is still to do. |
 | Spike 4: policy predicate → SQL ([ADR-0008](adr/0008-policy-predicates-two-valued-semantics.md)) | ✅ |

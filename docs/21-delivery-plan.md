@@ -139,7 +139,7 @@ The dates assume the current plan: about **35 agent-hours a week**, using the we
    - staged npm release.
 4. **The coordinator re-runs every check itself.** An agent's report is never accepted on its own.
 5. **Merge into `main` in release order**, framework first. The release workflow then **stages** the version on npm. The project lead approves it with 2FA, and only then does it go live.
-6. **Docs are the spec.** The live docs (https://vishwajit-vm.github.io/strutvane-docs/) describe what the code must do. Any difference is a bug, fixed either in the code or through a recorded decision.
+6. **Docs are the spec.** The live docs (https://strutvane-docs.vercel.app/) describe what the code must do. Any difference is a bug, fixed either in the code or through a recorded decision.
 
 ### 2.3 How the work is run
 - Several AI agents work **in parallel**, each on its own package and branch, so they never edit the same files.
@@ -358,7 +358,7 @@ gantt
 ---
 
 ## 9. Where to look
-- Live docs: https://vishwajit-vm.github.io/strutvane-docs/
+- Live docs: https://strutvane-docs.vercel.app/ (mirror: https://vishwajit-vm.github.io/strutvane-docs/)
 - Blueprint: `docs/18-v2-blueprint.md`
 - Production rules: `docs/19-production-readiness.md`
 - Laravel parity: `docs/20-laravel-parity.md`
