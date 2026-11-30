@@ -34,8 +34,8 @@
  * <repo> is a folder name under packages/ (framework, auth, create-strutvane, …) or `hub`.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { existsSync, readdirSync, realpathSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 /** Thrown for user mistakes; the CLI prints the message (which says how to fix it) and exits 1. */
@@ -70,13 +70,24 @@ function gitOrThrow(cwd, ...args) {
   }
 }
 
-/** Compare two filesystem paths the way the OS does (Windows paths are case-insensitive). */
-export function samePath(a, b) {
-  const norm = (p) => {
-    const r = resolve(p)
-    return process.platform === 'win32' ? r.toLowerCase() : r
+/**
+ * A path in its one canonical spelling: absolute, symlinks and Windows 8.3 short names
+ * (`VISHWA~1`) expanded, lower-cased on Windows. git prints long names while `os.tmpdir()` and
+ * some shells give short ones, so a plain string compare would call one folder two folders.
+ */
+function canonical(p) {
+  let r = resolve(p)
+  try {
+    r = realpathSync.native(r)
+  } catch {
+    // The folder may not exist (a pruned worktree); compare the resolved spelling instead.
   }
-  return norm(a) === norm(b)
+  return process.platform === 'win32' ? r.toLowerCase() : r
+}
+
+/** Compare two filesystem paths the way the OS does. */
+export function samePath(a, b) {
+  return canonical(a) === canonical(b)
 }
 
 /**
@@ -162,6 +173,8 @@ export function inspectRepo(repo) {
     return {
       name,
       folder: wt?.path ?? null,
+      // git always lists the main folder first, so this needs no path comparison.
+      inMainFolder: wt !== undefined && wt === worktrees[0],
       dirty: wt ? dirtyCount(wt.path) : 0,
       remote,
       unpushed: upstream === '' || /ahead/.test(track),
@@ -186,15 +199,16 @@ export function inspectRepo(repo) {
 function printRepo({ repo, branches }, hub) {
   console.log(`\n${repo.name}`)
   for (const b of branches) {
-    const where = b.folder === null ? '(no folder: open it to work on it)' : samePath(b.folder, repo.dir) ? '(main folder)' : relativeTo(hub, b.folder)
+    const where = b.folder === null ? '(no folder: open it to work on it)' : b.inMainFolder ? '(main folder)' : relativeTo(hub, b.folder)
     const flags = [b.remote, b.dirty ? `${b.dirty} uncommitted` : '', b.merged ? 'merged into main' : ''].filter(Boolean).join(', ')
     console.log(`  ${b.name.padEnd(34)} ${where.padEnd(48)} ${flags}`)
   }
 }
 
+/** `path` relative to the hub with forward slashes, or the full path when it lives elsewhere. */
 function relativeTo(hub, path) {
-  const rel = resolve(path).slice(resolve(hub).length + 1)
-  return samePath(join(hub, rel), path) ? rel.replaceAll('\\', '/') : path
+  const rel = relative(canonical(hub), canonical(path))
+  return rel === '' || rel.startsWith('..') || isAbsolute(rel) ? path : rel.replaceAll('\\', '/')
 }
 
 /**
@@ -243,7 +257,8 @@ export function closeBranch(repo, branch) {
   const worktrees = parseWorktrees(git(repo.dir, 'worktree', 'list', '--porcelain') ?? '')
   const wt = worktrees.find((w) => w.branch === branch)
   if (wt === undefined) throw new UsageError(`${repo.name}: no folder holds ${branch}; nothing to close.`)
-  if (samePath(wt.path, repo.dir)) throw new UsageError(`${branch} is in ${repo.name}'s main folder, which is never removed.`)
+  // git lists the main folder first; checking position (not path spelling) can't be fooled.
+  if (wt === worktrees[0] || samePath(wt.path, repo.dir)) throw new UsageError(`${branch} is in ${repo.name}'s main folder, which is never removed.`)
   if (wt.prunable) {
     gitOrThrow(repo.dir, 'worktree', 'prune')
     return { path: wt.path }
