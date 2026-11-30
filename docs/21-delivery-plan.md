@@ -17,18 +17,13 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-11-21, ~20:25 IST — ⏸ stopped at 89% weekly usage)
+## 0. Live status dashboard (updated 2026-11-30, ~13:30 IST — ▶ working; the lead's cap: 80% weekly)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
-> **⏸ Stopped 2026-11-21, ~20:25 IST** at **89%** weekly usage (the lead: build until 90%). It resets on 25 Nov.
-> - **Framework 0.2.0-next.2 is now LIVE.**
-> - The two high auth fixes are done (local branch, release next).
-> - The release-pipeline split is verified 3× (212 tests); it waits for the lead's `npm-release` environment steps.
-> - **Live on npm as `latest`:** framework 0.2.0-next.1, ui, auth, design-crisp, design-vivid (0.2.0-next.1), redis, strutvane (npx), health and social-login (0.2.0-next.0).
-> - **Security reviews of all 17 packages are done** (decision #134). No critical findings; the high findings are being fixed on local branches, and the details are in the private findings file only.
-> - **The demo app does not run end to end yet:** 10 blockers (`C:\personal_projects\strutvane-demo\ACCEPTANCE.md`), with three fix branches started.
-> - **Pushed:** every feature and demo branch. **Local only, on purpose:** the `fix/hardening-2026-11-20` branches and tooling `feat/release-hygiene`, because a public fix would point at a live weakness before its release.
+> **▶ 2026-11-30 ~13:30 IST:** the personal identity is back (identity-check exit 0). All the work from 25–29 Nov is now **committed and pushed**: 11 public branches on GitHub, 9 security branches in the private repo. Next: coordinator 3× gates, then merges and releases, until 80% weekly usage.
+> - **Live as `latest`:** framework 0.2.0-next.2 · auth 0.2.0-next.2 · redis 0.2.0-next.1 · health 0.2.0-next.1 · ui, design-crisp, design-vivid 0.2.0-next.1 · social-login, strutvane 0.2.0-next.0.
+> - **Copyright** is Vishwajit Mall (#136).
 
 **Definitions:**
 - **Built:** the code is written.
@@ -42,58 +37,59 @@ This section is updated at every milestone and before every stop, together with 
 ### 0.1 Overall progress
 | Measure | Value |
 |---|---|
-| Release 0.2 (full flow) | **~70% done.** The demo acceptance found 10 cross-package blockers that each package's own tests missed, so about 30–35 agent-hours are left |
-| Released on npm (v2) | **9 packages live as `latest`**; framework 0.2.0-next.2 staged |
-| Security | 5 reviews over 17 packages (2026-11-20). High findings: auth ×2, release pipeline, Postgres runtime role, and 2 in unreleased add-ons. All are being fixed or are tracked |
-| Tests verified by the coordinator (2026-11-20) | framework `v2/gaps` **3,221** (3×) · redis 56 + 127 integration (3×) · npx 116 (3×) · health 149 · auth 864 + 64 (11-19) |
+| Release 0.2 (full flow) | **~90% done.** Left: coordinator 3× gates, the framework merges, the installer release, the demo acceptance re-run |
+| Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **~60%.** All built and pushed; tests agent-reported; not merged or released |
+| Add-ons (log-viewer, files, search, import-export, charts) | **~65%.** Built with security fixes; backed up privately until released |
+| Released on npm (v2) | **9 packages live as `latest`** |
+| Not started | dashboards, activity-log, settings, inspector |
 
-### 0.2 ✅ Done list (2026-11-20)
-| Item | State |
-|---|---|
-| Framework 0.2 gaps: extension points, storage, `make:*`, model events | ✅ verified 3×, merged, **staged as 0.2.0-next.2** (waiting for approval) |
-| `@strutvane/redis` 0.2.0-next.0 | ✅ **live** |
-| `strutvane` (npx guard) 0.2.0-next.0, macOS fix | ✅ **live** |
-| `@strutvane/health` 0.2.0-next.0 | ✅ **live** |
-| `@strutvane/social-login` 0.2.0-next.0 | ✅ **live** (with a security fix pending: don't combine it with auth yet) |
-| `scripts/npm-latest-check.mjs`; the release script synced into charts, import-export and search | ✅ |
-| Decisions #132 (every `.env` key, several DBs), #133 (changelogs, versioning, releases), #134 (security for every package) | ✅ recorded |
+### 0.2 Package status (2026-11-30)
+✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Test numbers are *(agent-reported)* unless marked (coordinator).
 
-### 0.3 ⏸ In progress (stopped; WIP committed)
-| Work | Branch (head) | State |
-|---|---|---|
-| **auth security fixes** (high ×2 first) | auth `fix/hardening-2026-11-20` da3c6f5 (**local**) | high ×2 **done** (883 + 64, agent-reported); coordinator re-run, then release next |
-| health + redis security fixes | health `fix/hardening-2026-11-20` 6fade90 (**local**); redis branch created, nothing committed yet | ~40% / 0% |
-| Release pipeline hardening, changelogs, versioning | tooling `feat/release-hygiene` ecdd069 (**local**) | build/stage split done, **212 tests 3× verified**; waits for the lead's environment steps |
-| Installer: macOS fixes | create-strutvane `fix/macos` 2565169 (pushed) | code done; Windows gate not yet 3× green in a row (machine load) |
-| Installer hardening | create-strutvane `fix/hardening-2026-11-20` 26fad80 (**local**) | ~40% |
-| Demo blockers: dev/build/start, manifest, logs, storage | framework `v2/app-runtime` 4ec741d | in progress |
-| Demo blockers: CRUD on the ORM, migrate generation, authorization controls | framework `v2/data-crud` 617a1d5 | in progress |
-| Demo blockers: auth registration, API prefix, policy style, seeder | auth/ui/skeleton `fix/demo` (b732d6d / 4ae59a1 / ef0ebff) | in progress |
-| #132 `.env` keys + named DBs + DB role and TLS safety | framework `v2/env-connections` 46f7def; skeleton/installer `feat/env-keys` | in progress |
-| Queues (0.3) | framework `v2/queues` ede99ea; RFC-0006 in the hub | paused by the lead (~30%) |
+| Package | Branch (head) | Tests | Pushed | Released | Overall | |
+|---|---|---|---|---|---|---|
+| framework 0.2 core | main | 3,221 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.2 | 90% | 🟡 |
+| framework demo fixes | `v2/app-runtime` 5252e94 · `v2/data-crud` 89367bc | 3,796 / 3,286 ×3 | ✅ | ⬜ | 75% | 🔧 |
+| framework #132 env / databases | `v2/env-connections` df4c3ca | 3,713 ×3 | ✅ | ⬜ | 70% | 🔧 |
+| framework queues | `v2/queues` 3ff0241 | 3,492 ×3 | ✅ | ⬜ | 70% | 🔧 |
+| framework mail + notifications | `v2/mail` 3448f2a | 3,411 ×3; with notifications 3,556 ×1 | ✅ | ⬜ | 60% | 🔧 |
+| framework scheduler | `v2/scheduler` 214b9e1 | 3,501 ×3 | ✅ | ⬜ | 65% | 🔧 |
+| framework cache | `v2/cache` 62c8e3f | 3,436 ×1 | ✅ | ⬜ | 55% | 🔧 |
+| auth | `fix/hardening-2` 8c64802 (private) | 962 ×3 + 70 | 🔒 private | ✅ 0.2.0-next.2 | 90% | 🟡 |
+| ui | `fix/demo` 379dc79 | 583 ×3 | ✅ | ✅ 0.2.0-next.1 | 90% | 🟡 |
+| design-crisp, design-vivid | main | 106 / 233 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
+| redis | main | 80 + 154 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
+| health | main | 190 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
+| strutvane (npx) | main | 116 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.0 | 100% | ✅ |
+| social-login | `fix/hardening-2026-11-20` 35a9da1 (private) | 3× | 🔒 private | ✅ 0.2.0-next.0 | 90% | 🟡 |
+| create-strutvane (installer) | `release/0.2.0-next.3` de58891 | 569 | ✅ | 🟡 v1 only | 75% | 🟡 |
+| skeleton | `fix/tenant-role-scopes` da1b1d3 | 76 ×3 | ✅ | n/a | 90% | 🟡 |
+| tooling | `feat/release-hygiene` ecdd069 (private) | 212 ×3 (coordinator) | 🔒 private | n/a | 90% | 🟡 |
+| docs site | `docs/framework-0.2` | build not checked | ✅ | live (Pages) | 60% | 🟡 |
+| log-viewer | `v2/log-viewer` d1139fe (private) | 289 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
+| files | `v2/files` bd9d573 (private) | 298 ×3 + 23 | 🔒 private | ⬜ | 65% | 🔧 |
+| search | `v2/search` e459dff (private) | ~292 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
+| import-export | `v2/import-export` b401f8c (private) | 215 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
+| charts | `v2/charts` e887f5c (private) | 130 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
+| queue-dashboard (new) | `v2/queue-dashboard` 0c176a8 | 204 ×1 | ✅ | ⬜ | 45% | 🔧 |
+| dashboards, activity-log, settings, inspector | — | — | — | — | 0% | ⬜ |
 
-### 0.4 ⏭ Next (in order)
+### 0.3 ⏭ Next (in order)
 | Order | Item |
 |---|---|
-| 1 | Finish and release the auth security fixes (auth 0.2.0-next.2), then health and redis |
-| 2 | Release pipeline hardening (build and stage split, main-only, lockfile checks), then sync to every repo |
-| 3 | Installer: macOS + hardening gate 3×, then release |
-| 4 | Demo blockers (runtime, CRUD/migrate, auth/ui/skeleton), then re-run the acceptance suite |
-| 5 | #132 `.env` work; the lead's npm steps (move the stale `next` tags, deprecate v1, the release environment) |
-| 6 | 0.3: queues, then mail, notifications, scheduler, cache (after the 25 Nov usage reset) |
+| 1 | Coordinator 3× gates on the framework branches, then merge them into one release (framework 0.2.0-next.3) |
+| 2 | Installer `release/0.2.0-next.3` 3× on a quiet machine → merge → release |
+| 3 | auth round 2 → auth 0.2.0-next.3; ui `fix/demo`; skeleton |
+| 4 | Demo acceptance re-run |
+| 5 | Add-ons: security re-reviews (notifications, cache, queue-dashboard) → first releases |
+| 6 | The lead's npm steps: `npm-release` environments, the stale `next` tags, v1 deprecation |
 
-### 0.5 🗓 After that
-| Release | Packages | Target |
-|---|---|---|
-| 0.2.0 + demo app end to end | core train + demo fixes | **end of November 2026** (at risk: the demo blockers and security fixes come first) |
-| 0.3 | queues, mail, notifications, scheduler, cache · queue-dashboard | **early December 2026** |
-| 1.0 | files · charts · search · import-export · log-viewer (all need their security fixes first) · external audit | Feb 2027 |
-
-### 0.6 Release timeline
+### 0.4 Release timeline
 | Release | Expected | Note |
 |---|---|---|
-| 0.2.0 + demo | 30 Nov 2026 | needs ~30–35 agent-hours after the 25 Nov reset, plus whatever fits before it |
-| 0.3 | early–mid Dec 2026 | starts as soon as the 0.2 blockers are closed |
+| 0.2.0 + demo | **early December 2026** | the code is done; gates, merges and the demo re-run are left |
+| 0.3 | mid December 2026 | built; needs gates, security re-reviews and releases |
+| 1.0 | Feb 2027 | add-ons + external audit |
 
 ---
 

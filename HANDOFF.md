@@ -76,6 +76,76 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-11-30 ~13:30 IST: account A — personal identity back; all work committed and pushed (cap: 80% weekly)
+- Did: identity-check exit 0 (global email personal, gh `vishwajitvm`); committed the 18 folders of uncommitted work by repo, signed off; pushed 11 public branches; `backup-private.mjs` pushed 9 security branches + findings + memory + demo to the private repo. Heads: STATE.md top line.
+- Verified by re-running: identity-check, the pushes. | Agent-reported only: every test number on the new branches.
+- Next: coordinator 3× gates → framework merges → installer release → auth/ui/skeleton → demo re-run (plan §0.3).
+
+### 2026-11-29 ~12:30 IST: account A — stopped at ~59% weekly (development only, NOTHING committed; preparing a laptop move)
+- **Built today** (uncommitted, *agent-reported*):
+  - framework notifications (in `_work/fw-mail`, 3,556 ×1);
+  - framework cache (`_work/fw-cache`, run 1 green);
+  - new package `packages/queue-dashboard` (built, security-reviewed, 3× not done).
+- **All worktrees moved** from `C:/personal_projects/strutvane-work` into `packages/_work/`. Memory, the private repo and the demo are copied into `packages/_carry/`.
+- **READ `packages/_carry/MOVE-README.md` FIRST on the new laptop:** the full map of uncommitted work and the restore steps.
+
+### 2026-11-27 ~17:30 IST: account A — stopped by the lead at 43% weekly (development-only, NOTHING committed)
+- **More uncommitted work since 13:05** (*agent-reported* numbers; full map in the Claude memory `strutvane-resume-point`):
+  - queues (all 14 review findings) 3,492 ×3;
+  - mail (new local branch v2/mail) 3,411 ×3;
+  - scheduler (new local branch v2/scheduler) 3,501 ×3;
+  - log-viewer 289 ×3;
+  - import-export 215 ×3;
+  - search 273–292 ×3;
+  - files 298 ×3 + 23 integration;
+  - charts 130 ×3;
+  - social-login: fixes done and its gate 3× green; stopped while writing NEXT.md.
+- **Locations:** `C:\personal_projects\strutvane-work\{fw-queues,fw-mail,fw-scheduler,logs,files,social-login}` and `packages\{import-export,search,charts}`.
+- **Next session (personal identity):**
+  1. identity-check;
+  2. commit everything by path;
+  3. push (security branches to the private repo);
+  4. re-verify 3×;
+  5. merge the framework branches;
+  6. releases;
+  7. hub RFCs (mail RFC-0007, RFC-0006 amendments, the scheduler lock-store decision).
+
+### 2026-11-27 ~13:05 IST: account A — development-only day, stopped at 29% weekly (the lead's cap: 30%)
+- **The office git identity was active**, so by the lead's instruction NOTHING was committed, pushed or staged today. All work is UNCOMMITTED in durable worktrees under `C:\personal_projects\strutvane-work\` (fw-runtime, fw-crud, fw-env, fw-queues, auth-sec2, ui, installer) and in `packages\skeleton` (fix/tenant-role-scopes). Exact list: Claude memory `strutvane-resume-point`, 2026-11-27 entry.
+- **Lost:** the scratchpad (temp folder) was wiped, along with the 25 Nov uncommitted work (fw-runtime NEXT.md, 1 fw-crud file, auth item-2 draft). Lesson: never leave uncommitted work in the scratchpad.
+- **Done today** (all *agent-reported*):
+  - framework app-runtime gate 3,796 ×3;
+  - data-crud 3,286 ×3 (seeder errors, more 400s);
+  - #132 framework 3,713 ×3 (DB TLS, `DB_MIGRATION_*`, runtime-role check);
+  - auth round 2 (items 2–5) 962 ×3 + 70 integration;
+  - ui (impersonation, verify-email POST, password re-prompt, forgot/reset screens) 583 ×3;
+  - skeleton (`storage/app/private`, #132 keys) 76 ×3;
+  - installer (own-server check + exact SQL, no fake commands, #132 keys) 569 pass, docker e2e blocked by the registry;
+  - queues resumed (see fw-queues NEXT.md).
+- **The 25 Nov hub STATE/HANDOFF/plan edits are still uncommitted** in the hub working tree.
+- **Next session (personal identity):**
+  1. identity-check;
+  2. commit everything above by path;
+  3. push (auth stays local; back it up privately);
+  4. re-verify gates 3×;
+  5. merge the framework branches onto main;
+  6. installer release;
+  7. demo acceptance re-run.
+
+### 2026-11-25 ~20:55 IST: account A — stopped at 14% weekly usage (the lead's cap: 15%)
+- **Released (the lead approved):** auth 0.2.0-next.2, redis 0.2.0-next.1, health 0.2.0-next.1. **Coordinator-verified 3×:** auth 883, redis 80 + 154, health 190. The health release needed two CI fixes: a secrets-scan marker, then a formatter fix. Once a commit went out before its gate (my chain didn't stop on a red gate); the release CI caught it, and the fix followed. Lesson: gate first, then commit; stop the chain on failure.
+- **Decision #136** copyright: Vishwajit Mall + TRADEMARKS.md. On `chore/copyright-holder` in 19 repos, on main in 8, in the hub.
+- **Installer** `release/0.2.0-next.3` (pushed, not merged): 1 of 3 green; the red runs are e2e timeouts from machine load. The laptop also went into Modern Standby 16:39–18:46; keep-awake is now requested.
+- **Skeleton and installer role maps** (`fix/tenant-role-scopes`) pushed. Hub doc 07 updated.
+- **Agents stopped mid-work:** framework `v2/app-runtime`, framework `v2/data-crud`, auth `fix/hardening-2` (local). See each branch's NEXT.md.
+- **Next session should start with:** §1, then:
+  1. the installer 3× on a quiet machine → merge `release/0.2.0-next.3` → the lead approves;
+  2. the demo blockers (both framework branches) → acceptance re-run;
+  3. auth `fix/hardening-2` → auth next.3;
+  4. the lead's npm-release environments → tooling sync;
+  5. the stale `next` tags;
+  6. #132; the ecosystem CI test.
+
 ### 2026-11-21 ~20:25 IST: account A — stopped at 89% weekly usage (the lead: build until 90%)
 - **Live:** framework 0.2.0-next.2 (approved by the lead).
 - **Did (all local, on purpose — unreleased security fixes):**
