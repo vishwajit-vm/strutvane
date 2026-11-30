@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-11-30 ~19:45 IST: account A — 0.2 core train released; installer staged (cap 85% weekly; at 77%)
+- Released (lead approved): framework 0.2.0-next.4, auth 0.2.0-next.3 + next.4, ui 0.2.0-next.2. Staged: create-strutvane 0.2.0-next.5. Skeleton v2 on `main`. All through PRs (now mandatory: "Protect main" ruleset in 53 repos).
+- Verified by re-running: framework 4,354 (+ CI 3x all OS), auth 1,007 / 1,016 x3, ui 583 x3, skeleton 82 x3 + end-to-end 12/12, installer 576 x3, tooling 148 x3.
+- Lessons: (1) fake credentials in tests trip TruffleHog: mark them `// trufflehog:ignore` on the same line BEFORE the first commit, because the scan reads every commit of a PR (auth#8 had to be replaced by #9); (2) let GitHub CI (macOS) pass on the PR before merging a release branch (framework#8's release run failed on macOS).
+- Next: the lead approves create-strutvane next.5 → run the demo acceptance from `npm create strutvane@latest`; then 0.3 (merge queues/mail/scheduler/cache into a release branch, gate, RFCs 0007/0008 + cache RFC), add-on releases, the 5 stale `next` tags (lead).
+
 ### 2026-11-30 ~13:30 IST: account A — personal identity back; all work committed and pushed (cap: 80% weekly)
 - Did: identity-check exit 0 (global email personal, gh `vishwajitvm`); committed the 18 folders of uncommitted work by repo, signed off; pushed 11 public branches; `backup-private.mjs` pushed 9 security branches + findings + memory + demo to the private repo. Heads: STATE.md top line.
 - Verified by re-running: identity-check, the pushes. | Agent-reported only: every test number on the new branches.
