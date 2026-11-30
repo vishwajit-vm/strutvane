@@ -17,11 +17,13 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-11-30, ~19:45 IST — ▶ working; the lead's cap: 85% weekly)
+## 0. Live status dashboard (updated 2026-11-30, ~20:45 IST — ⏸ stopped by the lead)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
-> **▶ 2026-11-30 ~19:45 IST:** released today: framework 0.2.0-next.4, auth 0.2.0-next.3 + next.4, ui 0.2.0-next.2; create-strutvane 0.2.0-next.5 staged (the last step before `npm create strutvane` works end to end). Skeleton v2 merged. `main` protected in 53 repos.
+> **⏸ 2026-11-30 ~20:45 IST, stopped:** create-strutvane 0.2.0-next.5 is live too, so the whole 0.2 core train is on npm. Next: the demo acceptance from npm, then finishing `release/0.3` (WIP, pushed, untested).
+>
+> **~19:45 IST:** released today: framework 0.2.0-next.4, auth 0.2.0-next.3 + next.4, ui 0.2.0-next.2; create-strutvane 0.2.0-next.5 staged (the last step before `npm create strutvane` works end to end). Skeleton v2 merged. `main` protected in 53 repos.
 >
 > **Earlier, ~13:30 IST:** the personal identity is back (identity-check exit 0). All the work from 25–29 Nov is now **committed and pushed**: 11 public branches on GitHub, 9 security branches in the private repo. Next: coordinator 3× gates, then merges and releases, until 80% weekly usage.
 > - **Live as `latest`:** framework 0.2.0-next.2 · auth 0.2.0-next.2 · redis 0.2.0-next.1 · health 0.2.0-next.1 · ui, design-crisp, design-vivid 0.2.0-next.1 · social-login, strutvane 0.2.0-next.0.
@@ -39,7 +41,7 @@ This section is updated at every milestone and before every stop, together with 
 ### 0.1 Overall progress
 | Measure | Value |
 |---|---|
-| Release 0.2 (full flow) | **~97% done.** Left: the lead approves create-strutvane 0.2.0-next.5, then the demo acceptance from npm |
+| Release 0.2 (full flow) | **~98% done.** All of 0.2 is on npm; left: the demo acceptance run from `npm create strutvane@latest` |
 | Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **~60%.** All built and pushed; tests agent-reported; not merged or released |
 | Add-ons (log-viewer, files, search, import-export, charts) | **~65%.** Built with security fixes; backed up privately until released |
 | Released on npm (v2) | **9 packages live as `latest`** |
@@ -64,7 +66,7 @@ This section is updated at every milestone and before every stop, together with 
 | health | main | 190 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | strutvane (npx) | main | 116 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.0 | 100% | ✅ |
 | social-login | `fix/hardening-2026-11-20` 35a9da1 (private) | 3× | 🔒 private | ✅ 0.2.0-next.0 | 90% | 🟡 |
-| create-strutvane (installer) | main (create-strutvane#4) | 576 ×3 (coordinator) | ✅ | 🟡 0.2.0-next.5 staged | 95% | 🟡 |
+| create-strutvane (installer) | main (create-strutvane#4) | 576 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.5 | 100% | ✅ |
 | skeleton | main (skeleton#1) | 82 ×3 + e2e 12/12 (coordinator) | ✅ | n/a | 100% | ✅ |
 | tooling | `feat/release-hygiene` ecdd069 (private) | 212 ×3 (coordinator) | 🔒 private | n/a | 90% | 🟡 |
 | docs site | `docs/framework-0.2` | build not checked | ✅ | live (Pages) | 60% | 🟡 |
