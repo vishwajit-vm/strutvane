@@ -17,11 +17,13 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-11-30, ~20:45 IST — ⏸ stopped by the lead)
+## 0. Live status dashboard (updated 2026-12-01, ~19:40 IST — saved at ~94% weekly)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
-> **⏸ 2026-11-30 ~20:45 IST, stopped:** create-strutvane 0.2.0-next.5 is live too, so the whole 0.2 core train is on npm. Next: the demo acceptance from npm, then finishing `release/0.3` (WIP, pushed, untested).
+> **2026-12-01 ~19:40 IST:** live today: framework 0.2.0-next.5, auth 0.2.0-next.5, ui 0.2.0-next.3, create-strutvane 0.2.0-next.6; framework 0.2.0-next.6 staged (generated models usable end to end). 0.3 ships as 0.3.0-next.0 next (draft PR #14).
+>
+> **2026-11-30 ~20:45 IST, stopped:** create-strutvane 0.2.0-next.5 is live too, so the whole 0.2 core train is on npm. Next: the demo acceptance from npm, then finishing `release/0.3` (WIP, pushed, untested).
 >
 > **~19:45 IST:** released today: framework 0.2.0-next.4, auth 0.2.0-next.3 + next.4, ui 0.2.0-next.2; create-strutvane 0.2.0-next.5 staged (the last step before `npm create strutvane` works end to end). Skeleton v2 merged. `main` protected in 53 repos.
 >

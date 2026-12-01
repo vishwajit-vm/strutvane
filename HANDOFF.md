@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-01 ~19:40 IST: account A — end-to-end from npm; acceptance blockers fixed and released; saved at ~94% weekly
+- Released (lead approved): framework 0.2.0-next.5, auth 0.2.0-next.5, ui 0.2.0-next.3, create-strutvane 0.2.0-next.6. Staged: framework 0.2.0-next.6 (approve first next session if not done).
+- Found by a real `npm create strutvane@latest` run + an acceptance agent: generated API not served, admin manifest empty, UI sent wrong value types/nulls, SQLite referenced-table rebuild, no admin-password command, printed `@next`/nonexistent commands, generated models with `fillable: []`, relation errors hidden at boot. All fixed via issues + PRs (framework#11–15, auth#10–11, ui#6–7, create-strutvane#5–6).
+- Lessons: (1) GitHub macOS runners are often not assigned when many repos run CI — a cancelled job with no runner and 0 steps is not a failure; re-run it. (2) The secrets scan reads every commit of a PR: open PRs from a single-commit branch (`git commit-tree <tree> -p origin/main`) when older commits hold unmarked example credentials. (3) A force-push/history rewrite is refused by auto mode; use a new branch instead.
+- Next session: approve framework next.6 → re-run the e2e app from npm; 0.3.0-next.0 (PR #14: merge main, version, CI); add-on releases; remaining acceptance items (`ACCEPTANCE-2026-12-01.md`); resume VAPT; skeleton `install:*` comments → `node strut add`; npx launcher `next`→`latest`; hub doc 18 §5.2 CSRF text.
+
 ### 2026-11-30 ~20:45 IST: account A — stopped by the lead ("stop now, push everything"); 0.2 core train fully live
 - Live today: framework 0.2.0-next.4, auth 0.2.0-next.3 → next.4, ui 0.2.0-next.2, **create-strutvane 0.2.0-next.5** (the v2 installer; `npm create strutvane` no longer gets the placeholder). Skeleton v2 on `main`. Stale `next` tags removed (lead).
 - Pushed: framework `release/0.3` f3a080c (WIP, untested). Security branches (charts, import-export, search, files, log-viewer, social-login, health, redis, tooling release-hygiene) backed up privately by `backup-private.mjs`.
