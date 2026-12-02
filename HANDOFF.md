@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-02 ~15:25 IST: account A (coordinator session 4d9b0ca2) — stopped at the lead's 13% weekly cap
+- Did: the "unusual setup" audit (memory `strutvane-unusual-setup-audit`); decisions #137 plain 0.x and #138 `/api` like Laravel (+ better-than-Laravel RFC); framework 0.3.0 prepared on PR #14 (main merged, macOS + flaky test fixes, pre exit → 0.3.0); `/api` switch PRs skeleton#6, auth#12, ui#8, create-strutvane#7 (not merged).
+- Verified by re-running: skeleton `fix/api-prefix-laravel` gate 3x (82 passed). | Agent-reported: framework 0.3.0 gate runs (2 green, 1 incomplete), auth 1,056, ui 651, installer 582 (+ a load-killed Docker e2e re-run green).
+- Coordination: the other coordinator session (fork 2) owns plain 0.x in the other repos, add-on releases, hub #10 practices, acceptance items, VAPT fixes (incl. VAPT-H1 in skeleton/auth/installer, built on the `/api` branches) and the docs site.
+- Next: framework PR #14 gate 3x → CI → merge → lead approves 0.3.0; merge skeleton#6, re-vendor installer#7 from it; version + merge auth#12, ui#8, installer#7 (plain 0.x); update docs-site `/api/v1` mentions (list in skeleton#5) and the hub blueprint docs (00, 05–08, 13, 17, RFC 0001/0004) via blueprint-sync.
+
 ### 2026-12-01 ~19:40 IST: account A — end-to-end from npm; acceptance blockers fixed and released; saved at ~94% weekly
 - Released (lead approved): framework 0.2.0-next.5, auth 0.2.0-next.5, ui 0.2.0-next.3, create-strutvane 0.2.0-next.6. Staged: framework 0.2.0-next.6 (approve first next session if not done).
 - Found by a real `npm create strutvane@latest` run + an acceptance agent: generated API not served, admin manifest empty, UI sent wrong value types/nulls, SQLite referenced-table rebuild, no admin-password command, printed `@next`/nonexistent commands, generated models with `fillable: []`, relation errors hidden at boot. All fixed via issues + PRs (framework#11–15, auth#10–11, ui#6–7, create-strutvane#5–6).
