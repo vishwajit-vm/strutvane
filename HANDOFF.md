@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-02 ~midday IST: account A (coordinator session caac6857) — stopped by the lead for office work
+- Live: framework 0.2.0-next.6, social-login 0.2.0 (first plain-0.x). 0.2 verified end to end from npm.
+- Ready, not merged: files#5, search#1, charts#2, import-export#2, log-viewer#4 — after the lead's npm trusted publishers (+ `RELEASE_ENABLED` on 4 repos).
+- VAPT fixes WIP, untested: framework `fix/vapt-hardening` 361b243; auth/skeleton `fix/vapt-config-auth` 5840673/a00fed8 (merge session 4d9b0ca2's `fix/api-prefix-laravel` PRs first). Installer part not started.
+- Next: lead's npm setup → merge add-ons → approve; finish VAPT fixes; widen add-on framework ranges after 0.3.0; plain 0.x in the remaining repos; hub #10.
+
 ### 2026-12-02 ~15:25 IST: account A (coordinator session 4d9b0ca2) — stopped at the lead's 13% weekly cap
 - Did: the "unusual setup" audit (memory `strutvane-unusual-setup-audit`); decisions #137 plain 0.x and #138 `/api` like Laravel (+ better-than-Laravel RFC); framework 0.3.0 prepared on PR #14 (main merged, macOS + flaky test fixes, pre exit → 0.3.0); `/api` switch PRs skeleton#6, auth#12, ui#8, create-strutvane#7 (not merged).
 - Verified by re-running: skeleton `fix/api-prefix-laravel` gate 3x (82 passed). | Agent-reported: framework 0.3.0 gate runs (2 green, 1 incomplete), auth 1,056, ui 651, installer 582 (+ a load-killed Docker e2e re-run green).

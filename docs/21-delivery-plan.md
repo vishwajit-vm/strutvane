@@ -17,10 +17,12 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-02, ~15:25 IST — ⏸ coordinator stopped at the 13% weekly cap; fork 2 still working)
+## 0. Live status dashboard (updated 2026-12-02 — 0.2 works end to end from npm; 0.3.0 in final testing)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-02:** **0.2 works end to end from npm**: a fresh `npm create strutvane@latest` app, `node strut auth:user:password`, two migrations with a relation, `node strut migrate` (models filled automatically), admin sign-in, create/include/422/409 and CSRF 419 all pass with no hand edits. Live: framework **0.2.0-next.6**, auth **0.2.0-next.5**, ui **0.2.0-next.3**, create-strutvane **0.2.0-next.6**. Decided: **plain 0.x versioning** from now on (framework 0.3 = **0.3.0**). Framework 0.3.0 (queues, mail, notifications, scheduler, cache): version set, gate runs 1–2 green (5,742 tests, agent-reported), run 3 cut off by an app restart; uncommitted in `packages/_work/fw-03`. A professional-practices audit (~50 findings) is tracked in hub issue #10.
+>
 > **2026-12-01 ~19:40 IST:** live today: framework 0.2.0-next.5, auth 0.2.0-next.5, ui 0.2.0-next.3, create-strutvane 0.2.0-next.6; framework 0.2.0-next.6 staged (generated models usable end to end). 0.3 ships as 0.3.0-next.0 next (draft PR #14).
 >
 > **2026-11-30 ~20:45 IST, stopped:** create-strutvane 0.2.0-next.5 is live too, so the whole 0.2 core train is on npm. Next: the demo acceptance from npm, then finishing `release/0.3` (WIP, pushed, untested).
@@ -43,8 +45,8 @@ This section is updated at every milestone and before every stop, together with 
 ### 0.1 Overall progress
 | Measure | Value |
 |---|---|
-| Release 0.2 (full flow) | **~98% done.** All of 0.2 is on npm; left: the demo acceptance run from `npm create strutvane@latest` |
-| Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **~60%.** All built and pushed; tests agent-reported; not merged or released |
+| Release 0.2 (full flow) | **100% — works end to end from npm** (fresh app, no hand edits) |
+| Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **~85%.** Integrated on 0.2.0-next.6, security-review fixes in, version 0.3.0 set; left: finish the 3× gate, commit, PR + CI, your approval; queue-dashboard after it |
 | Add-ons (log-viewer, files, search, import-export, charts) | **~65%.** Built with security fixes; backed up privately until released |
 | Released on npm (v2) | **9 packages live as `latest`** |
 | Not started | dashboards, activity-log, settings, inspector |
@@ -54,21 +56,18 @@ This section is updated at every milestone and before every stop, together with 
 
 | Package | Branch (head) | Tests | Pushed | Released | Overall | |
 |---|---|---|---|---|---|---|
-| framework 0.2 core | main | 4,354 + CI 3× all OS (coordinator) | ✅ | ✅ 0.2.0-next.4 | 95% | 🟡 |
+| framework 0.2 core | main (framework#12, #15) | 4,446 + CI 3× all OS | ✅ | ✅ 0.2.0-next.6 | 100% | ✅ |
 | framework demo fixes | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
 | framework #132 env / databases | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
-| framework queues | `v2/queues` 3ff0241 | 3,492 ×3 | ✅ | ⬜ | 70% | 🔧 |
-| framework mail + notifications | `v2/mail` 3448f2a | 3,411 ×3; with notifications 3,556 ×1 | ✅ | ⬜ | 60% | 🔧 |
-| framework scheduler | `v2/scheduler` 214b9e1 | 3,501 ×3 | ✅ | ⬜ | 65% | 🔧 |
-| framework cache | `v2/cache` 62c8e3f | 3,436 ×1 | ✅ | ⬜ | 55% | 🔧 |
-| auth | main (auth#6, #9) | 1,016 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
-| ui | main (ui#5) | 583 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.2 | 100% | ✅ |
+| framework 0.3.0 (queues, mail, notifications, scheduler, cache) | `release/0.3` (local, uncommitted version step) · draft PR #14 | 5,742 ×2 of 3 (agent) | 🟡 | ⬜ | 85% | 🔧 |
+| auth | main (auth#6, #9, #11) | 1,054 + CI 3× all OS | ✅ | ✅ 0.2.0-next.5 | 100% | ✅ |
+| ui | main (ui#5, #7) | 651 + CI 3× all OS | ✅ | ✅ 0.2.0-next.3 | 100% | ✅ |
 | design-crisp, design-vivid | main | 106 / 233 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | redis | main | 80 + 154 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | health | main | 190 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | strutvane (npx) | main | 116 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.0 | 100% | ✅ |
 | social-login | `fix/hardening-2026-11-20` 35a9da1 (private) | 3× | 🔒 private | ✅ 0.2.0-next.0 | 90% | 🟡 |
-| create-strutvane (installer) | main (create-strutvane#4) | 576 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.5 | 100% | ✅ |
+| create-strutvane (installer) | main (create-strutvane#4, #6) | 583 + CI 3× all OS | ✅ | ✅ 0.2.0-next.6 | 100% | ✅ |
 | skeleton | main (skeleton#1) | 82 ×3 + e2e 12/12 (coordinator) | ✅ | n/a | 100% | ✅ |
 | tooling | `feat/release-hygiene` ecdd069 (private) | 212 ×3 (coordinator) | 🔒 private | n/a | 90% | 🟡 |
 | docs site | `docs/framework-0.2` | build not checked | ✅ | live (Pages) | 60% | 🟡 |
@@ -83,18 +82,18 @@ This section is updated at every milestone and before every stop, together with 
 ### 0.3 ⏭ Next (in order)
 | Order | Item |
 |---|---|
-| 1 | Coordinator 3× gates on the framework branches, then merge them into one release (framework 0.2.0-next.3) |
-| 2 | Installer `release/0.2.0-next.3` 3× on a quiet machine → merge → release |
-| 3 | auth round 2 → auth 0.2.0-next.3; ui `fix/demo`; skeleton |
-| 4 | Demo acceptance re-run |
-| 5 | Add-ons: security re-reviews (notifications, cache, queue-dashboard) → first releases |
-| 6 | The lead's npm steps: `npm-release` environments, the stale `next` tags, v1 deprecation |
+| 1 | Framework **0.3.0**: finish the 3× gate, commit (personal identity), single-commit PR #14, CI on all OS, merge → your approval |
+| 2 | Plain 0.x in every repo (leave changesets pre mode at each next release); installer/skeleton ranges → plain carets |
+| 3 | Add-on releases: queue-dashboard (needs 0.3.0), files, search, charts, import-export, log-viewer, social-login fix |
+| 4 | Professional practices (hub issue #10): git tags + GitHub Releases, deprecate placeholders/absorbed packages, lighter macOS CI on PRs, standard repo files, security advisories, milestones |
+| 5 | Remaining acceptance items (`ACCEPTANCE-2026-12-01.md`) and resume VAPT |
+| 6 | Small fixes: skeleton `install:*` comments → `node strut add`, npx launcher `next` → `latest`, hub doc 18 §5.2 CSRF text |
 
 ### 0.4 Release timeline
 | Release | Expected | Note |
 |---|---|---|
-| 0.2.0 + demo | **early December 2026** | the code is done; gates, merges and the demo re-run are left |
-| 0.3 | mid December 2026 | built; needs gates, security re-reviews and releases |
+| 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
+| 0.3.0 | early December 2026 | in final testing; then PR, CI and your approval |
 | 1.0 | Feb 2027 | add-ons + external audit |
 
 ---
