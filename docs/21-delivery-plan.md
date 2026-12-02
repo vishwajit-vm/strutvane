@@ -17,7 +17,7 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-01, ~19:40 IST — saved at ~94% weekly)
+## 0. Live status dashboard (updated 2026-12-02, ~15:25 IST — ⏸ coordinator stopped at the 13% weekly cap; fork 2 still working)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
