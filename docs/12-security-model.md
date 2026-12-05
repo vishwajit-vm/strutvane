@@ -9,7 +9,7 @@
 2. **Deny by default.** No permission provider means `denyAll` in production. No `filterable` flag means a field is not filterable. No `fillable` means not writable.
 3. **Defence in depth for tenancy.** Application filters **and** Postgres RLS **and** generated cross-tenant tests.
 4. **Server is the authority.** UI permission hiding is a UX feature only. Every API call is re-authorized.
-5. **Don't roll our own crypto or identity.** Use audited primitives (jose, @oslojs, argon2id, WebAuthn) and the adapter-based identity engine (D12).
+5. **Don't roll our own crypto or identity.** Use audited primitives (jose, @oslojs, Node's built-in `node:crypto` scrypt, WebAuthn) and the adapter-based identity engine (D12).
 6. **Least privilege everywhere:**
    - The DB app role is not owner and has no `BYPASSRLS`.
    - CI tokens are OIDC-scoped.
@@ -57,7 +57,7 @@
 
 | Threat | Example | Controls |
 |--------|---------|----------|
-| S | Forged requests from other origins | Cookie sessions use `SameSite=Lax` + CSRF tokens (double-submit, signed with `APP_KEY`) for unsafe methods. Bearer-token APIs are CSRF-exempt. Strict CORS allow-list (`CORS_ORIGINS`). |
+| S | Forged requests from other origins | Every unsafe request (POST, PUT, PATCH, DELETE) that carries the session cookie must send a valid CSRF token (`X-XSRF-TOKEN`, `X-CSRF-TOKEN` or a form's `_token`): an HMAC of the session cookie under a subkey derived from `APP_KEY`, handed to the front end in the `XSRF-TOKEN` cookie. A same-origin `Origin` or `Sec-Fetch-Site` is never enough on its own; browser signals can only refuse (`Sec-Fetch-Site: cross-site` or `same-site`, an `Origin` of `null` or a foreign one), even when the token is valid. Otherwise 419 `csrf_token_mismatch`. Requests without the session cookie (bearer tokens) are not checked; one with the cookie is checked even if it also sends `Authorization`. Cookies are `SameSite=Lax`. Strict CORS allow-list (`CORS_ORIGINS`). |
 | T | Mass assignment (`role=admin` in body) | Writes accept **only fields declared writable** in the model (`fillable` derived from field options; `readOnly`, `guarded`). Unknown keys rejected (`strict` schemas). `hidden` fields are never client-writable: they are left out of the create/update schemas and of the OpenAPI Create/Update schemas, so sending one is a 422 `unknown_field`. |
 | T | Writes that move a record outside the caller's scope | After every create and update, the row is re-selected with the actor's `create`/`update` policy filter in the same transaction; if it no longer matches, the write is rolled back with 403. `belongsTo` values must point at records the actor may `view`. `resource.beforeQuery` hooks are ANDed with the policy filter, so they can only narrow it. |
 | T | SQL injection | All queries are parameterised via Drizzle/Kysely. Filter/sort/include fields come from an explicit allow-list. The raw SQL escape hatch is lint-flagged. |
@@ -78,7 +78,7 @@
 | Policy widening through unknown actor data or role names | Allow rules bind fail-closed when a referenced actor value is null ([ADR-0017](adr/0017-allow-rules-bind-fail-closed-on-null-actor-values.md)); deny rules keep "null never matches" (ADR-0008). `role: []` is a definition error. Rules can be limited to platform (`scope: 'global'`) or tenant (`scope: 'tenant'`) grants, so a tenant role never matches a platform rule with the same name. Mistyped record values fail closed. |
 | Broad role grants reaching internal or platform-wide data | The `config/auth.ts` role map only adds allows; a policy `deny` always wins. Resource wildcards never match `wildcardExclude` resources (identity, authorization, tenancy, audit), which take exact-name grants only, and a wildcard held inside a tenant reaches only models with a `tenantId` column. `own: true` grants never match without a `text`/`uuid` `ownerId`. A malformed role map fails the boot (`PolicyDefinitionError`) ([07 §4.4](07-package-auth.md#44-permission-auto-sync-from-models)). |
 | Inferring hidden field values through filters or sorts | Untrusted filters and sorts may reference only `filterableFields(actor)` (exactly the readable fields); other fields are rejected as `INVALID_FILTER`. Read masking is an allow-list of readable schema fields; non-schema keys are never writable. |
-| Weak password storage | argon2id (`@node-rs/argon2`) with OWASP parameters (m=19 MiB, t=2, p=1 minimum; tunable). Automatic rehash on login when params change. |
+| Weak password storage | scrypt from `node:crypto` with OWASP's parameters (N=2^17, r=8, p=1, 16-byte salt; tunable), stored in a self-describing `$scrypt$…` format. Automatic rehash on login when the parameters change; imported hashes (bcrypt, argon2, PBKDF2) are verified once and replaced by scrypt on the next sign-in. Why not argon2id: it needs a prebuilt native binary per platform, one more supply-chain path; scrypt is OWASP's listed alternative and built into Node. The format names its algorithm, so an argon2id hasher can be added later. |
 | Session hijacking / fixation | httpOnly + Secure + SameSite cookies. Session ID rotation on login/privilege change. Idle + absolute timeouts. Device list + revoke. |
 | Token theft (SPA/mobile) | Short-lived access JWT (≤15 min). **Rotating refresh tokens with reuse detection** (reuse revokes the family). JWKS key rotation (`sv auth:keys:rotate`). `aud`/`iss`/`exp`/`nbf` validated. `alg` allow-list (EdDSA/ES256). `none` rejected. |
 | MFA bypass | MFA enforced server-side per tenant/role. Recovery codes hashed. WebAuthn with user verification for admins. |
@@ -182,7 +182,7 @@ CREATE POLICY tenant_isolation ON products
 | Web frontend security | CSP, headers, cookie flags | ✅ |
 | API & web service | problem+json, CORS, content-type enforcement, versioning | ✅ |
 | File handling | Framework uploads: content-sniffed MIME types, active content (SVG/HTML) never matched by wildcards, lowercase validated keys, `tenantDisk()` / `storage.forTenant(id)`, signed links (HKDF subkey) served by `serveSignedFile` with `nosniff` and a sandbox CSP. `@strutvane/files` adds cloud disks, image safety, AV scanning and quotas (RFC-0002) | Phase 1 (framework), files package built locally |
-| Authentication | Identity adapter, argon2id, MFA, passkeys | ✅ |
+| Authentication | Identity adapter, scrypt password hashing, MFA, passkeys | ✅ |
 | Session management | Rotation, timeouts, revoke | ✅ |
 | Authorization | Policy engine, RBAC/ABAC, field-level, tenancy | ✅ |
 | Self-contained tokens | jose, alg allow-list, JWKS rotation | ✅ |
@@ -213,7 +213,7 @@ CREATE POLICY tenant_isolation ON products
 
 | Purpose | Algorithm / library |
 |---------|---------------------|
-| Password hashing | argon2id (`@node-rs/argon2`), with WASM fallback |
+| Password hashing | scrypt (`node:crypto`, N=2^17, r=8, p=1), no dependency; argon2id can be added later through the self-describing hash format |
 | JWT signing | EdDSA (Ed25519) default, ES256 option, via `jose`. HS256 only for internal single-service mode. |
 | Symmetric encryption (field encryption, cookies) | AES-256-GCM via WebCrypto/`node:crypto`; keys derived via HKDF-SHA256 from `APP_KEY` |
 | Random tokens | `crypto.getRandomValues`, ≥128-bit entropy, base32/base64url |
@@ -224,12 +224,14 @@ CREATE POLICY tenant_isolation ON products
 
 ## 7. Rate limiting
 
-- Middleware: `rateLimit({ key, window, max })` with sliding-window counters in the `CacheDriver` (Valkey in prod, memory in dev).
+- Middleware: `throttle` with named limiters (`throttle:api`, or numbers such as `throttle:60,1`), counted in the cache store (Redis/Valkey via `@strutvane/redis` in production, memory in development). Apps redefine a limiter in `bootstrap/app.ts` with `m.rateLimiter(name, { maxAttempts, decaySeconds })`.
 - **Defaults:**
-  - Auth endpoints: 10/min per IP + 5/min per account for login.
-  - Global API: 600/min per actor.
+  - API: **60 requests/min** per signed-in user, else per client IP (the `api` limiter, applied to the `api` route group), like Laravel.
+  - Sign-in forms: the framework's `login` limiter, 5/min per IP; `@strutvane/auth`'s own sign-in endpoint allows 10/min per IP and 20 per 15 minutes per account.
+  - Password-reset links: 3 per 15 minutes per IP.
+  - `aggregate`: 1,000/min shared by every client, a circuit breaker for routes a distributed attack would hammer.
   - Per-resource overrides in the model's options.
-- Headers: `RateLimit-Policy` / `RateLimit` (IETF draft), and `Retry-After` on 429.
+- Headers: `X-RateLimit-Limit` and `X-RateLimit-Remaining` (as Laravel sends them), and `Retry-After` on 429.
 - Tenant-level quotas as a hook for SaaS plans (future `billing` package).
 
 ## 8. HTTP security headers (defaults)

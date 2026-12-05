@@ -192,7 +192,7 @@ The persistent engine fails the boot, with the fix in the message, when `better-
 ## 3. Authentication features (via adapters)
 
 - **Email + password:**
-  - argon2id hashing.
+  - scrypt hashing (`node:crypto`, rehash on login; why not argon2id: [12 §3](12-security-model.md)).
   - Configurable policy: length, breached-password check via the HIBP k-anonymity API (opt-in).
   - Email verification and password reset with single-use, hashed, expiring tokens.
 - **Passwordless:** magic links / OTP.

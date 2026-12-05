@@ -211,7 +211,7 @@ The reference app (`examples/crm`, Postgres 17, 1M rows in the largest table, te
 | `GET /api/v1/products` (25 rows, 2 filters, sort, cursor) | ≤ 40 ms |
 | `GET /api/v1/products/{id}` with 2 includes | ≤ 25 ms |
 | `POST /api/v1/products` (validation + policy + audit + outbox) | ≤ 50 ms |
-| Login (argon2id) | ≤ 250 ms (CPU-bound by design) |
+| Login (scrypt) | ≤ 250 ms (CPU-bound by design) |
 | Cold start (`node dist/server`) | ≤ 1.5 s |
 | CLI `sv make:model` | ≤ 1 s |
 | `npm create strutvane` (excluding install) | ≤ 5 s |

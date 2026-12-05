@@ -445,7 +445,7 @@ This replaces the earlier "theme styles (Classic, Glass, Soft)" idea. Each desig
 
 **Principle:** safe without doing anything, and easy to adjust in whichever style you like. Every protection is on by default, can be applied or skipped per route, group or controller, and can be called as a plain function. Opting out is always explicit and visible in `route:list --security`.
 
-**CSRF, as an example of the "many ways" rule.** Every unsafe request (POST, PUT, PATCH, DELETE) that rides on a session cookie must prove it came from your own pages: same-origin `Sec-Fetch-Site`, an exact `Origin`, or a session-bound token. Otherwise it gets a 419 "Page expired". Bearer-token API calls skip the check, because browsers never attach those by themselves. Ways to use it:
+**CSRF, as an example of the "many ways" rule.** Every unsafe request (POST, PUT, PATCH, DELETE) that rides on a session cookie must send a valid session-bound CSRF token (`X-XSRF-TOKEN`, `X-CSRF-TOKEN` or a form's `_token`). Browser signals can only refuse, never stand in for the token: a same-origin `Sec-Fetch-Site` or an exact `Origin` is not enough on its own (any other page on the same origin sends them too), while `Sec-Fetch-Site: cross-site` or `same-site`, an `Origin` of `null` or a foreign `Origin` is refused even with a valid token. Otherwise it gets a 419 "Page expired" (`csrf_token_mismatch`). Requests without the session cookie (bearer-token API calls) skip the check, because browsers never attach a bearer token by themselves; a request that carries the cookie is checked even if it also sends `Authorization`. The full rule is in the [security model](12-security-model.md#32-framework-http-layer-strutvaneframework). Ways to use it:
 
 | Style | Code |
 |---|---|
