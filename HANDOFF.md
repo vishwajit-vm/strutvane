@@ -77,6 +77,14 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-05 evening: account A — 0.3 train released; acceptance from npm; 0.3.x fixes in progress
+- Did: the lead approved the 0.3 train: framework 0.3.0 (framework#14) then 0.3.1 (framework#17), auth 0.3.0 (auth#13, includes auth#12 `/api`), ui 0.3.0 (ui#8), design-crisp 0.3.0 (#7), design-vivid 0.3.0 (#8), create-strutvane 0.3.0 (#8, skeleton re-vendored from skeleton `main` efc35f3 after skeleton#6 and #7). Hub#15 merged (road to 1.0, decisions #139–#142). RFC-0009 relations drafted (hub#16); framework#18 (relations, CI green) held for the lead's RFC acceptance. 0.3 acceptance run from npm (`packages/_work/_acceptance/ACCEPTANCE-2026-12-05-0.3.md`, local): no blockers, CRUD suite 35 pass / 4 fail, new non-blocking defects G-01…G-12, 8 items from 0.2 still open.
+- Commits / branches (pushed? yes): this hub update on `docs/state-1205` (PR, not merged). Fix branches (agent-run, in progress): framework `fix/0.3.2-acceptance`; `fix/0.3.x-acceptance` in auth, ui, skeleton, create-strutvane.
+- Verified by re-running: `npm view … dist-tags.latest` for every package above; each npm `gitHead` = the PR merge commit; GitHub Releases at those commits (`gh api`), except **framework 0.3.0, which has no `v0.3.0` tag or Release**; PR states and CI with `gh pr view`. | Agent-reported only: the acceptance results; everything on the fix branches.
+- Waiting on the lead: npm trusted publisher + `RELEASE_ENABLED` for queue-dashboard (#1, CI green), files#5, search#1, charts#2, import-export#2, log-viewer#4; RFC-0009 acceptance; removing the stale `next` tags on ui, design-crisp, design-vivid (2FA).
+- Usage: weekly ~35% at this point; the lead's cap for this run is 50%.
+- Next session should start with: §1, then verify the fix branches (gate 3×) → PRs → framework 0.3.2 first, then auth/ui/create-strutvane 0.3.x (re-vendor the merged skeleton) → the lead approves → re-run the acceptance from npm. Create the framework `v0.3.0` tag + GitHub Release at 36da329.
+
 ### 2026-12-02 ~midday IST: account A (coordinator session caac6857) — stopped by the lead for office work
 - Live: framework 0.2.0-next.6, social-login 0.2.0 (first plain-0.x). 0.2 verified end to end from npm.
 - Ready, not merged: files#5, search#1, charts#2, import-export#2, log-viewer#4 — after the lead's npm trusted publishers (+ `RELEASE_ENABLED` on 4 repos).
