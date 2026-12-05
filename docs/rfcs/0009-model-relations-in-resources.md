@@ -44,7 +44,7 @@ The decision is made from the method's **source text, without running it**:
 
 **Why not just run the method a request names?** `?include=` names come from requests. Running any method a request names (on a blank instance) is how a request could reach `sendInvoice()`. Today an allow-list derived from foreign keys stops that; this RFC keeps an allow-list, but takes it from the model's declared relations.
 
-**Fail closed:** anything else is not a relation for includes and metadata (an extra statement, a chained call such as `.orderBy()`, `async`, parameters, a comment inside the body). Such a method still works in code (`order.items().get()`); it just can't be included through the generated API. Arguments must be the related model's name and string-literal keys, as the ORM's own examples write them.
+**Fail closed:** anything else is not a relation for includes and metadata (an extra statement, a chained call such as `.orderBy()`, `async`, parameters, a comment inside the body). Such a method still works in code (`order.items().get()`); it just can't be included through the generated API. Arguments must be the related model's name and string-literal keys, as the ORM's own examples write them. Anything that evaluates code is not a plain argument: a template with `${…}`, a value read from `this` (a getter could run), an expression such as `'a' + 'b'`. The running ORM then does not list the method, and `migrate` reports it.
 
 ### 2. Keys and checks
 
