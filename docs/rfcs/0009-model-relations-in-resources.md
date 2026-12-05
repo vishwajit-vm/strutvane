@@ -1,5 +1,5 @@
 # RFC-0009: Relations come from the model (names, many-to-many, pivot tables)
-- Status: Draft
+- Status: Proposed (2026-12-05; defaults for the two former open questions are below)
 - Created: 2026-12-05
 - Affects: framework (resource metadata `.strutvane/resources.json`, `?include=` on generated APIs, the manifest, `node strut migrate` output, the ORM relation classes)
 - Source: acceptance run 2026-12-01, defect **F-11** (`packages/_work/_acceptance/ACCEPTANCE-2026-12-01.md`, local); plan `docs/21-delivery-plan.md` §3 "The road to 1.0", item 0.4-1
@@ -124,7 +124,9 @@ A table that has more columns (for example `order_items` with `quantity`) is an 
 3. **Hide pivots through a new manifest field (`ui.navigation: false`).** Cleaner for the UI, but it is a contract change plus a UI change. Deferred (see Open questions). Leaving pivots out of the manifest fixes the symptom with no contract change.
 4. **No API for pivot tables.** Rejected for now: until the UI can edit many-to-many, the pivot API is the only way to attach rows.
 
-## Open questions (for the lead)
+## Proposed defaults (formerly open questions)
 
-1. Pure pivots leave the manifest (this RFC) vs a contract hint `ui.navigation: false` plus a UI change (keeps a pivot screen reachable by URL). Recommendation: this RFC now, the hint later with many-to-many editing in the UI.
-2. Should `node strut migrate` also write `hasMany` / `belongsToMany` methods into generated models (today it writes `belongsTo` only)? Recommendation: yes, in a follow-up, behind the same one-line shape.
+These are the defaults this RFC proposes. The lead can still change them while the RFC is Proposed.
+
+1. **Pivots and the sidebar: leave pure pivots out of the manifest now; add a hint later.** This RFC leaves a pure pivot out of the manifest, with no contract change and no UI change. A manifest hint such as `ui.navigation: false` (which would keep a pivot screen reachable by URL) comes later, together with many-to-many editing in the UI, in its own RFC.
+2. **`node strut migrate` writes `hasMany` / `belongsToMany` methods as a follow-up.** Today it writes `belongsTo` only. A follow-up (its own changeset) also writes the inverse `hasMany` and, for a pure pivot, the `belongsToMany` methods into generated models, in the same one-line shape (§1), so they are includable without hand edits.
