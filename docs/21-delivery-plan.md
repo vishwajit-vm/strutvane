@@ -50,6 +50,7 @@ This section is updated at every milestone and before every stop, together with 
 | Add-ons (log-viewer, files, search, import-export, charts) | **~65%.** Built with security fixes; backed up privately until released |
 | Released on npm (v2) | **9 packages live as `latest`** |
 | Not started | dashboards, activity-log, settings, inspector |
+| Road to 1.0 (0.4 → 0.5 → 1.0) | **proposed 2026-12-05**, scope in §3 "The road to 1.0"; first item: acceptance F-11 (framework relations) |
 
 ### 0.2 Package status (2026-11-30)
 ✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Test numbers are *(agent-reported)* unless marked (coordinator).
@@ -93,7 +94,9 @@ This section is updated at every milestone and before every stop, together with 
 | Release | Expected | Note |
 |---|---|---|
 | 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
-| 0.3.0 | early December 2026 | in final testing; then PR, CI and your approval |
+| 0.3.0 | ✅ **live on npm** (`latest`, checked 2026-12-05) | queues, mail, notifications, scheduler, cache (framework#14) |
+| 0.4.0 *(proposed)* | not dated yet | road to 1.0, step 1: acceptance items F-11, F-13 to F-27; the rest of 0.3 (queue-dashboard, agent-tools); doc 20 check; #138 API versions RFC; first add-on releases. Scope: §3 "The road to 1.0" (draft, needs the lead's decisions) |
+| 0.5.0 *(proposed)* | not dated yet | road to 1.0, step 2: dashboards, inspector, observability; R1–R9 evidence; audit prep |
 | 1.0 | Feb 2027 | add-ons + external audit |
 
 ---
@@ -169,6 +172,52 @@ The dates assume the current plan: about **35 agent-hours a week**, using the we
 
 ### 0.3: background work (target: late December 2026)
 Queues, mail drivers, notifications (with an in-app bell), scheduler, cache, Redis, queue dashboard, social login, agent tools.
+
+### The road to 1.0: 0.4 and 0.5 (proposed 2026-12-05; draft, waiting for the lead's decisions)
+
+This plan was written with 0.2 → 0.3 → 1.0. Plain 0.x versions (decision #137: "the next feature set 0.4.0, 1.0.0 when production-ready") leave room for steps between 0.3 and 1.0. The lead: "0.4 or 1.0, whatever". So **1.0 stays the target**, and 0.4 (and 0.5 if needed) are the steps on the way. Everything below is taken from this plan or the documents it points to; nothing is new scope.
+
+**Where we start (checked 2026-12-05):** framework **0.3.0** is `latest` on npm (queues, mail, notifications, scheduler, cache; PR framework#14). The add-ons queue-dashboard, agent-tools, files, search, charts, import-export and log-viewer still show the `0.0.0-reserved.0` placeholder as `latest`; release PRs files#5, search#1, charts#2, import-export#2 and log-viewer#4 are open.
+
+**What 1.0 needs (the finish line):**
+
+| # | Requirement | Source |
+|---|---|---|
+| 1 | Files, search, import/export, inspector, observability, health, charts, dashboards | §3 "1.0", §4.3, doc 18 §10 phase 3 |
+| 2 | An external security audit by people (2–4 weeks, in parallel), with its prep: threat models and an evidence pack | §3 "1.0", §4.3 order 4 |
+| 3 | Every published package passes R1–R9 with evidence in its `RELEASE-READINESS.md` | doc 19 "The rule" and "Gates"; ECOSYSTEM §6 |
+| 4 | Every Laravel parity row for P1, P2 and P3 is ✅ in a package, not only in a spike | doc 20 "How this is used" (the matrix still shows its 2026-11-15 statuses) |
+| 5 | Nothing left from 0.3: queue-dashboard, agent-tools, integration + docs | §4.2 orders 3–4 |
+| 6 | The acceptance run passes with no defects: F-11 and F-13 to F-27 are still open (F-01 to F-10 are fixed) | `packages/_work/_acceptance/ACCEPTANCE-2026-12-01.md` (local); §3 "0.2" exit criteria (demo app as the acceptance test) |
+| 7 | The docs describe what ships; no "Coming in" markers | doc 19 R7; §2.2 item 6 |
+| 8 | Laravel's support policy starts: 18 months of bug fixes, 24 months of security fixes | §3 "1.0" |
+
+**Proposed split** (the order follows §2.1's priority rule: day-one needs first, then what the installer asks about, then the B2B back office):
+
+**0.4: the core works without surprises.** It finishes what an app needs on day one and what the installer asks about.
+
+| Item | What | Package | Source |
+|---|---|---|---|
+| 0.4-1 | Acceptance items owned by the framework: **F-11** relations from model methods (named hasMany, belongsToMany in `resources.json` and `?include=`, no sidebar entry for pivot tables), F-13 `migrate:status` drift, F-14 factory `sequence`/`recycle()`, F-15 32-bit `integer` bounds, F-16 `filter[field]=` shorthand, F-18 slug binding, F-20/F-21 policy templates, F-22 stale CLI wording and missing `make:controller`/`make:request`, F-23 factory template typecheck, F-24 v1 `make:test`/`make:resource`, F-25 a way to migrate the testing database | framework | acceptance report §F-11 to §F-25 |
+| 0.4-2 | Acceptance items in the other packages: F-17 full app opens on a placeholder page, F-25 test setup (skeleton/installer), F-19 related records on detail pages (ui), F-26 `auth:user:create` flags and `sv` usage line, F-27 unverified sign-in (auth; intent to confirm) | skeleton, create-strutvane, ui, auth | acceptance report §F-17, §F-19, §F-25 to §F-27 |
+| 0.4-3 | The rest of 0.3: queue-dashboard release (it needed 0.3.0, now live), agent-tools (the installer asks about it), 0.3 integration + docs | queue-dashboard, agent-tools, docs | §4.2 orders 3–4; §0.3 item 3; doc 18 §10 phase 2 |
+| 0.4-4 | Check doc 20 against the code: tick every P1/P2 row that is done in a package, and schedule the rest into 0.4 or 0.5 (for example observers, `replicate()`, strict mode, API resources, polymorphic and through relations are still marked 🆕/🟡 there) | hub doc 20, framework | doc 20 "How this is used" |
+| 0.4-5 | API versions side by side, OpenAPI per version, `Deprecation`/`Sunset` headers: RFC first, then build | hub RFC, framework | decision #138 |
+| 0.4-6 | First releases of the add-ons that are already built: files, search, charts, import-export, log-viewer (PRs open; need npm trusted publishers + `RELEASE_ENABLED` from the lead) | each add-on | §0.3 item 3; §4.3 orders 1–2; hub issue #10 |
+| 0.4-7 | Release practices: plain 0.x in every repo, deprecate placeholders and the absorbed packages, tags + GitHub Releases | all repos | §0.3 items 2 and 4; hub issue #10 |
+
+**0.5: data and ops** (the rest of §4.3, then the audit):
+
+| Item | What | Source |
+|---|---|---|
+| 0.5-1 | dashboards (7 h), inspector (10 h), observability (10 h) | §4.3 orders 2–3 |
+| 0.5-2 | Doc 20 rows that 0.4-4 schedules here | doc 20 |
+| 0.5-3 | R1–R9 evidence for every package in the 1.0 set; security audit prep (6 h); integration + docs (8 h) | doc 19; §4.3 order 4 |
+| 0.5-4 | External security audit, then fixes | §3 "1.0" |
+
+**1.0.0** is released when every row of "What 1.0 needs" is done. The 1.x releases (§4.4) follow unchanged.
+
+**Hours:** the plan estimates only part of this: queue-dashboard 7 and agent-tools 6 (§4.2; queue-dashboard is partly built), and 82 + the audit for the 1.0 packages (§4.3; files, search, charts, import-export and health are already built). The acceptance items, the doc 20 check and the #138 RFC have no estimate in the plan yet.
 
 ### 1.0: production-ready (target: Q1 2027)
 Files, search, import/export, inspector, observability, health, charts, dashboards. Before 1.0 there is an **external security audit by people**, which takes 2–4 weeks in parallel. 1.0 starts Laravel's support policy: 18 months of bug fixes and 24 months of security fixes.
