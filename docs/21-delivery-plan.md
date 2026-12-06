@@ -17,10 +17,12 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-02 — 0.2 works end to end from npm; 0.3.0 in final testing)
+## 0. Live status dashboard (updated 2026-12-05 — the 0.3 train is live on npm; 0.4 in progress)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-05 evening:** **the 0.3 train is live on npm** (approved by the lead): framework **0.3.0** then **0.3.1** (the dev server serves only the UI, per-user `Cache-Control: no-store`, slow-request limits, https `APP_URL`, `make:controller`), auth, ui, design-crisp, design-vivid and create-strutvane **0.3.0** (the installer carries skeleton `main` efc35f3, API under `/api`). GitHub Releases exist for each, except framework 0.3.0 (no tag yet). The road to 1.0 (0.4 → 0.5 → 1.0) and decisions #139–#142 are merged (hub#15); RFC-0009 relations is a draft (hub#16), and framework#18 (relations, CI green) waits for its acceptance. The **0.3 acceptance run from npm** found no blockers: 35 pass / 4 fail in the CRUD suite, 12 new non-blocking defects (G-01…G-12: relations on the parent model, the landing page after sign-in, queue commands in a fresh app, `--max-time`, typecheck and help-text items) and 8 open items from 0.2. Fixes are in progress (agent-run, not verified): framework 0.3.2 on `fix/0.3.2-acceptance`, and `fix/0.3.x-acceptance` in auth, ui, skeleton and create-strutvane. queue-dashboard#1 and the five add-on release PRs (all CI green) wait for the lead's npm trusted publishers + `RELEASE_ENABLED`. Weekly usage ~35% (cap for this run: 50%).
+>
 > **2026-12-02:** **0.2 works end to end from npm**: a fresh `npm create strutvane@latest` app, `node strut auth:user:password`, two migrations with a relation, `node strut migrate` (models filled automatically), admin sign-in, create/include/422/409 and CSRF 419 all pass with no hand edits. Live: framework **0.2.0-next.6**, auth **0.2.0-next.5**, ui **0.2.0-next.3**, create-strutvane **0.2.0-next.6**. Decided: **plain 0.x versioning** from now on (framework 0.3 = **0.3.0**). Framework 0.3.0 (queues, mail, notifications, scheduler, cache): version set, gate runs 1–2 green (5,742 tests, agent-reported), run 3 cut off by an app restart; uncommitted in `packages/_work/fw-03`. A professional-practices audit (~50 findings) is tracked in hub issue #10.
 >
 > **2026-12-01 ~19:40 IST:** live today: framework 0.2.0-next.5, auth 0.2.0-next.5, ui 0.2.0-next.3, create-strutvane 0.2.0-next.6; framework 0.2.0-next.6 staged (generated models usable end to end). 0.3 ships as 0.3.0-next.0 next (draft PR #14).
@@ -46,12 +48,13 @@ This section is updated at every milestone and before every stop, together with 
 | Measure | Value |
 |---|---|
 | Release 0.2 (full flow) | **100% — works end to end from npm** (fresh app, no hand edits) |
-| Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **~85%.** Integrated on 0.2.0-next.6, security-review fixes in, version 0.3.0 set; left: finish the 3× gate, commit, PR + CI, your approval; queue-dashboard after it |
-| Add-ons (log-viewer, files, search, import-export, charts) | **~65%.** Built with security fixes; backed up privately until released |
-| Released on npm (v2) | **9 packages live as `latest`** |
+| Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **Released 2026-12-05** for the core train: framework 0.3.1, auth/ui/design-crisp/design-vivid/create-strutvane 0.3.0. Left: the 0.3.2 / 0.3.x acceptance patches (in progress); queue-dashboard 0.1.0 waits for the npm setup (moved to 0.4-6) |
+| Add-ons (log-viewer, files, search, import-export, charts, queue-dashboard) | **~75%.** Release PRs open with CI green (files#5, search#1, charts#2, import-export#2, log-viewer#4, queue-dashboard#1); each waits for the lead's npm trusted publisher + `RELEASE_ENABLED` (#141) |
+| Released on npm (v2) | **10 packages live as `latest`** (framework 0.3.1; auth, ui, design-crisp, design-vivid, create-strutvane 0.3.0; social-login 0.2.0; redis, health 0.2.0-next.1; strutvane 0.2.0-next.0) |
 | Not started | dashboards, activity-log, settings, inspector |
+| Road to 1.0 (0.4 → 0.5 → 1.0) | **0.4 in progress.** Steps decided 2026-12-05 (#139, hub#15), scope in §3 "The road to 1.0". Started: acceptance fixes (0.3.2 / 0.3.x branches, agent-run), F-11 relations (framework#18, held for RFC-0009, hub#16) |
 
-### 0.2 Package status (2026-11-30)
+### 0.2 Package status (2026-12-05)
 ✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Test numbers are *(agent-reported)* unless marked (coordinator).
 
 | Package | Branch (head) | Tests | Pushed | Released | Overall | |
@@ -59,41 +62,45 @@ This section is updated at every milestone and before every stop, together with 
 | framework 0.2 core | main (framework#12, #15) | 4,446 + CI 3× all OS | ✅ | ✅ 0.2.0-next.6 | 100% | ✅ |
 | framework demo fixes | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
 | framework #132 env / databases | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
-| framework 0.3.0 (queues, mail, notifications, scheduler, cache) | `release/0.3` (local, uncommitted version step) · draft PR #14 | 5,742 ×2 of 3 (agent) | 🟡 | ⬜ | 85% | 🔧 |
-| auth | main (auth#6, #9, #11) | 1,054 + CI 3× all OS | ✅ | ✅ 0.2.0-next.5 | 100% | ✅ |
-| ui | main (ui#5, #7) | 651 + CI 3× all OS | ✅ | ✅ 0.2.0-next.3 | 100% | ✅ |
-| design-crisp, design-vivid | main | 106 / 233 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
+| framework 0.3 (queues, mail, notifications, scheduler, cache) | main (framework#14, #17) | PR CI 9/9 green | ✅ | ✅ 0.3.1 | 100% | ✅ |
+| framework 0.3.2 (acceptance fixes) | `fix/0.3.2-acceptance` | not verified (agent-run) | 🟡 | ⬜ | in progress | 🔧 |
+| framework relations (F-11, RFC-0009) | `feat/relations-0.4` · framework#18 | PR CI 9/9 green | ✅ | ⬜ | held for RFC-0009 | 🟡 |
+| auth | main (auth#12, #13); `fix/0.3.x-acceptance` in progress | auth#13 CI 9/9 green | ✅ | ✅ 0.3.0 | 100% (0.3.x patch in progress) | ✅ |
+| ui | main (ui#8); `fix/0.3.x-acceptance` in progress | ui#8 CI 9/9 green | ✅ | ✅ 0.3.0 | 100% (0.3.x patch in progress) | ✅ |
+| design-crisp, design-vivid | main (crisp#7, vivid#8) | PR CI 9/9 green | ✅ | ✅ 0.3.0 | 100% | ✅ |
 | redis | main | 80 + 154 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | health | main | 190 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
 | strutvane (npx) | main | 116 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.0 | 100% | ✅ |
-| social-login | `fix/hardening-2026-11-20` 35a9da1 (private) | 3× | 🔒 private | ✅ 0.2.0-next.0 | 90% | 🟡 |
-| create-strutvane (installer) | main (create-strutvane#4, #6) | 583 + CI 3× all OS | ✅ | ✅ 0.2.0-next.6 | 100% | ✅ |
-| skeleton | main (skeleton#1) | 82 ×3 + e2e 12/12 (coordinator) | ✅ | n/a | 100% | ✅ |
+| social-login | main | 3× | ✅ | ✅ 0.2.0 | 100% | ✅ |
+| create-strutvane (installer) | main (create-strutvane#8); `fix/0.3.x-acceptance` in progress | #8 CI 9/9 green | ✅ | ✅ 0.3.0 | 100% (0.3.x patch in progress) | ✅ |
+| skeleton | main efc35f3 (skeleton#6, #7); `fix/0.3.x-acceptance` in progress | #6/#7 CI 8/8 green | ✅ | n/a (in create-strutvane 0.3.0) | 100% | ✅ |
 | tooling | `feat/release-hygiene` ecdd069 (private) | 212 ×3 (coordinator) | 🔒 private | n/a | 90% | 🟡 |
 | docs site | `docs/framework-0.2` | build not checked | ✅ | live (Pages) | 60% | 🟡 |
-| log-viewer | `v2/log-viewer` d1139fe (private) | 289 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
-| files | `v2/files` bd9d573 (private) | 298 ×3 + 23 | 🔒 private | ⬜ | 65% | 🔧 |
-| search | `v2/search` e459dff (private) | ~292 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
-| import-export | `v2/import-export` b401f8c (private) | 215 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
-| charts | `v2/charts` e887f5c (private) | 130 ×3 | 🔒 private | ⬜ | 65% | 🔧 |
-| queue-dashboard (new) | `v2/queue-dashboard` 0c176a8 | 204 ×1 | ✅ | ⬜ | 45% | 🔧 |
+| log-viewer | `release/0.1.0` · log-viewer#4 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
+| files | `release/0.1.0` · files#5 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
+| search | `release/0.1.0` · search#1 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
+| import-export | `release/0.1.0` · import-export#2 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
+| charts | `release/0.1.0` · charts#2 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
+| queue-dashboard (new) | `release/0.1.0` · queue-dashboard#1 (0.1.0) | PR CI 9/9 green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
 | dashboards, activity-log, settings, inspector | — | — | — | — | 0% | ⬜ |
 
 ### 0.3 ⏭ Next (in order)
 | Order | Item |
 |---|---|
-| 1 | Framework **0.3.0**: finish the 3× gate, commit (personal identity), single-commit PR #14, CI on all OS, merge → your approval |
-| 2 | Plain 0.x in every repo (leave changesets pre mode at each next release); installer/skeleton ranges → plain carets |
-| 3 | Add-on releases: queue-dashboard (needs 0.3.0), files, search, charts, import-export, log-viewer, social-login fix |
-| 4 | Professional practices (hub issue #10): git tags + GitHub Releases, deprecate placeholders/absorbed packages, lighter macOS CI on PRs, standard repo files, security advisories, milestones |
-| 5 | Remaining acceptance items (`ACCEPTANCE-2026-12-01.md`) and resume VAPT |
-| 6 | Small fixes: skeleton `install:*` comments → `node strut add`, npx launcher `next` → `latest`, hub doc 18 §5.2 CSRF text |
+| 1 | Finish and verify the acceptance fixes: framework **0.3.2** (`fix/0.3.2-acceptance`), then auth/ui/skeleton/create-strutvane `fix/0.3.x-acceptance`; coordinator gate 3×, PR + CI, merge in train order, your approval; then re-run the acceptance from npm |
+| 2 | Your npm setup: trusted publishers + `RELEASE_ENABLED` for queue-dashboard, files, search, charts, import-export, log-viewer → merge their release PRs → your approval (0.4-6, #141) |
+| 3 | Accept (or change) RFC-0009 (hub#16) → merge framework#18 (relations, F-11) |
+| 4 | Release practices: `v0.3.0` tag + GitHub Release for framework 0.3.0; remove the stale `next` tags on ui, design-crisp, design-vivid (your 2FA); hub issue #10 |
+| 5 | The rest of 0.4 (§3 "The road to 1.0"): 0.4-1 … 0.4-8, including the common-password check by default (#142) |
 
 ### 0.4 Release timeline
 | Release | Expected | Note |
 |---|---|---|
 | 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
-| 0.3.0 | early December 2026 | in final testing; then PR, CI and your approval |
+| 0.3.0 | ✅ **done 2026-12-05** (`latest`, checked) | framework 0.3.0 → 0.3.1 (framework#14, #17); auth, ui, design-crisp, design-vivid, create-strutvane 0.3.0 |
+| 0.3.2 / 0.3.x | in progress | acceptance fixes from the 2026-12-05 run (G-01…G-12 and open F-items) |
+| 0.4.0 | in progress, not dated yet | road to 1.0, step 1 (#139): acceptance items F-11, F-13 to F-27; the add-on releases (#141); common-password check on by default (#142); the rest of 0.3; doc 20 check; #138 API versions RFC. Scope: §3 "The road to 1.0" |
+| 0.5.0 | not dated yet | road to 1.0, step 2 (#139): dashboards, inspector, observability; R1–R9 evidence; audit prep |
 | 1.0 | Feb 2027 | add-ons + external audit |
 
 ---
@@ -169,6 +176,66 @@ The dates assume the current plan: about **35 agent-hours a week**, using the we
 
 ### 0.3: background work (target: late December 2026)
 Queues, mail drivers, notifications (with an in-app bell), scheduler, cache, Redis, queue dashboard, social login, agent tools.
+
+### The road to 1.0: 0.4 and 0.5 (2026-12-05; steps and four points decided, decisions #139–#142)
+
+This plan was written with 0.2 → 0.3 → 1.0. Plain 0.x versions (decision #137: "the next feature set 0.4.0, 1.0.0 when production-ready") leave room for steps between 0.3 and 1.0. The lead: "0.4 or 1.0, whatever". So **1.0 stays the target**, and 0.4 (and 0.5 if needed) are the steps on the way. Everything below is taken from this plan or the documents it points to; nothing is new scope.
+
+**Decided by the lead on 2026-12-05:**
+- **#139:** the road is 0.4 → 0.5 → 1.0; 0.5 stays a separate release.
+- **#140:** every approved 0.x release goes to npm `latest`; R1–R9 are the bar for 1.0 and stay binding for it (doc 19 "The rule" amended).
+- **#141:** the add-ons already built release during 0.4: files, search, charts, import-export, log-viewer, queue-dashboard (item 0.4-6).
+- **#142:** new apps check for common passwords by default, and an app can turn it off (item 0.4-8).
+
+**Still open (for the lead):**
+1. agent-tools: build it in 0.4, or later (item 0.4-3)?
+2. F-27: do accounts made with `auth:user:create` count as verified, or must password sign-in wait for the email proof when `emailVerification: true` (item 0.4-2)?
+3. #138 API versions: in 0.4 (item 0.4-5) or 0.5?
+4. Refresh doc 20 against the code (item 0.4-4)?
+5. Is Feb 2027 (§1, §6.2) still the 1.0 date?
+
+**Where we start (checked 2026-12-05):** framework **0.3.0** is `latest` on npm (queues, mail, notifications, scheduler, cache; PR framework#14). The add-ons queue-dashboard, agent-tools, files, search, charts, import-export and log-viewer still show the `0.0.0-reserved.0` placeholder as `latest`; release PRs files#5, search#1, charts#2, import-export#2 and log-viewer#4 are open.
+
+**What 1.0 needs (the finish line):**
+
+| # | Requirement | Source |
+|---|---|---|
+| 1 | Files, search, import/export, inspector, observability, health, charts, dashboards | §3 "1.0", §4.3, doc 18 §10 phase 3 |
+| 2 | An external security audit by people (2–4 weeks, in parallel), with its prep: threat models and an evidence pack | §3 "1.0", §4.3 order 4 |
+| 3 | Every published package passes R1–R9 with evidence in its `RELEASE-READINESS.md` | doc 19 "The rule" and "Gates"; decision #140 |
+| 4 | Every Laravel parity row for P1, P2 and P3 is ✅ in a package, not only in a spike | doc 20 "How this is used" (the matrix still shows its 2026-11-15 statuses) |
+| 5 | Nothing left from 0.3: queue-dashboard, agent-tools, integration + docs | §4.2 orders 3–4 |
+| 6 | The acceptance run passes with no defects: F-11 and F-13 to F-27 are still open (F-01 to F-10 are fixed) | `packages/_work/_acceptance/ACCEPTANCE-2026-12-01.md` (local); §3 "0.2" exit criteria (demo app as the acceptance test) |
+| 7 | The docs describe what ships; no "Coming in" markers | doc 19 R7; §2.2 item 6 |
+| 8 | Laravel's support policy starts: 18 months of bug fixes, 24 months of security fixes | §3 "1.0" |
+
+**The split** (steps decided, #139; the order follows §2.1's priority rule: day-one needs first, then what the installer asks about, then the B2B back office):
+
+**0.4: the core works without surprises.** It finishes what an app needs on day one and what the installer asks about.
+
+| Item | What | Package | Source |
+|---|---|---|---|
+| 0.4-1 | Acceptance items owned by the framework: **F-11** relations from model methods (named hasMany, belongsToMany in `resources.json` and `?include=`, no sidebar entry for pivot tables), F-13 `migrate:status` drift, F-14 factory `sequence`/`recycle()`, F-15 32-bit `integer` bounds, F-16 `filter[field]=` shorthand, F-18 slug binding, F-20/F-21 policy templates, F-22 stale CLI wording and missing `make:controller`/`make:request`, F-23 factory template typecheck, F-24 v1 `make:test`/`make:resource`, F-25 a way to migrate the testing database | framework | acceptance report §F-11 to §F-25 |
+| 0.4-2 | Acceptance items in the other packages: F-17 full app opens on a placeholder page, F-25 test setup (skeleton/installer), F-19 related records on detail pages (ui), F-26 `auth:user:create` flags and `sv` usage line, F-27 unverified sign-in (auth; intent still open) | skeleton, create-strutvane, ui, auth | acceptance report §F-17, §F-19, §F-25 to §F-27 |
+| 0.4-3 | The rest of 0.3: agent-tools (the installer asks about it; timing still open), 0.3 integration + docs. The queue-dashboard release is in 0.4-6 | agent-tools, docs | §4.2 orders 3–4; §0.3 item 3; doc 18 §10 phase 2 |
+| 0.4-4 | *(still open)* Check doc 20 against the code: tick every P1/P2 row that is done in a package, and schedule the rest into 0.4 or 0.5 (for example observers, `replicate()`, strict mode, API resources, polymorphic and through relations are still marked 🆕/🟡 there) | hub doc 20, framework | doc 20 "How this is used" |
+| 0.4-5 | *(0.4 or 0.5 still open)* API versions side by side, OpenAPI per version, `Deprecation`/`Sunset` headers: RFC first, then build | hub RFC, framework | decision #138 |
+| 0.4-6 | **Decided (#141):** first releases of the add-ons that are already built: files, search, charts, import-export, log-viewer, queue-dashboard (it needed framework 0.3.0, now live). PRs open for the first five; each needs its npm trusted publisher + `RELEASE_ENABLED` from the lead | each add-on | decision #141; §0.3 item 3; §4.2 order 3; §4.3 orders 1–2; hub issue #10 |
+| 0.4-7 | Release practices: plain 0.x in every repo, deprecate placeholders and the absorbed packages, tags + GitHub Releases | all repos | §0.3 items 2 and 4; hub issue #10 |
+| 0.4-8 | **Decided (#142):** new apps check for common passwords by default; an app can turn it off in its auth config | auth, skeleton | decision #142; #61 |
+
+**0.5: data and ops** (a separate release, #139; the rest of §4.3, then the audit):
+
+| Item | What | Source |
+|---|---|---|
+| 0.5-1 | dashboards (7 h), inspector (10 h), observability (10 h) | §4.3 orders 2–3 |
+| 0.5-2 | Doc 20 rows that 0.4-4 schedules here | doc 20 |
+| 0.5-3 | R1–R9 evidence for every package in the 1.0 set; security audit prep (6 h); integration + docs (8 h) | doc 19; §4.3 order 4 |
+| 0.5-4 | External security audit, then fixes | §3 "1.0" |
+
+**1.0.0** is released when every row of "What 1.0 needs" is done, with R1–R9 evidence for each package (#140). The 1.x releases (§4.4) follow unchanged.
+
+**Hours:** the plan estimates only part of this: queue-dashboard 7 and agent-tools 6 (§4.2; queue-dashboard is partly built), and 82 + the audit for the 1.0 packages (§4.3; files, search, charts, import-export and health are already built). The acceptance items, the doc 20 check and the #138 RFC have no estimate in the plan yet.
 
 ### 1.0: production-ready (target: Q1 2027)
 Files, search, import/export, inspector, observability, health, charts, dashboards. Before 1.0 there is an **external security audit by people**, which takes 2–4 weeks in parallel. 1.0 starts Laravel's support policy: 18 months of bug fixes and 24 months of security fixes.

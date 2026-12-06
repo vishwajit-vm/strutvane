@@ -56,7 +56,7 @@ This folder is the **umbrella workspace and the hub repo** (`github.com/vishwaji
 @HANDOFF.md
 
 - **`STATE.md`** (hub root) is the single source of truth for current status: read it first every session and after any context summary; update it with every verification, merge or decision.
-- **Production readiness protocol** (`docs/19-production-readiness.md`) is binding for every package, both built and in progress. Nothing reaches npm `latest` until gates R1–R9 pass with evidence.
+- **Production readiness protocol** (`docs/19-production-readiness.md`) is binding for every package, both built and in progress. Before 1.0, approved 0.x releases go to npm `latest` (decisions #131, #140); 1.0 and later reach `latest` only when gates R1–R9 pass with evidence.
 
 - Package boundaries: `contracts` ← `core` ← {`framework`, `auth`, `ui`}. Product packages never import each other.
 - When a decision changes, update **all** affected docs: `00`, the relevant spec, `README.md` indexes, plus a new ADR. The `blueprint-sync` skill covers this.
