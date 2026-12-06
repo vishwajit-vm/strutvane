@@ -7,7 +7,26 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-06 ~19:30 IST — **the 0.4 core train is live on npm** (approved by the lead today; coordinator-checked with `npm view` and `gh`). Each has a GitHub Release.
+_Last updated: 2026-12-06 ~21:45 IST — **STOPPED by the lead** ("stop now, continue tomorrow"); weekly usage 57%.
+- Since the previous update, **create-strutvane 0.4.0 is live** (approved), so the whole 0.4 core train is on npm with GitHub Releases. Hub#21 holds the release record.
+- **0.4 acceptance from npm** (`packages/_work/_acceptance/ACCEPTANCE-2026-12-06-0.4.md`, agent-run, *(agent-reported)*): 0 blockers; CRUD, includes and CSRF 55/0; pivot permission checks 11/0 ×2; include cap OK. G-01 and most 0.3 items are fixed. Defects:
+  - H-01 (M, framework): migrate writes only `belongsTo`;
+  - H-02 (M, framework + ui): no many-to-many management in the admin;
+  - H-03..H-08 (low): wording, duplicate-pair message, make:policy table name, `--max-time` slow, installer help text, watcher path.
+- **WIP at the stop** (pushed, gate NOT run, not reviewed; see each branch's NEXT.md):
+  - framework `fix/0.4.1-acceptance` 122bcd8 (H-01, H-03, H-05);
+  - framework `feat/manifest-belongs-to-many` a4fda68 (H-02 manifest part);
+  - hub draft RFC-0011 (hub#22).
+  - ui `feat/belongs-to-many` has no commits yet.
+- **Next session:**
+  1. finish 0.4.1 (H-01 + lows, then H-02 with RFC-0011 accepted by the lead), gate 3×, PRs, release; then the ui release;
+  2. redis#8 integration tests (needs Docker: the lead's OK to restart it);
+  3. the installer catalogue rebuild;
+  4. a docs/17 row for redis's cache driver;
+  5. the six add-on releases (the lead's npm setup);
+  6. RFC-0010.
+
+_Previous update: 2026-12-06 ~19:30 IST — **the 0.4 core train is live on npm** (approved by the lead today; coordinator-checked with `npm view` and `gh`). Each has a GitHub Release.
 - **framework 0.4.0** (framework#18, RFC-0009 relations; RFC accepted in hub#16, decision #143):
   - relations come from the model's own methods, and `migrate` writes a relation allow-list into `resources.json`;
   - pure pivot tables get no admin screen;
