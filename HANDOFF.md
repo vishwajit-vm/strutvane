@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-06 ~08:00 IST: account A — 0.3.x patch train released (framework 0.3.2, auth/ui/installer 0.3.1); framework 0.3.3 staged
+- Did: merged framework#21, auth#16/#17, ui#10/#11, skeleton#8, create-strutvane#9 (re-vendored at skeleton 4fd8990), framework#22/#23/#24 via release PR #25, framework#26; the lead approved the four 0.3.x releases; GitHub Releases created; docs 0.3.x line merged (hub#19, docs#14).
+- Verified by re-running: framework 0.3.3 gate 3× (5,933 passed) + CI; npm `latest` for all four. | Agent-reported only: the per-branch gate counts of #22/#23/#24 and the docs gate.
+- Found: a changeset-only merge into a release-enabled `main` stages nothing (needs `changeset version`); a random Message-ID can contain a test's email string (fixed, #26). One medium internal-tables item: fixed in 0.3.3 (details in the private findings file only).
+- Next session should start with: the lead approves framework 0.3.3 (`7f872724-ef1f-4a64-9e2f-cc1c8f1f805a`) → GitHub Release v0.3.3; then RFC-0009/G-01, remaining acceptance items, docs review, 0.4 add-on releases.
+
 ### 2026-12-05 evening: account A — 0.3 train released; acceptance from npm; 0.3.x fixes in progress
 - Did: the lead approved the 0.3 train: framework 0.3.0 (framework#14) then 0.3.1 (framework#17), auth 0.3.0 (auth#13, includes auth#12 `/api`), ui 0.3.0 (ui#8), design-crisp 0.3.0 (#7), design-vivid 0.3.0 (#8), create-strutvane 0.3.0 (#8, skeleton re-vendored from skeleton `main` efc35f3 after skeleton#6 and #7). Hub#15 merged (road to 1.0, decisions #139–#142). RFC-0009 relations drafted (hub#16); framework#18 (relations, CI green) held for the lead's RFC acceptance. 0.3 acceptance run from npm (`packages/_work/_acceptance/ACCEPTANCE-2026-12-05-0.3.md`, local): no blockers, CRUD suite 35 pass / 4 fail, new non-blocking defects G-01…G-12, 8 items from 0.2 still open.
 - Commits / branches (pushed? yes): this hub update on `docs/state-1205` (PR, not merged). Fix branches (agent-run, in progress): framework `fix/0.3.2-acceptance`; `fix/0.3.x-acceptance` in auth, ui, skeleton, create-strutvane.
