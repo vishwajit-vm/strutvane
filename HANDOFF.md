@@ -77,6 +77,25 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-06 ~21:45 IST: account A — stopped by the lead; the whole 0.4 core train is live; 0.4.1 fixes WIP
+- **Did:**
+  - create-strutvane 0.4.0 released (the lead approved) with its GitHub Release;
+  - an acceptance run from npm on 0.4: 0 blockers, H-01..H-08;
+  - started 0.4.1 (H-01 + lows) and H-02 (manifest + ui) with two agents, stopped on the lead's "stop now".
+- **Commits / branches (pushed: yes):**
+  - framework `fix/0.4.1-acceptance` 122bcd8 (WIP);
+  - framework `feat/manifest-belongs-to-many` a4fda68 (WIP);
+  - hub `rfc/manifest-belongs-to-many` (draft hub#22, RFC-0011).
+- **Verified by re-running:** nothing new after the 19:30 entry. **Agent-reported only:** the acceptance numbers; anything on the two WIP branches.
+- **Left half-done:**
+  - H-04, H-08, the include 422 hint, the changeset and the gate on `fix/0.4.1-acceptance`;
+  - H-02 tests/changeset/gate, and the whole ui part.
+  - Details in each branch's NEXT.md.
+- **Next session should start with:** §1, then:
+  1. review and finish `fix/0.4.1-acceptance`, gate 3×, PR, release 0.4.1;
+  2. the lead reviews RFC-0011 (hub#22), then finish H-02 in framework + ui.
+  Also open: redis (Docker), catalogue rebuild, add-on npm setup, RFC-0010.
+
 ### 2026-12-06 ~19:30 IST: account A — the 0.4 core train is released; add-ons accept framework 0.3/0.4
 - **Released (the lead approved), each with a GitHub Release:**
   - framework 0.4.0 (RFC-0009 relations);

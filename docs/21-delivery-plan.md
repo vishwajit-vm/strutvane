@@ -17,10 +17,25 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-05 — the 0.3 train is live on npm; 0.4 in progress)
+## 0. Live status dashboard (updated 2026-12-06 — the 0.4 core train is live on npm; 0.4.1 fixes in progress)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-06 evening (stopped by the lead at 57% weekly):** **the 0.4 core train is live on npm**: framework, auth, ui, design-crisp, design-vivid and create-strutvane **0.4.0**, plus social-login **0.3.0** and health **0.2.0** (now `^0.3.0 || ^0.4.0`). Earlier today: framework 0.3.2–0.3.4 and auth/ui/installer 0.3.1. Every one has a GitHub Release.
+> - **0.4 acceptance from npm:** 0 blockers; 55/0 CRUD, includes and CSRF; the pivot rules pass. Defects:
+>   - H-01 (M): `migrate` writes only `belongsTo`;
+>   - H-02 (M): the admin can't manage many-to-many;
+>   - H-03..H-08 (low).
+> - **In progress (WIP, pushed, gate not run):**
+>   - framework `fix/0.4.1-acceptance` (H-01, H-03, H-05);
+>   - framework `feat/manifest-belongs-to-many` (H-02);
+>   - hub draft RFC-0011 (hub#22).
+> - **Held:**
+>   - redis#8: integration tests on a real Redis server (Docker hung);
+>   - the six add-on releases (the lead's npm setup);
+>   - RFC-0010;
+>   - the installer catalogue rebuild.
+>
 > **2026-12-05 evening:** **the 0.3 train is live on npm** (approved by the lead): framework **0.3.0** then **0.3.1** (the dev server serves only the UI, per-user `Cache-Control: no-store`, slow-request limits, https `APP_URL`, `make:controller`), auth, ui, design-crisp, design-vivid and create-strutvane **0.3.0** (the installer carries skeleton `main` efc35f3, API under `/api`). GitHub Releases exist for each, except framework 0.3.0 (no tag yet). The road to 1.0 (0.4 → 0.5 → 1.0) and decisions #139–#142 are merged (hub#15); RFC-0009 relations is a draft (hub#16), and framework#18 (relations, CI green) waits for its acceptance. The **0.3 acceptance run from npm** found no blockers: 35 pass / 4 fail in the CRUD suite, 12 new non-blocking defects (G-01…G-12: relations on the parent model, the landing page after sign-in, queue commands in a fresh app, `--max-time`, typecheck and help-text items) and 8 open items from 0.2. Fixes are in progress (agent-run, not verified): framework 0.3.2 on `fix/0.3.2-acceptance`, and `fix/0.3.x-acceptance` in auth, ui, skeleton and create-strutvane. queue-dashboard#1 and the five add-on release PRs (all CI green) wait for the lead's npm trusted publishers + `RELEASE_ENABLED`. Weekly usage ~35% (cap for this run: 50%).
 >
 > **2026-12-02:** **0.2 works end to end from npm**: a fresh `npm create strutvane@latest` app, `node strut auth:user:password`, two migrations with a relation, `node strut migrate` (models filled automatically), admin sign-in, create/include/422/409 and CSRF 419 all pass with no hand edits. Live: framework **0.2.0-next.6**, auth **0.2.0-next.5**, ui **0.2.0-next.3**, create-strutvane **0.2.0-next.6**. Decided: **plain 0.x versioning** from now on (framework 0.3 = **0.3.0**). Framework 0.3.0 (queues, mail, notifications, scheduler, cache): version set, gate runs 1–2 green (5,742 tests, agent-reported), run 3 cut off by an app restart; uncommitted in `packages/_work/fw-03`. A professional-practices audit (~50 findings) is tracked in hub issue #10.
@@ -50,7 +65,7 @@ This section is updated at every milestone and before every stop, together with 
 | Release 0.2 (full flow) | **100% — works end to end from npm** (fresh app, no hand edits) |
 | Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **Released 2026-12-05** for the core train: framework 0.3.1, auth/ui/design-crisp/design-vivid/create-strutvane 0.3.0. Left: the 0.3.2 / 0.3.x acceptance patches (in progress); queue-dashboard 0.1.0 waits for the npm setup (moved to 0.4-6) |
 | Add-ons (log-viewer, files, search, import-export, charts, queue-dashboard) | **~75%.** Release PRs open with CI green (files#5, search#1, charts#2, import-export#2, log-viewer#4, queue-dashboard#1); each waits for the lead's npm trusted publisher + `RELEASE_ENABLED` (#141) |
-| Released on npm (v2) | **10 packages live as `latest`** (framework 0.3.1; auth, ui, design-crisp, design-vivid, create-strutvane 0.3.0; social-login 0.2.0; redis, health 0.2.0-next.1; strutvane 0.2.0-next.0) |
+| Released on npm (v2) | **10 packages live as `latest`** (framework, auth, ui, design-crisp, design-vivid, create-strutvane 0.4.0; social-login 0.3.0; health 0.2.0; redis 0.2.0-next.1; strutvane 0.2.0-next.0) |
 | Not started | dashboards, activity-log, settings, inspector |
 | Road to 1.0 (0.4 → 0.5 → 1.0) | **0.4 in progress.** Steps decided 2026-12-05 (#139, hub#15), scope in §3 "The road to 1.0". Started: acceptance fixes (0.3.2 / 0.3.x branches, agent-run), F-11 relations (framework#18, held for RFC-0009, hub#16) |
 
@@ -99,7 +114,7 @@ This section is updated at every milestone and before every stop, together with 
 | 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
 | 0.3.0 | ✅ **done 2026-12-05** (`latest`, checked) | framework 0.3.0 → 0.3.1 (framework#14, #17); auth, ui, design-crisp, design-vivid, create-strutvane 0.3.0 |
 | 0.3.2 / 0.3.x | in progress | acceptance fixes from the 2026-12-05 run (G-01…G-12 and open F-items) |
-| 0.4.0 | in progress, not dated yet | road to 1.0, step 1 (#139): acceptance items F-11, F-13 to F-27; the add-on releases (#141); common-password check on by default (#142); the rest of 0.3; doc 20 check; #138 API versions RFC. Scope: §3 "The road to 1.0" |
+| 0.4.0 | ✅ **core train live 2026-12-06**; 0.4.1 (H-01/H-02) in progress | road to 1.0, step 1 (#139): acceptance items F-11, F-13 to F-27; the add-on releases (#141); common-password check on by default (#142); the rest of 0.3; doc 20 check; #138 API versions RFC. Scope: §3 "The road to 1.0" |
 | 0.5.0 | not dated yet | road to 1.0, step 2 (#139): dashboards, inspector, observability; R1–R9 evidence; audit prep |
 | 1.0 | Feb 2027 | add-ons + external audit |
 
