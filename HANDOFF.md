@@ -77,6 +77,29 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-06 ~19:30 IST: account A — the 0.4 core train is released; add-ons accept framework 0.3/0.4
+- **Released (the lead approved), each with a GitHub Release:**
+  - framework 0.4.0 (RFC-0009 relations);
+  - ui, auth, design-crisp, design-vivid and create-strutvane 0.4.0 (skeleton#9 vendored);
+  - social-login 0.3.0, health 0.2.0;
+  - earlier today: framework 0.3.3/0.3.4.
+- **Verified by re-running:**
+  - the coordinator gate 3× for every package above (numbers in STATE);
+  - the skeleton integration suite 113/113 against the npm-published framework and auth 0.4.0.
+  - Framework#18 was merged on CI's real-server evidence by the lead's decision: local Docker Desktop hung (npipe timeout, VM healthy), and nobody restarted it, because other containers run there.
+- **Lessons:**
+  1. A 0.x minor bump must also move the framework's own `strutvane.compat`; the compat test caught it.
+  2. The skeleton's integration suite only runs with `STRUT_FRAMEWORK_TARBALL` / `STRUT_AUTH_TARBALL`. Point them at `npm pack @strutvane/framework@<v>` of the published version before merging, because CI skips it.
+  3. redis/health with `.changeset/pre.json` in exit mode version to x.y.0 of their own line (health 0.2.0), not the framework's number.
+- **Held / next:**
+  - redis#8: integration tests need a real Redis server;
+  - the 0.4 acceptance run from npm (agent; report `packages/_work/_acceptance/ACCEPTANCE-2026-12-06-0.4.md`);
+  - the installer catalogue rebuild;
+  - a docs/17 row for redis's cache driver;
+  - the six add-on releases (the lead's npm setup);
+  - RFC-0010;
+  - restarting Docker (the lead's OK).
+
 ### 2026-12-06 ~08:00 IST: account A — 0.3.x patch train released (framework 0.3.2, auth/ui/installer 0.3.1); framework 0.3.3 staged
 - Did: merged framework#21, auth#16/#17, ui#10/#11, skeleton#8, create-strutvane#9 (re-vendored at skeleton 4fd8990), framework#22/#23/#24 via release PR #25, framework#26; the lead approved the four 0.3.x releases; GitHub Releases created; docs 0.3.x line merged (hub#19, docs#14).
 - Verified by re-running: framework 0.3.3 gate 3× (5,933 passed) + CI; npm `latest` for all four. | Agent-reported only: the per-branch gate counts of #22/#23/#24 and the docs gate.
