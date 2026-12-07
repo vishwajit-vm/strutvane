@@ -77,6 +77,14 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-07 ~20:20 IST: account A — redis 0.2.0 released; 0.4.1/H-02/H-06/installer WIP; stopped at 80% weekly (cap 85%)
+- Did: redis#8 reviewed (posted on GitHub), integration 158/158 + gate 3x, versioned 0.2.0, merged, staged, the lead approved, Release v0.2.0. skeleton#10 and hub#24 merged. RFC-0011 architecture review posted on hub#22; draft revised. 11 GitHub issues for the acceptance defects (the lead wants reviews and issues on GitHub, real work only).
+- Commits / branches (pushed? yes): framework `fix/0.4.1-acceptance` d1d779d, `feat/manifest-belongs-to-many` 7dd194a, `fix/queue-max-time` 038105a; create-strutvane `fix/0.4.1-installer` 053bb91; hub `rfc/manifest-belongs-to-many` 4fdef8d.
+- Verified by re-running: redis gate 3x + integration; skeleton gate 3x. | Agent-reported only: fw-041 pre-review gate 6,073 passed.
+- Lessons: (1) four framework-size gates at once overload this laptop (a queue-signal test ran 94 min; 17 timeouts) — run at most two heavy gates at once; (2) identity-check fails intermittently (gh API timeout): re-run it, never push on a failing run; (3) agents waiting on gates still burn weekly usage (~4%/30 min with four).
+- Left half-done: the four WIP branches above (each NEXT.md has a STOP note); none has a PR yet except the RFC (hub#22).
+- Next session should start with: §1, then review + gate (max two at once) + PR + merge for framework 0.4.1 (fold in H-06), stage; installer 0.4.1 after; H-02 after the lead accepts RFC-0011.
+
 ### 2026-12-06 ~21:45 IST: account A — stopped by the lead; the whole 0.4 core train is live; 0.4.1 fixes WIP
 - **Did:**
   - create-strutvane 0.4.0 released (the lead approved) with its GitHub Release;
