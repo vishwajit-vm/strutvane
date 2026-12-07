@@ -7,7 +7,19 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-06 ~21:45 IST — **STOPPED by the lead** ("stop now, continue tomorrow"); weekly usage 57%.
+_Last updated: 2026-12-07 ~20:20 IST — **stopped at the weekly usage cap** (the lead: work till 80%, then 85%; stopped at 80% so the stop fits under 85%).
+- **Released today (lead approved):** **@strutvane/redis 0.2.0** (peer/compat `^0.3.0 || ^0.4.0`; uses the framework's `CacheDriverRegistryToken`), GitHub Release v0.2.0 at 6c4cf6f. Coordinator-verified: `npm run ci` 3x 84/84, `npm run test:integration` 158/158 on Redis 8 (ACL + TLS, Docker).
+- **Merged:** hub#24 (docs/17 §3 `CacheDriverRegistry` row), skeleton#10 (`node strut add <name>` instead of nonexistent `install:redis`/`install:files`; 3x 96 + CI all OS), redis#8.
+- **New practice (the lead):** every diff is reviewed before push/PR/merge and the review is posted on the PR as a GitHub review; every real defect gets a GitHub issue closed by its PR. Issues opened: framework #28–#34 (H-01, H-02, H-03, H-04, H-05, H-06, H-08), ui#14 (H-02), create-strutvane #13 (H-07) / #14 (empty catalogue), redis#9 (closed), skeleton#11 (closed), tooling#5 (CI never runs integration suites).
+- **RFC-0011** (hub#22): architecture review posted ("accept with changes", 5 major / 5 minor); the draft was revised on `rfc/manifest-belongs-to-many` 4fdef8d. Still Draft: waits for the lead's acceptance.
+- **WIP at the stop** (all pushed, gate NOT finished, coordinator review NOT done; four gates at once overloaded the machine, so runs timed out):
+  - framework `fix/0.4.1-acceptance` d1d779d: H-01 hint (b6624a1), H-03/H-04 (aa94db9), H-05 (6efb9ba), H-08 (a62e046), README + patch changeset (a83feac). A pre-review gate run was green (6,073 passed *(agent-reported)*); the next run had 17 load timeouts.
+  - framework `feat/manifest-belongs-to-many` 7dd194a (H-02 manifest + RFC review fixes).
+  - framework `fix/queue-max-time` 038105a (H-06).
+  - create-strutvane `fix/0.4.1-installer` 053bb91 (H-07 wording, catalogue rebuild, skeleton e2bd0ce re-vendored).
+- **Next session:** HANDOFF §1; then for each WIP branch, one at a time on a quiet machine: review (post on GitHub) → gate 3x → PR with `Closes #N` → CI → merge (framework: combine 0.4.1 + H-06 into one patch, `changeset version`, compat stays `^0.4.0`) → stage → the lead approves → Release. Then H-02 after the lead accepts RFC-0011 (framework, then ui#14), then the installer 0.4.1.
+
+_Previous update: 2026-12-06 ~21:45 IST — **STOPPED by the lead** ("stop now, continue tomorrow"); weekly usage 57%.
 - Since the previous update, **create-strutvane 0.4.0 is live** (approved), so the whole 0.4 core train is on npm with GitHub Releases. Hub#21 holds the release record.
 - **0.4 acceptance from npm** (`packages/_work/_acceptance/ACCEPTANCE-2026-12-06-0.4.md`, agent-run, *(agent-reported)*): 0 blockers; CRUD, includes and CSRF 55/0; pivot permission checks 11/0 ×2; include cap OK. G-01 and most 0.3 items are fixed. Defects:
   - H-01 (M, framework): migrate writes only `belongsTo`;
@@ -206,6 +218,7 @@ Tracked privately in `docs/research/2026-11-15-audit-findings.md` (git-excluded)
 ## 6. Verification log (newest first)
 | Date | What | Result |
 |---|---|---|
+| 2026-12-07 | **@strutvane/redis 0.2.0 released** (lead approved; redis#8 merged 6c4cf6f, GitHub Release v0.2.0). Coordinator re-ran `npm run ci` 3x (84/84) and `npm run test:integration` (158/158, Redis 8 ACL + TLS in Docker). skeleton#10 merged (3x 96 passed / 17 skipped + CI all OS). | ✅ |
 | 2026-12-05 | 0.3 acceptance run from npm (agent-run, report local): 35 pass / 4 fail in the CRUD suite; G-01…G-12 (none blocking); fix branches started (framework `fix/0.3.2-acceptance`, app-side `fix/0.3.x-acceptance`) | agent-reported; fixes not verified |
 | 2026-12-05 | Hub: plan "Road to 1.0" + decisions #139–#142 merged (hub#15, 6ab2983); RFC-0009 draft open (hub#16); framework#18 open, CI 9/9 green, held for RFC-0009 | checked with `gh pr view` |
 | 2026-12-05 | GitHub Releases at the npm gitHead: framework v0.3.1 (edbfe6b), auth v0.3.0 (346b1d2), ui v0.3.0 (8655abb), design-crisp v0.3.0 (b56bc32), design-vivid v0.3.0 (28bfa8b), create-strutvane v0.3.0 (fec8d96). framework 0.3.0 (gitHead 36da329): no `v0.3.0` tag or Release | checked with `gh api` (tag → commit) |
