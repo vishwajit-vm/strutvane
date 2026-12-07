@@ -125,7 +125,7 @@ As with every capability, this is a hint per resource, not per row. The API stil
 On a record's **detail** and **edit** screens, for every `manyToMany` relation whose target is in the manifest and whose pivot may be listed:
 - a section titled with the relation's label lists the linked records by the target's title field (batched lookups, as relation cells do today, through the target's list API with `filter[<target primary key>][in]=…`). A linked record links to its page when the actor may view the target. A related id the lookup doesn't return (a row the actor's scope hides) is shown as **"hidden record"**, never dropped silently and never looked up another way.
 - the section reads links from the pivot list, `GET /api/<pivot>?filter[<foreignKey>][eq]=<id>&page[size]=<n>` with `n ≤ pivot.maxPerPage`, page by page. "Show more" loads the next page, so every link is reachable. It shows how many links there are when the server allows totals (`page[total]=true`, the list API's `allowTotal` rule); otherwise it pages by `meta.page.hasMore` and shows no count. The UI does not read links through `?include=`: the include cap (RFC-0009 §7, 100 per parent) would cut a long list, and an included record carries no pivot row id to remove it by.
-- **Add** (when `attach` **and** the target's own `capabilities.list`): a searchable picker of target records from the **target's list API**, `GET /api/<target path>?search=<text>&page[size]=<n>` with `n ≤ pivot.maxPerPage` (the cap is the same for every list API), excluding links already shown. It sends `POST /api/<pivot>` with `{ <foreignKey>: <id>, <relatedKey>: <picked id> }`, each key in the JSON type of the linked resource's primary-key field (§1). The picker's exclusion is a convenience: **the server's 409 settles duplicates** (§3a).
+- **Add** (when `attach` **and** the target's own `capabilities.list`): a searchable picker of target records from the **target's list API**, `GET /api/<target path>?search=<text>&page[size]=<n>` with `n ≤ pivot.maxPerPage` (the cap is the same for every list API), excluding links already shown. It sends `POST /api/<pivot>` with `{ <foreignKey>: <id>, <relatedKey>: <picked id> }`, each key in the JSON type of the linked resource's primary-key field (§1). The picker's exclusion is a convenience: **the server settles duplicates** (422 with a `unique` issue on each key, §3a).
 - **Remove** (when `detach`): a button per link. It sends `DELETE /api/<pivot>/<pivot row id>` after a confirmation.
 - Links save at once, apart from the edit form's Save, and the section says so.
 - An error is shown in the section in the standard way (by its stable code, §3a). The list then reloads, so the screen matches the server.
@@ -138,7 +138,7 @@ The create screen has no section: a record without an id has nothing to link yet
 
 ### 3a. Duplicates and error codes (decided)
 
-**Duplicates: the controller checks.** RFC-0009's pure-pivot detection doesn't require a unique index on `(foreignKey, relatedKey)`, and changing `migrate` to require or create one would reclassify existing pivots or change their schema. So `ResourceController` refuses a duplicate on a pure pivot: a create, or an update that moves a link, onto a pair of ids that is already linked answers **409 `conflict`**. The lookup is tenant-scoped like every query and runs only after the pivot policy and the parents' `update` check passed. Where the index exists, it still settles a race between two requests with the same 409 `conflict`, so `t.unique([fk, rk])` stays the recommended pivot schema.
+**Duplicates: the controller checks.** RFC-0009's pure-pivot detection doesn't require a unique index on `(foreignKey, relatedKey)`, and changing `migrate` to require or create one would reclassify existing pivots or change their schema. So `ResourceController` refuses a duplicate on a pure pivot: a create, or an update that moves a link, onto a pair of ids that is already linked answers **422 `validation_failed` with a `unique` issue on each key**: exactly what a unique index on both keys already answers (the ORM's unique-violation mapping, pinned by RFC-0009's tests), so a client sees one shape with or without the index. (The review on hub #22 assumed a 409; the existing indexed answer is the 422, and changing it would be a breaking change for current clients. If H-04 later merges composite-unique issues into one, both paths change together.) The lookup is tenant-scoped like every query and runs only after the pivot policy and the parents' `update` check passed. Where the index exists, it still settles a race between two requests, so `t.unique([fk, rk])` stays the recommended pivot schema. A 409 `conflict` remains possible only when an engine reports a unique violation without naming its columns.
 
 **Stable codes** (RFC-0003, lowercase) the link section handles:
 
@@ -146,8 +146,8 @@ The create screen has no section: a record without an id has nothing to link yet
 |---|---|---|
 | 403 | `forbidden` | the pivot policy refuses, or a parent row the link names may not be updated |
 | 404 | `not_found` | the pivot row to remove no longer exists or is not visible |
-| 409 | `conflict` | the link already exists |
-| 422 | `validation_failed` | issues such as `not_found` (a key names a record the actor can't see), `unknown_field`, a wrong key type, `invalid_page_size` |
+| 409 | `conflict` | a unique violation the engine reports without naming columns (rare) |
+| 422 | `validation_failed` | the link already exists (`unique` on each key); issues such as `not_found` (a key names a record the actor can't see), `unknown_field`, a wrong key type, `invalid_page_size` |
 
 ### 4. Security
 
@@ -160,7 +160,7 @@ The create screen has no section: a record without an id has nothing to link yet
 ## Compatibility & migration
 
 - **Additive.** `relations` is optional. ui 0.4.0 ignores it; ui with this change and framework 0.4.0 (no `relations`) behave as today.
-- No change to `resources.json` or policies. One API change on pure pivots: a duplicate link is now a 409 `conflict` even without a unique index (before: stored twice).
+- No change to `resources.json` or policies. One API change on pure pivots: a duplicate link is now refused (422, `unique` on each key) even without a unique index (before: stored twice; with the index the answer was already this 422).
 - **Release: a patch in the 0.4 line (0.4.N), not a minor.** Under the core train (D18) every add-on declares `@strutvane/framework` as a `^0.4.0` peer, and in 0.x a minor bump (0.5.0) falls outside every one of those ranges, so each add-on would need a release just to accept it. The new contract member is optional and additive, which is what a patch may carry in 0.x here. The ui release that reads `relations` raises **its** framework peer floor to the first 0.4.N that sends it (`>=0.4.N <0.5.0`), so an app can't pair the new screens with a framework that never describes relations.
 
 ## Alternatives
