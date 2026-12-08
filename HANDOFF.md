@@ -77,7 +77,7 @@ Template:
 - Next session should start with: …
 ```
 
-### 2026-12-09 ~01:55 IST: account A — final save of the overnight run at 95% weekly (saved early, before the 99% cap)
+### 2026-12-09 ~01:25 IST: account A — final save of the overnight run at 95% weekly (saved early, before the 99% cap)
 - Did:
   - observability 0.1: built by an agent, security-reviewed, every finding fixed, coordinator gate 3x (129 passed); opened observability#1, held for the lead;
   - filed framework#43 (tracing seams);
