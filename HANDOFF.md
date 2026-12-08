@@ -77,6 +77,20 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-09 ~01:55 IST: account A — final save of the overnight run at 95% weekly (saved early, before the 99% cap)
+- Did:
+  - observability 0.1: built by an agent, security-reviewed, every finding fixed, coordinator gate 3x (129 passed); opened observability#1, held for the lead;
+  - filed framework#43 (tracing seams);
+  - reviewed and revised RFC-0014 (hub#35);
+  - deleted the heartbeat and hard-stop crons.
+- Commits / branches (pushed? yes):
+  - observability `feat/observability-0.1` 53727ac;
+  - hub `docs/state-1209` (this PR).
+  - Every worktree was clean and pushed at the stop.
+- Verified by re-running: observability gate 3x. | Agent-reported only: nothing new.
+- Left half-done: nothing in code. Still to do for observability: port RFC.md to the hub as RFC-0015, a tooling manifest target, a soak test.
+- Next session should start with: §1; if framework 0.4.2 is live, create GitHub Release v0.4.2 at 3d50dd1 from the CHANGELOG; then the lead's reviews (inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22) and npm setup for the three new add-ons.
+
 ### 2026-12-09 ~01:00 IST: account A — overnight run (the lead asleep from ~22:00): auth 0.4.1 + npx 0.2.0 live, framework 0.4.2 merged, inspector + dashboards 0.1 built; checkpoint at 93% weekly
 - Did: auth lazy passkey loading (auth#20, live 0.4.1 + Release); npx 0.2.0 live + Release; framework boot deps lazy (framework#39 merged 3d50dd1, 0.4.2 staging); inspector 0.1 (inspector#2) and dashboards 0.1 (dashboards#2) built by agents, security-reviewed, all findings fixed, coordinator gate 3x; RFC-0012/0013 (hub#34), RFC-0014 (hub#35, agent-written); tooling#7 merged (sync targets); framework issues #40–#42 filed.
 - Commits / branches (pushed? yes): auth main ade4d89; framework main 3d50dd1; tooling main 2a5fbda; inspector `feat/inspector-0.1` f28f80f; dashboards `feat/dashboards-0.1` 00ed9f9; hub `rfc/inspector-dashboards`, `rfc/query-aggregates`, `docs/state-1208e` (this PR).
