@@ -77,6 +77,13 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-08 ~12:30 IST: account A — framework 0.4.1 reviewed, gated and staged; stopped at 84% weekly (cap 88%)
+- Did: folded H-06 into the 0.4.1 branch; independent review posted on framework#36; an agent fixed every finding (8 commits, each with a test); RFC-0003 amended (hub#28); coordinator gate 3x with real servers; versioned 0.4.1; CI 9/9; merged; staged `80130139-6d70-4a74-a688-0bd3f227c0f8`. Issues #35 and #37 opened.
+- Commits / branches (pushed? yes): framework main d48abb5; hub main (hub#28, this PR).
+- Verified by re-running: framework gate 3x (6,100 passed each). | Agent-reported only: none new.
+- Left half-done: create-strutvane `fix/0.4.1-installer` 053bb91; framework `feat/manifest-belongs-to-many` 312883f (needs RFC-0011 accepted).
+- Next session should start with: §1; if the lead approved 0.4.1, check npm and create GitHub Release v0.4.1 from the CHANGELOG; then the installer 0.4.1 (one gate at a time).
+
 ### 2026-12-07 ~20:20 IST: account A — redis 0.2.0 released; 0.4.1/H-02/H-06/installer WIP; stopped at 80% weekly (cap 85%)
 - Did: redis#8 reviewed (posted on GitHub), integration 158/158 + gate 3x, versioned 0.2.0, merged, staged, the lead approved, Release v0.2.0. skeleton#10 and hub#24 merged. RFC-0011 architecture review posted on hub#22; draft revised. 11 GitHub issues for the acceptance defects (the lead wants reviews and issues on GitHub, real work only).
 - Commits / branches (pushed? yes): framework `fix/0.4.1-acceptance` d1d779d, `feat/manifest-belongs-to-many` 7dd194a, `fix/queue-max-time` 038105a; create-strutvane `fix/0.4.1-installer` 053bb91; hub `rfc/manifest-belongs-to-many` 4fdef8d.
