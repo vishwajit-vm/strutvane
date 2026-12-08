@@ -14,11 +14,16 @@ _Last updated: 2026-12-09 ~04:40 IST (final save; the lead asked to work till 05
   |---|---|---|---|
   | inspector | inspector#2 merged e43aaeb | inspector#6 merged 37abe40 | 223 passed on the version commit |
   | dashboards | dashboards#2 merged f7536ca | dashboards#4 merged a1cc513 | 188 passed on the version commit |
-  | observability | observability#2 merged 7a6b540 (replaces #1: one commit, same tree, scan markers) | observability#6 open, waiting for a macOS re-run | 129 passed on the version commit |
+  | observability | observability#2 merged 7a6b540 (replaces #1: one commit, same tree, scan markers) | observability#6 merged b6aab74 | 129 passed on the version commit |
 
-  - At 04:31 the inspector and dashboards release runs were still queued (no runner).
+  - **Release results at 04:44:**
+    - **dashboards 0.1.0 STAGED** (id `af543504-ffed-4280-a600-4d556bc12f6e`, provenance signed): the lead approves.
+    - **observability 0.1.0:** observability#6 merged b6aab74; its release run was in progress at 04:44.
+    - **inspector:** the release run stopped in CI's repeat job. A redaction property test failed, seed -244745597. Reproduced: the secret `valueOf` matched a *key* in the random noise `{ valueOf: '' }`. Every secret value was redacted, so this was a test-generator coincidence, not a leak.
+    - The fix is inspector#7 (`fc.pre` skips such noise; gate 223 passed). Its CI was 8/10 green at 04:44. Merging it re-runs the release and stages 0.1.0.
+    - The `E401 … could not list staged versions` line in release logs is a non-fatal warning; the stage itself works.
   - Next session: check `gh run list --workflow release.yml` in each repo and `npm stage list`. When the lead approves each 0.1.0: `npm view`, then a GitHub Release at the npm gitHead.
-  - Merge observability#6 once its CI is green; that stages observability 0.1.0.
+  - Merge inspector#7 once its CI is green; that stages inspector 0.1.0.
 - **CI fixes on the three PRs:**
   - `CHANGELOG.md` was missing (the tarball check needs it);
   - fake credential URLs in the observability tests are marked `trufflehog:ignore`;

@@ -89,12 +89,12 @@ Template:
   2. `jq` is not installed here: use `gh --jq` in monitors.
   3. Separate clones in `packages/<name>` may lack `node_modules`: run `npm ci` before the gate.
 - **Left half-done:**
-  - observability#6, not merged;
-  - release runs queued for inspector and dashboards;
+  - dashboards 0.1.0 staged (the lead approves);
+  - observability release run in progress at 04:44;
+  - inspector#7 (a test-only fix for a property-test coincidence) in CI; merge it to stage inspector 0.1.0;
   - aggregates: no full gate, server-side cancel not done (see its NEXT.md).
 - **Next session should start with:** §1, then:
-  - release runs, `npm stage list` and the lead's approvals, then GitHub Releases;
-  - merge observability#6;
+  - merge inspector#7; check the release runs, `npm stage list` and the lead's approvals, then GitHub Releases;
   - the tooling fix for `0.0.0`;
   - `sync.mjs` for the new repos;
   - the aggregates full gate after the lead accepts RFC-0014.
