@@ -31,6 +31,7 @@ You need one for any change to:
 | [0006](0006-queues-and-background-work.md) | Queues and background work: jobs, retries, unique jobs, chains, batches, outbox | Draft |
 | [0007](0007-database-connections.md) | Several database connections, and every key in the app `.env` (#132) | Draft |
 | [0009](0009-model-relations-in-resources.md) | Relations come from the model: names, many-to-many, pivot tables (acceptance F-11) | Accepted (2026-12-06) |
+| [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, `select` and `AbortSignal` (framework#41) | Draft |
 
 ## Template
 
