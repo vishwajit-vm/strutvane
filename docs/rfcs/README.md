@@ -31,6 +31,7 @@ You need one for any change to:
 | [0006](0006-queues-and-background-work.md) | Queues and background work: jobs, retries, unique jobs, chains, batches, outbox | Draft |
 | [0007](0007-database-connections.md) | Several database connections, and every key in the app `.env` (#132) | Draft |
 | [0009](0009-model-relations-in-resources.md) | Relations come from the model: names, many-to-many, pivot tables (acceptance F-11) | Accepted (2026-12-06) |
+| [0015](0015-observability.md) | `@strutvane/observability` 0.1: OpenTelemetry traces and metrics, and a Prometheus endpoint | Draft |
 
 ## Template
 
