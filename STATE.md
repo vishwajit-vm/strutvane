@@ -15,11 +15,10 @@ _Last updated: 2026-12-09 ~01:25 IST (final save of the overnight run: weekly 95
   - Still to do: port RFC.md to the hub as RFC-0015; add a tooling manifest target; a soak test (R4).
 - **framework#43 filed:** tracing seams for add-ons (a hook before the kernel stages, W3C trace context, query start time, queue envelope metadata, HTTP client, the same request context in both kernels). Needs an RFC.
 - **RFC-0014 (hub#35):** the coordinator reviewed it and the draft was revised; it waits for the lead.
-- **framework 0.4.2** is still staged (npm `latest` = 0.4.1 at 01:20 IST): the lead approves it, then GitHub Release v0.4.2 at 3d50dd1.
+- **framework 0.4.2 LIVE** (the lead approved ~01:35 IST; `npm view`: latest 0.4.2, gitHead 3d50dd1) and **GitHub Release v0.4.2** created at 3d50dd1 from the CHANGELOG.
 - **Waiting on the lead:**
   - review inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22 and this PR;
   - npm trusted publisher + `RELEASE_ENABLED` for inspector, dashboards and observability;
-  - approve framework 0.4.2.
 
 _Previous update: 2026-12-09 ~01:00 IST (checkpoint) — working through the night (the lead, asleep from ~22:00: work till 03:30 IST or 99% weekly with more agents, develop other packages and start 1.0 in parallel; at 93%).
 - **LIVE (the lead approved, checked with `npm view`):** **strutvane (npx) 0.2.0** (gitHead 1dc8032, GitHub Release v0.2.0; suggests `npm create strutvane@latest`, closes npx#7) and **@strutvane/auth 0.4.1** (auth#20 merged ade4d89, GitHub Release v0.4.1): the passkey library loads on first use. Measured in a fresh 0.4.1 app: `node strut list` 753 → 452 modules, median ~1,074 → ~838 ms. Coordinator-verified: auth `npm run ci` runs 4–6 green in a row, 1,102 passed each (run 3 earlier: 30 load timeouts while the machine was busy); CI 10/10 (two macOS jobs re-run after "no runner").
