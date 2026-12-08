@@ -7,7 +7,7 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-09 ~01:55 IST (final save of the overnight run: weekly 95%, saved early so nothing is lost at the cap; no agents, crons or background tasks left).
+_Last updated: 2026-12-09 ~01:25 IST (final save of the overnight run: weekly 95%, saved early so nothing is lost at the cap; no agents, crons or background tasks left).
 - **Observability 0.1 built (1.0 work): observability#1**, branch `feat/observability-0.1` 53727ac, held for the lead's review and npm setup.
   - What it does: OpenTelemetry traces and metrics over its own OTLP/HTTP JSON exporter, plus a Prometheus endpoint that denies every request by default. It depends only on the framework and has no runtime dependencies.
   - Security review done; every finding fixed on the branch (details only in the private findings file).
@@ -15,7 +15,7 @@ _Last updated: 2026-12-09 ~01:55 IST (final save of the overnight run: weekly 95
   - Still to do: port RFC.md to the hub as RFC-0015; add a tooling manifest target; a soak test (R4).
 - **framework#43 filed:** tracing seams for add-ons (a hook before the kernel stages, W3C trace context, query start time, queue envelope metadata, HTTP client, the same request context in both kernels). Needs an RFC.
 - **RFC-0014 (hub#35):** the coordinator reviewed it and the draft was revised; it waits for the lead.
-- **framework 0.4.2** is still staged (npm `latest` = 0.4.1 at 01:50 IST): the lead approves it, then GitHub Release v0.4.2 at 3d50dd1.
+- **framework 0.4.2** is still staged (npm `latest` = 0.4.1 at 01:20 IST): the lead approves it, then GitHub Release v0.4.2 at 3d50dd1.
 - **Waiting on the lead:**
   - review inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22 and this PR;
   - npm trusted publisher + `RELEASE_ENABLED` for inspector, dashboards and observability;
