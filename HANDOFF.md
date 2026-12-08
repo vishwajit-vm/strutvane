@@ -77,6 +77,14 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-09 ~01:00 IST: account A — overnight run (the lead asleep from ~22:00): auth 0.4.1 + npx 0.2.0 live, framework 0.4.2 merged, inspector + dashboards 0.1 built; checkpoint at 93% weekly
+- Did: auth lazy passkey loading (auth#20, live 0.4.1 + Release); npx 0.2.0 live + Release; framework boot deps lazy (framework#39 merged 3d50dd1, 0.4.2 staging); inspector 0.1 (inspector#2) and dashboards 0.1 (dashboards#2) built by agents, security-reviewed, all findings fixed, coordinator gate 3x; RFC-0012/0013 (hub#34), RFC-0014 (hub#35, agent-written); tooling#7 merged (sync targets); framework issues #40–#42 filed.
+- Commits / branches (pushed? yes): auth main ade4d89; framework main 3d50dd1; tooling main 2a5fbda; inspector `feat/inspector-0.1` f28f80f; dashboards `feat/dashboards-0.1` 00ed9f9; hub `rfc/inspector-dashboards`, `rfc/query-aggregates`, `docs/state-1208e` (this PR).
+- Verified by re-running: auth gate 3x (1,102 each); framework gate 3x with real DBs (6,114 each); inspector 3x (223); dashboards 3x (188); tooling 3x (149). | Agent-reported only: RFC-0014 content; boot timings.
+- Lessons: (1) GitHub macOS runners were short tonight ("not acquired by Runner of type hosted"): a cancelled job with 0 steps is not a failure; re-run it, sometimes 2–3 times, and the protected `main` waits for it. (2) Two new-package security reviews found real high findings in both; run the security-reviewer on every new package before its PR. (3) Unfixed findings stay in the private file; PR text describes the fix neutrally only after it is fixed.
+- Left half-done: none of the code is half-done; waiting on the lead (approve framework 0.4.2 once staged; review inspector#2, dashboards#2, hub#34, hub#35, hub#22; npm setup for the new add-ons).
+- Next session should start with: §1; if framework 0.4.2 is live → GitHub Release v0.4.2 from the CHANGELOG; then the inspector/dashboards UI decision, H-02 after RFC-0011, framework#40–#42 after their RFCs.
+
 ### 2026-12-08 ~12:30 IST: account A — framework 0.4.1 reviewed, gated and staged; stopped at 84% weekly (cap 88%)
 - Did: folded H-06 into the 0.4.1 branch; independent review posted on framework#36; an agent fixed every finding (8 commits, each with a test); RFC-0003 amended (hub#28); coordinator gate 3x with real servers; versioned 0.4.1; CI 9/9; merged; staged `80130139-6d70-4a74-a688-0bd3f227c0f8`. Issues #35 and #37 opened.
 - Commits / branches (pushed? yes): framework main d48abb5; hub main (hub#28, this PR).
