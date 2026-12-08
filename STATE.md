@@ -8,7 +8,7 @@
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
 _Last updated: 2026-12-08 ~12:30 IST — **stopped at the weekly usage cap** (the lead's cap 88%; stopped at 84% so the stop and the 0.4.1 GitHub Release fit).
-- **STAGED for the lead:** **framework 0.4.1** `80130139-6d70-4a74-a688-0bd3f227c0f8` (framework#36 merged d48abb5). It closes #28, #30, #31, #32, #33 and #34 (acceptance H-01, H-03, H-04, H-05, H-06, H-08). Coordinator-verified: `STRUTVANE_TEST_DOCKER=require npm run ci` 3x on Windows with real Postgres, MySQL and MariaDB, 6,100 passed / 30 skipped each, coverage 96.36 / 90.94 / 97.21 / 97.49. PR CI 9/9 on every OS. After approval: GitHub Release v0.4.1.
+- **LIVE (the lead approved, checked with `npm view`): framework 0.4.1** (`latest`, gitHead d48abb5, GitHub Release v0.4.1; was staged as `80130139…`) (framework#36 merged d48abb5). It closes #28, #30, #31, #32, #33 and #34 (acceptance H-01, H-03, H-04, H-05, H-06, H-08). Coordinator-verified: `STRUTVANE_TEST_DOCKER=require npm run ci` 3x on Windows with real Postgres, MySQL and MariaDB, 6,100 passed / 30 skipped each, coverage 96.36 / 90.94 / 97.21 / 97.49. PR CI 9/9 on every OS. After approval: GitHub Release v0.4.1.
 - **Review on GitHub (the lead's practice):** an independent review ("ready after fixes", 5 minor + 4 nits) and the coordinator's re-review are posted on framework#36. All findings are fixed, one commit each, with tests. RFC-0003 amended for `unique_combination` (hub#28, merged).
 - **New issues:** framework#35 (slow, variable app load before a command runs), framework#37 (`fillModelStubs` write failures, same class as review finding 1).
 - **Still WIP (pushed, not reviewed or gated):** create-strutvane `fix/0.4.1-installer` 053bb91 (H-07 #13, catalogue #14, skeleton e2bd0ce); framework `feat/manifest-belongs-to-many` 312883f (H-02 #29, waits for the lead to accept RFC-0011, hub#22).
@@ -225,7 +225,7 @@ Tracked privately in `docs/research/2026-11-15-audit-findings.md` (git-excluded)
 ## 6. Verification log (newest first)
 | Date | What | Result |
 |---|---|---|
-| 2026-12-08 | framework 0.4.1 (framework#36, merge d48abb5) staged `80130139…`: coordinator gate 3x with real Postgres/MySQL/MariaDB, 6,100 passed / 30 skipped each, coverage 96.36/90.94/97.21/97.49; PR CI 9/9 all OS. | ✅ staged |
+| 2026-12-08 | framework 0.4.1 (framework#36, merge d48abb5) staged `80130139…`: coordinator gate 3x with real Postgres/MySQL/MariaDB, 6,100 passed / 30 skipped each, coverage 96.36/90.94/97.21/97.49; PR CI 9/9 all OS. | ✅ live + Release |
 | 2026-12-07 | **@strutvane/redis 0.2.0 released** (lead approved; redis#8 merged 6c4cf6f, GitHub Release v0.2.0). Coordinator re-ran `npm run ci` 3x (84/84) and `npm run test:integration` (158/158, Redis 8 ACL + TLS in Docker). skeleton#10 merged (3x 96 passed / 17 skipped + CI all OS). | ✅ |
 | 2026-12-05 | 0.3 acceptance run from npm (agent-run, report local): 35 pass / 4 fail in the CRUD suite; G-01…G-12 (none blocking); fix branches started (framework `fix/0.3.2-acceptance`, app-side `fix/0.3.x-acceptance`) | agent-reported; fixes not verified |
 | 2026-12-05 | Hub: plan "Road to 1.0" + decisions #139–#142 merged (hub#15, 6ab2983); RFC-0009 draft open (hub#16); framework#18 open, CI 9/9 green, held for RFC-0009 | checked with `gh pr view` |
