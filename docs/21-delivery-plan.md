@@ -21,7 +21,7 @@
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
-> **2026-12-08 (stopped at 84% weekly, cap 88%):** **framework 0.4.1 is staged** for approval: it closes six acceptance issues (H-01, H-03, H-04, H-05, H-06, H-08), was reviewed on GitHub and fixed, and passed the gate 3x with real Postgres, MySQL and MariaDB (6,100 tests each). Next: the installer 0.4.1, then H-02 (RFC-0011).
+> **2026-12-08 (stopped at 84% weekly, cap 88%):** **framework 0.4.1 is live** (approved, GitHub Release v0.4.1): it closes six acceptance issues (H-01, H-03, H-04, H-05, H-06, H-08), was reviewed on GitHub and fixed, and passed the gate 3x with real Postgres, MySQL and MariaDB (6,100 tests each). Next: the installer 0.4.1, then H-02 (RFC-0011).
 >
 > **2026-12-07 (stopped at 80% weekly, cap 85%):** **@strutvane/redis 0.2.0 is live** (works with framework 0.3 and 0.4). WIP, pushed, not yet gated or reviewed: framework 0.4.1 (H-01, H-03, H-04, H-05, H-08), H-06 `queue:work --max-time`, H-02 manifest (RFC-0011 reviewed, waits for acceptance), installer 0.4.1 (H-07, catalogue). Every review is now posted on GitHub and every defect has an issue.
 >
