@@ -7,7 +7,21 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-09 ~01:00 IST (checkpoint) — working through the night (the lead, asleep from ~22:00: work till 03:30 IST or 99% weekly with more agents, develop other packages and start 1.0 in parallel; at 93%).
+_Last updated: 2026-12-09 ~01:55 IST (final save of the overnight run: weekly 95%, saved early so nothing is lost at the cap; no agents, crons or background tasks left).
+- **Observability 0.1 built (1.0 work): observability#1**, branch `feat/observability-0.1` 53727ac, held for the lead's review and npm setup.
+  - What it does: OpenTelemetry traces and metrics over its own OTLP/HTTP JSON exporter, plus a Prometheus endpoint that denies every request by default. It depends only on the framework and has no runtime dependencies.
+  - Security review done; every finding fixed on the branch (details only in the private findings file).
+  - Coordinator-verified: `npm run ci` 3x, 129 passed each, coverage 96.41 / 93.33 / 97.43 / 98.04.
+  - Still to do: port RFC.md to the hub as RFC-0015; add a tooling manifest target; a soak test (R4).
+- **framework#43 filed:** tracing seams for add-ons (a hook before the kernel stages, W3C trace context, query start time, queue envelope metadata, HTTP client, the same request context in both kernels). Needs an RFC.
+- **RFC-0014 (hub#35):** the coordinator reviewed it and the draft was revised; it waits for the lead.
+- **framework 0.4.2** is still staged (npm `latest` = 0.4.1 at 01:50 IST): the lead approves it, then GitHub Release v0.4.2 at 3d50dd1.
+- **Waiting on the lead:**
+  - review inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22 and this PR;
+  - npm trusted publisher + `RELEASE_ENABLED` for inspector, dashboards and observability;
+  - approve framework 0.4.2.
+
+_Previous update: 2026-12-09 ~01:00 IST (checkpoint) — working through the night (the lead, asleep from ~22:00: work till 03:30 IST or 99% weekly with more agents, develop other packages and start 1.0 in parallel; at 93%).
 - **LIVE (the lead approved, checked with `npm view`):** **strutvane (npx) 0.2.0** (gitHead 1dc8032, GitHub Release v0.2.0; suggests `npm create strutvane@latest`, closes npx#7) and **@strutvane/auth 0.4.1** (auth#20 merged ade4d89, GitHub Release v0.4.1): the passkey library loads on first use. Measured in a fresh 0.4.1 app: `node strut list` 753 → 452 modules, median ~1,074 → ~838 ms. Coordinator-verified: auth `npm run ci` runs 4–6 green in a row, 1,102 passed each (run 3 earlier: 30 load timeouts while the machine was busy); CI 10/10 (two macOS jobs re-run after "no runner").
 - **STAGED, waiting for the lead's approval: framework 0.4.2** (framework#39 merged 3d50dd1; the release run needed two macOS re-runs for "no runner"). After approval: `npm view`, then GitHub Release v0.4.2 at 3d50dd1 from the CHANGELOG. **framework#39** (`perf/lazy-boot-deps` 1aeb624, part of #35; also releases #38/#37). Six CLI dependencies load on first use (`oxc-parser`, `magicast`, `@clack/prompts`, `diff`, `node-diff3`, `busboy`): 753 → 705 boot modules. New `src/support/lazy.ts` (a test-enforced leaf, allowed in devkit by a CLAUDE.md exception). Coordinator-verified: `STRUTVANE_TEST_DOCKER=require npm run ci` 3x, 6,114 passed / 30 skipped each, coverage 96.36 / 90.94 / 97.2 / 97.49; review posted. 
 - **1.0 packages started (agents, then the coordinator):**
@@ -246,6 +260,7 @@ Tracked privately in `docs/research/2026-11-15-audit-findings.md` (git-excluded)
 ## 6. Verification log (newest first)
 | Date | What | Result |
 |---|---|---|
+| 2026-12-09 | @strutvane/observability 0.1 (`feat/observability-0.1` 53727ac, after the security fixes): coordinator `npm run ci` 3x, 129 passed each, coverage 96.41/93.33/97.43/98.04. | ✅ observability#1 held |
 | 2026-12-08 | framework 0.4.1 (framework#36, merge d48abb5) staged `80130139…`: coordinator gate 3x with real Postgres/MySQL/MariaDB, 6,100 passed / 30 skipped each, coverage 96.36/90.94/97.21/97.49; PR CI 9/9 all OS. | ✅ live + Release |
 | 2026-12-07 | **@strutvane/redis 0.2.0 released** (lead approved; redis#8 merged 6c4cf6f, GitHub Release v0.2.0). Coordinator re-ran `npm run ci` 3x (84/84) and `npm run test:integration` (158/158, Redis 8 ACL + TLS in Docker). skeleton#10 merged (3x 96 passed / 17 skipped + CI all OS). | ✅ |
 | 2026-12-05 | 0.3 acceptance run from npm (agent-run, report local): 35 pass / 4 fail in the CRUD suite; G-01…G-12 (none blocking); fix branches started (framework `fix/0.3.2-acceptance`, app-side `fix/0.3.x-acceptance`) | agent-reported; fixes not verified |
