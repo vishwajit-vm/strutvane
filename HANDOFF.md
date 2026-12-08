@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-09 ~05:20 IST: account A — stopped by the lead; dashboards + observability 0.1.0 live
+- Did:
+  - the lead approved dashboards and observability 0.1.0: both live, with GitHub Releases v0.1.0 at the npm gitHeads;
+  - merged inspector#7 (test fix), so its release run will stage inspector 0.1.0.
+- Next session should start with: §1; check the inspector release run and `npm stage list`; the lead approves; then GitHub Release v0.1.0. Then the tooling fix (refuse 0.0.0), `sync.mjs` for the three new repos, and the aggregates gate after RFC-0014.
+
 ### 2026-12-09 ~04:40 IST: account A — add-ons merged and versioned, release runs queued; final save (the lead: work till 05:00; weekly 96%)
 - **Did:**
   - after the lead's npm trusted-publisher setup, merged inspector#2, dashboards#2 and observability#2 (which replaces #1);
