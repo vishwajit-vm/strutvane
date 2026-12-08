@@ -7,7 +7,14 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-09 ~04:40 IST (final save; the lead asked to work till 05:00 IST; weekly 96%).
+_Last updated: 2026-12-09 ~05:20 IST (stopped by the lead).
+- **LIVE (the lead approved; checked with `npm view`):**
+  - **@strutvane/dashboards 0.1.0** (gitHead a1cc513, GitHub Release v0.1.0);
+  - **@strutvane/observability 0.1.0** (gitHead b6aab74, GitHub Release v0.1.0).
+- **inspector:** inspector#7 (the property-test fix) merged as bc79546. Its release run was in progress when the lead said stop, and it should stage 0.1.0.
+  - Next session: check `gh run list --workflow release.yml` and `npm stage list`. The lead approves, then `npm view`, then GitHub Release v0.1.0 at the npm gitHead.
+
+_Previous update: 2026-12-09 ~04:40 IST (final save; the lead asked to work till 05:00 IST; weekly 96%).
 - **Three new add-ons merged and on their way to npm** (the lead finished the npm trusted publishers; the coordinator set `RELEASE_ENABLED=true` after merging each feature PR, so nothing staged as 0.0.0):
 
   | Package | Feature PR | Version PR (0.1.0) | Coordinator gate |
