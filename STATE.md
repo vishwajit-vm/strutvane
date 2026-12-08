@@ -7,7 +7,14 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-08 ~12:30 IST — **stopped at the weekly usage cap** (the lead's cap 88%; stopped at 84% so the stop and the 0.4.1 GitHub Release fit).
+_Last updated: 2026-12-08 ~16:30 IST — working (the lead: continue till 95% weekly; at 88%).
+- **Staged, waiting for the lead's approval: create-strutvane 0.4.1** (id `71bfdd48-9a71-4915-abde-b5d3a16fa7b9`; create-strutvane#16 merged ba99186, closes #13 H-07 wording and #14 empty catalogue; includes #15 db-name prompt). Review posted on #16; review fix: the Ready box prints `Finish: node strut add <package>` per picked add-on (73be8c9). Coordinator-verified: `npm run ci` 3x in a row, 599 passed / 7 skipped each (runs 4–6; run 3 failed only in the end-to-end suite, an `npm install` timeout while the machine was loaded, 38 min vs ~5); CI 9/9 on the version commit.
+- **Merged, unreleased (rides the next framework patch): framework#38** 9e64e68, closes #37: a model stub that can't be written (EBUSY, read-only) is a `migrate` warning, not a crash; stubs written atomically. Coordinator-verified: `STRUTVANE_TEST_DOCKER=require npm run ci` 3x, 6,104 passed / 30 skipped each; CI 9/9.
+- **npm (the lead, verified on the registry):** every version of `@strutvane/core`, `contracts`, `cli` and `devkit` is deprecated, pointing to `@strutvane/framework/<part>`. `@strutvane/logs` waits for `@strutvane/log-viewer` to be published.
+- Plan PDF refreshed for 8 Dec (hub#32).
+- **Next:** the lead approves the installer 0.4.1 → Release v0.4.1; H-02 after RFC-0011 (hub#22) is accepted; framework#35, tooling#5.
+
+_Previous update: 2026-12-08 ~12:30 IST — **stopped at the weekly usage cap** (the lead's cap 88%; stopped at 84% so the stop and the 0.4.1 GitHub Release fit).
 - **LIVE (the lead approved, checked with `npm view`): framework 0.4.1** (`latest`, gitHead d48abb5, GitHub Release v0.4.1; was staged as `80130139…`) (framework#36 merged d48abb5). It closes #28, #30, #31, #32, #33 and #34 (acceptance H-01, H-03, H-04, H-05, H-06, H-08). Coordinator-verified: `STRUTVANE_TEST_DOCKER=require npm run ci` 3x on Windows with real Postgres, MySQL and MariaDB, 6,100 passed / 30 skipped each, coverage 96.36 / 90.94 / 97.21 / 97.49. PR CI 9/9 on every OS. After approval: GitHub Release v0.4.1.
 - **Review on GitHub (the lead's practice):** an independent review ("ready after fixes", 5 minor + 4 nits) and the coordinator's re-review are posted on framework#36. All findings are fixed, one commit each, with tests. RFC-0003 amended for `unique_combination` (hub#28, merged).
 - **New issues:** framework#35 (slow, variable app load before a command runs), framework#37 (`fillModelStubs` write failures, same class as review finding 1).
