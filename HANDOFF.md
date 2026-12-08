@@ -89,7 +89,8 @@ Template:
   - Every worktree was clean and pushed at the stop.
 - Verified by re-running: observability gate 3x. | Agent-reported only: nothing new.
 - Left half-done: nothing in code. Still to do for observability: port RFC.md to the hub as RFC-0015, a tooling manifest target, a soak test.
-- Next session should start with: §1; if framework 0.4.2 is live, create GitHub Release v0.4.2 at 3d50dd1 from the CHANGELOG; then the lead's reviews (inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22) and npm setup for the three new add-ons.
+- After the save: the lead approved framework 0.4.2 (live, Release v0.4.2 at 3d50dd1).
+- Next session should start with: §1; then the lead's reviews (inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22) and npm setup for the three new add-ons.
 
 ### 2026-12-09 ~01:00 IST: account A — overnight run (the lead asleep from ~22:00): auth 0.4.1 + npx 0.2.0 live, framework 0.4.2 merged, inspector + dashboards 0.1 built; checkpoint at 93% weekly
 - Did: auth lazy passkey loading (auth#20, live 0.4.1 + Release); npx 0.2.0 live + Release; framework boot deps lazy (framework#39 merged 3d50dd1, 0.4.2 staging); inspector 0.1 (inspector#2) and dashboards 0.1 (dashboards#2) built by agents, security-reviewed, all findings fixed, coordinator gate 3x; RFC-0012/0013 (hub#34), RFC-0014 (hub#35, agent-written); tooling#7 merged (sync targets); framework issues #40–#42 filed.
