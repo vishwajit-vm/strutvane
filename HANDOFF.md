@@ -77,6 +77,28 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-09 ~04:40 IST: account A — add-ons merged and versioned, release runs queued; final save (the lead: work till 05:00; weekly 96%)
+- **Did:**
+  - after the lead's npm trusted-publisher setup, merged inspector#2, dashboards#2 and observability#2 (which replaces #1);
+  - set `RELEASE_ENABLED`, then merged the 0.1.0 version PRs inspector#6 and dashboards#4; observability#6 waits for CI;
+  - merged tooling#8; RFC-0015 is draft hub#40; decision #144 recorded;
+  - an agent built query aggregates on framework `feat/query-aggregates` 9b78a69.
+- **Verified by re-running:** gates on each version commit (223 / 188 / 129), tooling 149. | **Agent-reported only:** the aggregates test counts.
+- **Lessons:**
+  1. With `RELEASE_ENABLED=true`, merging a never-versioned add-on would stage `0.0.0`. Always merge the feature, then set the variable, then the version PR (and fix the script in tooling).
+  2. `jq` is not installed here: use `gh --jq` in monitors.
+  3. Separate clones in `packages/<name>` may lack `node_modules`: run `npm ci` before the gate.
+- **Left half-done:**
+  - observability#6, not merged;
+  - release runs queued for inspector and dashboards;
+  - aggregates: no full gate, server-side cancel not done (see its NEXT.md).
+- **Next session should start with:** §1, then:
+  - release runs, `npm stage list` and the lead's approvals, then GitHub Releases;
+  - merge observability#6;
+  - the tooling fix for `0.0.0`;
+  - `sync.mjs` for the new repos;
+  - the aggregates full gate after the lead accepts RFC-0014.
+
 ### 2026-12-09 ~01:25 IST: account A — final save of the overnight run at 95% weekly (saved early, before the 99% cap)
 - Did:
   - observability 0.1: built by an agent, security-reviewed, every finding fixed, coordinator gate 3x (129 passed); opened observability#1, held for the lead;

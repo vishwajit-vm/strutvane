@@ -7,7 +7,34 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-09 ~01:25 IST (final save of the overnight run: weekly 95%, saved early so nothing is lost at the cap; no agents, crons or background tasks left).
+_Last updated: 2026-12-09 ~04:40 IST (final save; the lead asked to work till 05:00 IST; weekly 96%).
+- **Three new add-ons merged and on their way to npm** (the lead finished the npm trusted publishers; the coordinator set `RELEASE_ENABLED=true` after merging each feature PR, so nothing staged as 0.0.0):
+
+  | Package | Feature PR | Version PR (0.1.0) | Coordinator gate |
+  |---|---|---|---|
+  | inspector | inspector#2 merged e43aaeb | inspector#6 merged 37abe40 | 223 passed on the version commit |
+  | dashboards | dashboards#2 merged f7536ca | dashboards#4 merged a1cc513 | 188 passed on the version commit |
+  | observability | observability#2 merged 7a6b540 (replaces #1: one commit, same tree, scan markers) | observability#6 open, waiting for a macOS re-run | 129 passed on the version commit |
+
+  - At 04:31 the inspector and dashboards release runs were still queued (no runner).
+  - Next session: check `gh run list --workflow release.yml` in each repo and `npm stage list`. When the lead approves each 0.1.0: `npm view`, then a GitHub Release at the npm gitHead.
+  - Merge observability#6 once its CI is green; that stages observability 0.1.0.
+- **CI fixes on the three PRs:**
+  - `CHANGELOG.md` was missing (the tarball check needs it);
+  - fake credential URLs in the observability tests are marked `trufflehog:ignore`;
+  - macOS "no runner" jobs re-run.
+- **Release-script gap:** `publish-if-new.mjs` would stage a new package's `0.0.0` if a merge reached `main` with `RELEASE_ENABLED=true` before its version PR. Order used tonight: merge the feature PR, then set the variable, then the version PR. Fix this in strutvane-tooling: refuse `0.0.0` and pending changesets.
+- **Merged: tooling#8** (sync target for observability). Run `node scripts/sync.mjs` for the three new repos.
+- **RFC-0015 observability:** draft hub#40, for the lead's acceptance.
+- **Decision #144** (the lead delegated it): the inspector and dashboards screens live in `@strutvane/ui`, drawn from each add-on's API and manifest entries (option A). The manifest entry shape needs an RFC first.
+- **framework `feat/query-aggregates`** 9b78a69, pushed, no PR (RFC-0014 not accepted). Built by an agent: scalar sum/avg/min/max, grouped `aggregate()` with UTC `bucket()` and `maxGroups`, `selectRows()`, `withSignal()`/`timeout()` (first slice).
+  - *Agent-reported:* `test/database` 1,524 passed / 8 skipped on real engines.
+  - The full gate has **not** run. The open items are listed in that branch's NEXT.md.
+- **Waiting on the lead:**
+  - approve the three 0.1.0 versions on npmjs.com as they are staged;
+  - accept or reject RFCs hub#34, #35, #22, #40.
+
+_Previous update: 2026-12-09 ~01:25 IST (final save of the overnight run: weekly 95%, saved early so nothing is lost at the cap; no agents, crons or background tasks left).
 - **Observability 0.1 built (1.0 work): observability#1**, branch `feat/observability-0.1` 53727ac, held for the lead's review and npm setup.
   - What it does: OpenTelemetry traces and metrics over its own OTLP/HTTP JSON exporter, plus a Prometheus endpoint that denies every request by default. It depends only on the framework and has no runtime dependencies.
   - Security review done; every finding fixed on the branch (details only in the private findings file).
@@ -259,6 +286,7 @@ Tracked privately in `docs/research/2026-11-15-audit-findings.md` (git-excluded)
 ## 6. Verification log (newest first)
 | Date | What | Result |
 |---|---|---|
+| 2026-12-09 | Version commits before merge: inspector 0.1.0 `npm run ci` 223 passed; dashboards 0.1.0 188 passed; observability 0.1.0 129 passed (and once more after the CHANGELOG/scan-marker fix: 129). tooling#8 149/149. | ✅ merged (observability#6 pending CI) |
 | 2026-12-09 | @strutvane/observability 0.1 (`feat/observability-0.1` 53727ac, after the security fixes): coordinator `npm run ci` 3x, 129 passed each, coverage 96.41/93.33/97.43/98.04. | ✅ observability#1 held |
 | 2026-12-08 | framework 0.4.1 (framework#36, merge d48abb5) staged `80130139…`: coordinator gate 3x with real Postgres/MySQL/MariaDB, 6,100 passed / 30 skipped each, coverage 96.36/90.94/97.21/97.49; PR CI 9/9 all OS. | ✅ live + Release |
 | 2026-12-07 | **@strutvane/redis 0.2.0 released** (lead approved; redis#8 merged 6c4cf6f, GitHub Release v0.2.0). Coordinator re-ran `npm run ci` 3x (84/84) and `npm run test:integration` (158/158, Redis 8 ACL + TLS in Docker). skeleton#10 merged (3x 96 passed / 17 skipped + CI all OS). | ✅ |
