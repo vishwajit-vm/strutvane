@@ -1,5 +1,5 @@
 # RFC-0014: Query aggregates, group by, time buckets, row selection and AbortSignal
-- Status: Draft (revised after the architecture review on hub#35, 2026-12-09)
+- Status: Accepted (2026-12-12, by the project lead; revised after the architecture review on hub#35, 2026-12-09)
 - Created: 2026-12-09
 - Affects: framework (ORM query builder, SQL AST and grammars, the driver contract, `Connection` transaction/session state, a scoped-query helper in `auth`, ORM error codes and their HTTP mapping in the RFC-0003 catalog, the type generator). Consumers: `@strutvane/dashboards`, `@strutvane/charts`.
 - Source: [strutvane-framework#41](https://github.com/vishwajit-vm/strutvane-framework/issues/41); dashboards RFC "Framework gaps" items 1, 2 and 9 ([strutvane-dashboards#2](https://github.com/vishwajit-vm/strutvane-dashboards/pull/2)); charts engine ([strutvane-charts#2](https://github.com/vishwajit-vm/strutvane-charts/pull/2)); spike 16 findings 1–3 (`spikes/16-charts/README.md` §4).

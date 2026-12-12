@@ -257,3 +257,11 @@ The docs pass found places where the blueprint and the spikes disagree. When a m
 | # | Topic | Decision | Owner |
 |---|---|---|---|
 | 144 | Where the inspector and dashboards screens live | Decided by the coordinator on 2026-12-09, at the project lead's request ("go with whatever you think is right"). **Option A:** the add-ons ship no screens of their own. Each one describes its pages through its own JSON API and entries in the app manifest (the "HTTP + manifest" connection of the integration map). `@strutvane/ui` draws them in the admin with generic screen types (a timeline/table screen for the inspector, a widget grid for dashboards), so the look comes from the design packages (Crisp, Vivid). **Why:** add-ons never import each other, and this follows the route the CRUD admin already takes. **Rejected:** B, each add-on bundling its own UI (repeated UI code, no shared look); C, separate `-ui` packages (two more repos to maintain). The manifest entry shape needs an RFC (ui + framework, framework#42) before the screens are built. | ui, inspector, dashboards, framework |
+
+## Eighteenth pass (RFC acceptances, 2026-12-12)
+
+| # | Topic | Decision | Owner |
+|---|---|---|---|
+| 145 | RFC-0014 accepted: query aggregates | Decided by the project lead on 2026-12-12 ("Accept all three"). RFC-0014 is accepted as revised after the hub#35 review: scalar and grouped aggregates, UTC `bucket()`, `selectRows()`, `withSignal()`/`timeout()`. Its open questions take the RFC's recommended options (UTC only; `having` deferred; Monday week start; exact sums as strings; Eloquent-style `select()` left for a later RFC). The implementation is framework `feat/query-aggregates` (framework#41). | framework |
+| 146 | RFC-0011 accepted: many-to-many relations in the manifest (H-02) | Decided by the project lead on 2026-12-12. The manifest describes `belongsToMany` relations, so the admin can edit links. The implementation is framework `feat/manifest-belongs-to-many`, then ui. | framework, ui |
+| 147 | RFC-0012 and RFC-0013 accepted: inspector and dashboards 0.1 | Decided by the project lead on 2026-12-12. Both describe what is already released (0.1.0 on npm, 9 Dec). Their screens follow decision #144 (drawn by `@strutvane/ui` from API + manifest entries); the manifest entry shape needs its own RFC. | inspector, dashboards, ui |

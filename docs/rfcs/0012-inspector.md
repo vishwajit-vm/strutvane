@@ -1,6 +1,6 @@
 # RFC-0012: `@strutvane/inspector` 0.1, a request inspector
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-inspector#2, branch `feat/inspector-0.1`).
+- **Status:** Accepted (2026-12-12, by the project lead). Written with the 0.1 implementation (vishwajit-vm/strutvane-inspector#2, branch `feat/inspector-0.1`).
 - **Created:** 2026-12-08
 - **Affects:** new add-on `@strutvane/inspector` only. No framework change; the framework gaps it found are listed in §8.
 - **Blueprint:** hub `docs/21-delivery-plan.md` §4.3 (order 3: "dev recorder: requests, queries, jobs, mail"), package checklist item 12.

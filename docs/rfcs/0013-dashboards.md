@@ -1,5 +1,5 @@
 # RFC-0013: `@strutvane/dashboards`: declared admin dashboards computed on the server
-- Status: Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-dashboards#2, branch `feat/dashboards-0.1`)
+- Status: Accepted (2026-12-12, by the project lead). Written with the 0.1 implementation (vishwajit-vm/strutvane-dashboards#2, branch `feat/dashboards-0.1`)
 - Created: 2026-12-08
 - Affects: new add-on `@strutvane/dashboards`; integration map (docs/17) rows for its token and hook; `@strutvane/ui` (a future dashboard screen reads the JSON below)
 - Source: delivery plan `docs/21-delivery-plan.md` §4.3 ("dashboards: home page and per-user dashboards", 7 h), package checklist item 17

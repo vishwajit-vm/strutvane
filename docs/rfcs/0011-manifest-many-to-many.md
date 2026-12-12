@@ -1,5 +1,5 @@
 # RFC-0011: Many-to-many relations in the manifest (link editing in the admin)
-- Status: Draft
+- Status: Accepted (2026-12-12, by the project lead)
 - Created: 2026-12-06 (revised 2026-12-07 after the architecture review on hub PR #22)
 - Affects: framework (`ResourceDescriptor` in `@strutvane/framework/contracts`, the manifest built at `/.well-known/strutvane.json`, pure-pivot writes in `ResourceController`), ui (detail and edit screens)
 - Amends: [RFC-0001](0001-contracts-v0.md) (`ResourceManifest`, additive) and follows [RFC-0009](0009-model-relations-in-resources.md) "Decided defaults" 1 ("many-to-many editing in the UI, in its own RFC")
