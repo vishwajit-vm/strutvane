@@ -465,7 +465,7 @@ No new endpoint, no write, no new data. Screens describe endpoints that already 
 ## 8. Open questions
 
 **Answered on acceptance (2026-12-12, the project lead took the coordinator's recommendations; decision #148):**
-1. Id ownership: yes, the registry is scoped per package and enforces the package's prefix.
+1. Id ownership: yes, the registry is scoped per package and enforces the package's prefix. *(Implementation note, 2026-12-13: the package name passed to `for()` is claimed by the caller, because providers are listed by the app and the kernel can't tell which package a provider came from. Ids are therefore namespaced so a collision names a package; this is **not** a trust boundary between add-ons, which are trusted in-process code.)*
 2. Chart look: ui draws `line`/`bar` itself as minimal SVG with design tokens in 0.x; no new design slot.
 3. Release line: ships in framework **0.5.0**, together with RFC-0014 aggregates.
 4. `NavigationRegistry`: served as a `navigation` manifest member for plain links (not deprecated).
