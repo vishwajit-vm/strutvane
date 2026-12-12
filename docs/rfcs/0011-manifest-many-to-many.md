@@ -159,6 +159,9 @@ The create screen has no section: a record without an id has nothing to link yet
 
 ## Compatibility & migration
 
+> **Amended 2026-12-13 (at implementation):** this ships in **framework 0.5.0**, together with RFC-0014 (aggregates) and RFC-0016 (screens), so the "patch in the 0.4 line" bullet below is superseded: add-ons and ui raise their `@strutvane/framework` peer to `^0.5.0` in the 0.5 train. Also, since H-04 (composite-unique issues merged into one) is on `main`, a duplicate link answers 422 `validation_failed` with one `unique_combination` issue (path `[]`, `params.fields` naming both keys), as §3a anticipated, instead of a `unique` issue on each key.
+
+
 - **Additive.** `relations` is optional. ui 0.4.0 ignores it; ui with this change and framework 0.4.0 (no `relations`) behave as today.
 - No change to `resources.json` or policies. One API change on pure pivots: a duplicate link is now refused (422, `unique` on each key) even without a unique index (before: stored twice; with the index the answer was already this 422).
 - **Release: a patch in the 0.4 line (0.4.N), not a minor.** Under the core train (D18) every add-on declares `@strutvane/framework` as a `^0.4.0` peer, and in 0.x a minor bump (0.5.0) falls outside every one of those ranges, so each add-on would need a release just to accept it. The new contract member is optional and additive, which is what a patch may carry in 0.x here. The ui release that reads `relations` raises **its** framework peer floor to the first 0.4.N that sends it (`>=0.4.N <0.5.0`), so an app can't pair the new screens with a framework that never describes relations.

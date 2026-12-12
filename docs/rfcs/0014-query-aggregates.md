@@ -287,3 +287,16 @@ The architecture review on hub#35 (accept with changes). Each cited code referen
 10. §1: `select()` is renamed `selectRows()` (Eloquent's `select` returns partial models), and a docs/20 row is added.
 11. §6: added the R3 threat model, the R4 abort-storm soak, cancel behind PgBouncer, non-UTC date buckets, top-N ordering, and S.2 on relation builders.
 12. Nits: PostgreSQL `SET LOCAL statement_timeout` is adopted as the `timeout()` backstop; the automatic request signal is noted as later; "no docs/17 row needed" is stated; the undocumented "database must not import auth" rule is replaced by a checked fact (no such import today).
+
+## Implementation notes (2026-12-13, framework `feat/query-aggregates`)
+
+Deviations from the text above, decided at implementation and kept for 0.5.0:
+1. **No ROLLBACK after a cancel that hit a running statement** (rule 5): the cancelled statement may still hold the connection, so a ROLLBACK would queue behind it. The connection is destroyed instead, which rolls the transaction back on the server. ROLLBACK is still attempted when no statement was running (always on SQLite/PGlite).
+2. **The caller is rejected as soon as the signal fires**, without waiting for the server to confirm the cancel.
+3. **`SET LOCAL statement_timeout`** is applied only to the connection's own one-statement tenant transaction; inside an app's `transaction()` it would outlive the statement.
+4. **The PostgreSQL CancelRequest is sent unencrypted**, like `pg`'s own `Client#cancel` and libpq before 17 (it carries only the backend id and a one-time key). The framework writes it itself, because `pg`'s `Client#cancel` is undocumented and deprecated (open question 3).
+5. A caller's own `AbortSignal.timeout()` also yields `query_timed_out`.
+6. `maxCancels` (default 2) is a driver option for now, not yet a config/`.env` key.
+7. Error statuses: `aggregate_too_many_groups` 422, `aggregate_out_of_range` 500, `query_aborted`/`query_timed_out` 503 (never treated as retryable), `not_aggregatable`/`invalid_bucket` 400, `invalid_aggregate`/`invalid_select` 500.
+
+Not in 0.5.0 (follow-ups): readable fields (`Model.column(name, { readable })`, `.readableBy()`, auth's `scopedQuery()`), `DB_*` keys for `maxCancels`/`cancel`, cancel behind PgBouncer, an encrypted cancel request, and the abort-storm soak (R4).
