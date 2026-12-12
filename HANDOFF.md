@@ -77,6 +77,15 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-13 ~03:30 IST: account A — checkpoint of the 12–13 Dec run (cap 56% weekly, deadline Sun 23:59; at 26%)
+- **Did:** see STATE.md top entry: 0.1.1 ×3 + inspector 0.1.2 merged; RFCs accepted; framework `release/0.5.0` assembled with two security reviews; ui screens; 6 add-ons upgraded; tooling, docs.
+- **Interruption:** a 5-hour usage limit at ~03:00. All agents were stopped and resumed after the reset with their context. Uncommitted work in `_work/fw-cancel2`, `_work/agent-tools-01` and `_work/settings-01` was kept on disk.
+- **Lessons:**
+  1. Agents must commit and push in steps so a usage pause loses nothing.
+  2. Timing tests (abort/cancel) fail when two framework gates run at once: verify them alone.
+  3. `npm pack` needs the build first (`npx tsdown`).
+- **Next:** see STATE.md. Framework 0.5.0 last fixes → coordinator 3x → stage. Then ui / inspector / dashboards 0.2 on 0.5.0. The lead's npm setup for the 6 add-ons.
+
 ### 2026-12-09 ~05:20 IST: account A — stopped by the lead; dashboards + observability 0.1.0 live
 - Did:
   - the lead approved dashboards and observability 0.1.0: both live, with GitHub Releases v0.1.0 at the npm gitHeads;

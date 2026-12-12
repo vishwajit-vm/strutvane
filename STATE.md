@@ -7,7 +7,38 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-09 ~05:20 IST (stopped by the lead).
+_Last updated: 2026-12-13 ~03:30 IST (checkpoint of the 12–13 Dec run: the lead "start, up to 56% weekly", deadline Sun 13 Dec 23:59 IST; weekly 26%).
+- **Released (the lead approved; `npm view` checked; GitHub Releases created):**
+  - inspector, dashboards, observability **0.1.1**: acceptance fixes. Dashboards took the safer fix: installers never edit app policies (decision #149).
+  - **inspector 0.1.2:** inspector#11 merged b058a1d (local mode also checks the `Host` header). Coordinator gate 3x (235 passed), CI green; its release run succeeded. The lead approves on npm, then Release v0.1.2.
+- **RFCs accepted:** 0011, 0012, 0013, 0014 (hub#44, decisions #145–#147) and 0016 admin screens (hub#45, #148). Implementation notes added to RFC-0011 and RFC-0014 (hub#46).
+- **framework 0.5.0 on `release/0.5.0`** (59a479f) holds:
+  - RFC-0014 aggregates;
+  - RFC-0011 manifest relations;
+  - RFC-0016 screens (framework part);
+  - query-cancel security fixes (server cancel opt-in, `DB_QUERY_CANCEL` / `DB_MAX_CANCELS`);
+  - acceptance fixes (`install:<name>`, no duplicate migrations, seeder FK factories, CSRF Origin on API writes, DEP0190, `env:check`);
+  - review lows.
+  - Two security reviews were done; the details are in the private file only. Open: MySQL backstop and slot ceiling (agent on `fix/0.5-cancel-load`).
+  - Then: coordinator gate 3x, `changeset version`, PR, stage.
+  - *(agent-reported:)* each branch's gate 3x.
+- **ui `feat/admin-screens`:** RFC-0016 screens + RFC-0011 link editing. Coordinator gate 3x, 988 passed. Ships after framework 0.5.0, with the peer raised to `^0.5.0`.
+- **inspector and dashboards `feat/admin-screens`:** screen registration (RFC-0016 steps 3–4) *(agent-reported 291 / 219 with a 0.5.0-pre tarball)*. Waits for framework 0.5.0 on npm (lockfile refresh).
+- **6 older add-ons** (files, search, charts, import-export, log-viewer, queue-dashboard):
+  - all on framework 0.4.2, `release/0.1.0` PRs green;
+  - queue-dashboard fixes: internal tables, a worker-heartbeat race (coordinator 3x, 230 passed);
+  - files: CI test fixes;
+  - files and log-viewer need one more quiet 3x (load timeouts).
+  - **Blocked on the lead's npm Trusted Publisher setup.**
+- **tooling#10:** the release script skips the `0.0.0` placeholder and pending changesets; synced into inspector, dashboards, observability (and the 6 release branches).
+- **Docs site:** pages for inspector, dashboards and observability 0.1.1 (hub#47, docs#21).
+- **Acceptance run from npm (12 Dec):** no blockers, 6 medium / 13 low (`packages/_work/_acceptance/ACCEPTANCE-2026-12-12.md`, local); most are fixed in the releases above.
+  - J-16 is Node watch mode, not fixable here.
+  - J-06 (a users relation picker) needs an RFC later.
+- **New packages started (branches, not released):** agent-tools, activity-log, settings 0.1.
+- framework#44 filed (v2 hooks).
+
+_Previous update: 2026-12-09 ~05:20 IST (stopped by the lead).
 - **LIVE (the lead approved; checked with `npm view`):**
   - **@strutvane/dashboards 0.1.0** (gitHead a1cc513, GitHub Release v0.1.0);
   - **@strutvane/observability 0.1.0** (gitHead b6aab74, GitHub Release v0.1.0).
