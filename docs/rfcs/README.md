@@ -32,6 +32,8 @@ You need one for any change to:
 | [0007](0007-database-connections.md) | Several database connections, and every key in the app `.env` (#132) | Draft |
 | [0009](0009-model-relations-in-resources.md) | Relations come from the model: names, many-to-many, pivot tables (acceptance F-11) | Accepted (2026-12-06) |
 | [0011](0011-manifest-many-to-many.md) | Many-to-many relations in the manifest: link editing in the admin (acceptance H-02) | Draft |
+| [0012](0012-inspector.md) | `@strutvane/inspector` 0.1: a request inspector (requests, queries, jobs, notifications, exceptions) | Draft |
+| [0013](0013-dashboards.md) | `@strutvane/dashboards` 0.1: declared admin dashboards computed on the server | Draft |
 
 ## Template
 
