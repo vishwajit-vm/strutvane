@@ -1,6 +1,6 @@
 # RFC-0016: Admin screens from the manifest (generic screen types for add-ons)
 
-- **Status:** Draft
+- **Status:** Accepted (2026-12-12, by the project lead, with the answers in §8)
 - **Created:** 2026-12-12
 - **Affects:** framework (`@strutvane/framework/contracts` manifest types, a screen registry and its container token, the manifest built at `/.well-known/strutvane.json`), ui (two generic screens, the manifest parser, the sidebar), inspector and dashboards (they register screens; small additive changes to their JSON).
 - **Amends:** [RFC-0001](0001-contracts-v0.md) (`ResourceManifest`, additive). Builds on decision **#144** (`spikes/CONSISTENCY-2026-11-15.md`) and **#147** ("the manifest entry shape needs its own RFC").
@@ -463,6 +463,20 @@ No new endpoint, no write, no new data. Screens describe endpoints that already 
 - **F: widget definitions inline in the manifest.** Rejected (§3.6): per-actor widget visibility would make every manifest request run every widget's policy checks.
 
 ## 8. Open questions
+
+**Answered on acceptance (2026-12-12, the project lead took the coordinator's recommendations; decision #148):**
+1. Id ownership: yes, the registry is scoped per package and enforces the package's prefix.
+2. Chart look: ui draws `line`/`bar` itself as minimal SVG with design tokens in 0.x; no new design slot.
+3. Release line: ships in framework **0.5.0**, together with RFC-0014 aggregates.
+4. `NavigationRegistry`: served as a `navigation` manifest member for plain links (not deprecated).
+5. `visible`-only registrations: allowed for `audience: 'platform'` screens only; tenant-facing screens need a `permission`.
+6. Dashboard periods: ui derives the page control from the widgets' shared periods (as this RFC proposes).
+7. Label locale: registrations carry catalog keys, resolved per request (no boot-time strings for new screens).
+8. Screen actions: a later RFC.
+9. Moving the log viewer and queue dashboard onto screens: later, after this lands.
+
+The original questions, for the record:
+
 
 1. **Id ownership.** Should the registry be scoped per package (`registry.for('@strutvane/inspector').add(…)` enforcing the `inspector` prefix), so one add-on can't take another's id or path first? Collisions fail the boot either way; scoping would make the failure name the culprit.
 2. **Chart look.** Should ui draw `line`/`bar` with its own minimal SVG and design tokens (recommended for 0.x), or should the design packages get an optional `Chart` skin slot (ui `src/design/slots.ts` has none today) with a plain fallback? `@strutvane/charts` can't be used: add-ons never import each other, and ui doesn't import add-ons.
