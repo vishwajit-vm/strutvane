@@ -39,6 +39,8 @@ You need one for any change to:
 | [0017](0017-activity-log.md) | `@strutvane/activity-log` 0.1: per-record change history and an activity feed | Draft |
 | [0018](0018-settings.md) | `@strutvane/settings` 0.1: typed, database-backed app, tenant and user settings | Draft |
 | [0019](0019-agent-tools.md) | `@strutvane/agent-tools` 0.1: AGENTS.md for the app and a read-only local MCP server | Draft |
+| [0021](0021-comments.md) | `@strutvane/comments` 0.1: threaded comments, mentions and reactions on any record | Draft |
+| [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Draft |
 
 ## Template
 
