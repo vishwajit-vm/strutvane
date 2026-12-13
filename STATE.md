@@ -7,7 +7,13 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-13 ~14:50 IST (checkpoint at 54% weekly; the lead then raised the cap to 60% weekly; deadline Sun 13 Dec 23:59 IST).
+_Last updated: 2026-12-13 ~17:30 IST — **STOPPED by the lead** ("stop working now"; weekly 54%).
+- **Since the 14:50 checkpoint:** framework 0.5.1 LIVE (the lead approved; npm gitHead eefe4b2 = merge; README 22,848 bytes shown in full; GitHub Release v0.5.1). skeleton#14 merged (96006e8) and create-strutvane#17 merged (59e2f5c): **create-strutvane 0.5.0 STAGED** (`4f80838a-8f43-4f92-8083-71f0bbb36647`), the lead approves, then `npm view` + GitHub Release v0.5.0.
+  - Coordinator 3x: skeleton 115 (incl. 17 integration tests against the published framework 0.5.1 + auth 0.5.0 tarballs), installer 603 (+3 skipped).
+  - Installer decisions for the lead: log-viewer is no longer pre-selected in question 22 (default `[]`, as 0.4 produced); inspector, observability, queue-dashboard are not offered (descriptions over the 60-character catalogue limit: shorten in patch releases or raise the limit). The catalogue tool is still on unmerged hub `feat/catalogue` d15a218 (create-strutvane NEXT.md lists the needed changes).
+- **files 0.1.0:** the lead submitted an npm support ticket (13 Dec ~15:25 IST) after both packages' settings pages were compared in the browser (identical). When npm unblocks: `gh workflow run release.yml -R vishwajit-vm/strutvane-files --ref main`.
+
+_Previous update: 2026-12-13 ~14:50 IST (checkpoint at 54% weekly; the lead then raised the cap to 60% weekly; deadline Sun 13 Dec 23:59 IST).
 - **Live on npm today (each checked with `npm view` version + gitHead = merge commit, each with a GitHub Release):**
   - core 0.5 train: auth 0.5.0 (3a59043), ui 0.5.0 (1214046), design-crisp 0.5.0 (5a7891e), design-vivid 0.5.0 (6038531); framework 0.5.0 was approved earlier today;
   - inspector 0.2.0 (4916818), dashboards 0.2.0 (a9eb5f9);
