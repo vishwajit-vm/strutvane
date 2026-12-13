@@ -17,10 +17,14 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-13 — the 0.5 core train and framework 0.5.1 live)
+## 0. Live status dashboard (updated 2026-12-14 — acceptance fixes staged: framework 0.5.3, auth 0.5.1, log-viewer and charts 0.1.1)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-14 ~00:30 (overnight, cap 65% weekly):** your Docker + MySQL app failed at `auth:migration`: fixed and live as framework **0.5.2** and launcher **0.2.1**. Two full acceptance runs (with and without Docker) then found 2 blockers and ~35 smaller defects.
+> - **Staged, waiting for your approval:** framework **0.5.3**, auth **0.5.1** (MySQL/MariaDB sign-in, `.env` DB password), log-viewer **0.1.1**, charts **0.1.1**. Each passed the gate 3× and CI.
+> - **Held until proven in a real app:** create-strutvane **0.5.1** (PR #18) and the skeleton Docker fixes (agent working).
+>
 > **2026-12-13 (stopped by the lead at 54% weekly):** **the 0.5 core train is live on npm**: framework **0.5.0 → 0.5.1**, auth, ui, design-crisp, design-vivid **0.5.0** (RFC-0011 many-to-many in the admin, RFC-0014 query aggregates, RFC-0016 admin screens, query cancel, CSRF Origin check). Also live today: inspector and dashboards **0.2.0**; the first releases of search, charts, import-export, log-viewer and queue-dashboard **0.1.0**; observability 0.1.2, health 0.2.1, redis 0.2.1, social-login 0.3.1 (all add-ons accept framework 0.4 or 0.5). Every package README was brought up to date; the framework README went from 119 KB (cut off by npm) to 23 KB.
 > - **Staged, waiting for your approval:** create-strutvane **0.5.0** (skeleton and installer on the 0.5 core).
 > - **Blocked:** files 0.1.0: npm answers 403 to the stage request; settings checked identical to the packages that work; npm support ticket sent 2026-12-13.
@@ -105,11 +109,11 @@ This section is updated at every milestone and before every stop, together with 
 ### 0.3 ⏭ Next (in order)
 | Order | Item |
 |---|---|
-| 1 | You approve create-strutvane 0.5.0 → GitHub Release v0.5.0 |
-| 2 | files 0.1.0 once npm support answers |
-| 3 | Your review of the RFCs for the built packages (hub#49, hub#50, hub#40) → their PRs and releases |
-| 4 | backup 0.1 PR and release |
-| 5 | Installer catalogue decisions; hub `feat/catalogue` merge; docs site to 0.5 |
+| 1 | You approve framework 0.5.3, auth 0.5.1, log-viewer 0.1.1, charts 0.1.1 → `npm view` + GitHub Releases |
+| 2 | Skeleton Docker fixes (D-01 high) → re-vendor into create-strutvane#18 → fresh Docker + MySQL app end to end → stage create-strutvane 0.5.1 |
+| 3 | Remaining acceptance items (STATE "Still open": inspector D-07, `npm audit`, search default, `tenant:*` without teams, social-login token, compose `env_file`) |
+| 4 | files 0.1.0 once npm support answers |
+| 5 | Your review of the RFCs for the built packages (hub#49, hub#50, hub#40) → their PRs and releases |
 | 6 | R1–R9 evidence per package and external audit prep (1.0) |
 
 ### 0.4 Release timeline

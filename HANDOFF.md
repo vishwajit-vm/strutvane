@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-14 ~00:30 IST: account A — overnight fix run after the lead's Docker bug; four releases staged
+- Did: framework 0.5.2 + launcher 0.2.1 live (Docker Desktop bind mounts look root-owned; plugin commands never loaded). Two acceptance runs (no-Docker, Docker) found 2 blockers and ~35 more defects; four fix agents; coordinator gates 3x; staged framework 0.5.3, auth 0.5.1, log-viewer 0.1.1, charts 0.1.1 (ids in STATE). create-strutvane#18 held until proven in a real Docker + MySQL app. Skeleton follow-up agent started.
+- Verified by re-running: every staged package's gate 3x (numbers in STATE); auth integration on real PostgreSQL/MySQL/MariaDB. | Agent-reported only: acceptance findings; installer gate 624; skeleton work.
+- Lessons: (1) a POSIX-only test is skipped by the Windows gate: read the CI repeat job before trusting "3x green" (it found a real `schedule:work` signal race). (2) Never assert that random ids lack a short string ("bcc"); assert the header/structure. (3) Docker Desktop on Windows shows bind mounts as uid 0: any ownership check must allow it inside the container.
+- Next session should start with: §1; the lead approves the four staged releases → `npm view` + GitHub Releases; finish the skeleton PR → re-vendor into create-strutvane#18 → fresh Docker + MySQL app end to end on the published builds → merge/stage installer 0.5.1; then the "Still open" list in STATE.
+
 ### 2026-12-13 ~03:30 IST: account A — checkpoint of the 12–13 Dec run (cap 56% weekly, deadline Sun 23:59; at 26%)
 - **Did:** see STATE.md top entry: 0.1.1 ×3 + inspector 0.1.2 merged; RFCs accepted; framework `release/0.5.0` assembled with two security reviews; ui screens; 6 add-ons upgraded; tooling, docs.
 - **Interruption:** a 5-hour usage limit at ~03:00. All agents were stopped and resumed after the reset with their context. Uncommitted work in `_work/fw-cancel2`, `_work/agent-tools-01` and `_work/settings-01` was kept on disk.
