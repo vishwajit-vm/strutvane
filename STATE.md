@@ -7,7 +7,24 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-13 ~03:30 IST (checkpoint of the 12–13 Dec run: the lead "start, up to 56% weekly", deadline Sun 13 Dec 23:59 IST; weekly 26%).
+_Last updated: 2026-12-13 ~09:30 IST (checkpoint; the lead asleep, "keep working till 56%"; weekly 40%).
+- **framework 0.5.0 STAGED** (staging id `e689d8ac-0db3-4c4b-b6a9-5e631b0f84f7`; framework#46 merged f2c0479). The lead approves, then `npm view` and GitHub Release v0.5.0.
+  - Contents: RFC-0014 aggregates; RFC-0011 manifest relations; RFC-0016 screens (framework part); the query-cancel security fixes (server cancel opt-in; `DB_QUERY_CANCEL` / `DB_MAX_CANCELS` / `DB_STATEMENT_TIMEOUT_MS`); the acceptance fixes; the review lows.
+  - Coordinator-verified: `STRUTVANE_TEST_DOCKER=require npm run ci` 3x on a quiet machine at 2e519ea (6,852 passed / 38 skipped each, coverage 96.31/91.05/97.24/97.43), once more at the version commit f7eba5c; abort-server alone 5x (83 each); CI green on all OS.
+  - Security reviews: four rounds; the last verdict is safe to stage. Low follow-ups for 0.5.1 are in the private file only.
+- **inspector 0.1.2 LIVE** + Release v0.1.2 (local mode checks the `Host` header).
+- **After 0.5.0 is live**, in this order: ui 0.5 (`feat/admin-screens`, coordinator 3x 988), inspector 0.2 and dashboards 0.2 (`feat/admin-screens`; dashboards also fixes a 500 on prototype-named parameters, coordinator 3x 223), skeleton `feat/framework-0.5-env` (new `DB_*` keys), then re-vendor create-strutvane. Each one: lockfile refresh, peer `^0.5.0`, gate 3x, version, PR, stage.
+- **New packages built on branches**, each security-reviewed with every finding at medium or above fixed (residual lows in the private file). Coordinator 3x:
+  - agent-tools 193 (RFC-0019);
+  - activity-log 120 (RFC-0017);
+  - settings 240 (RFC-0018);
+  - comments 152 (RFC-0021);
+  - tags 164 (RFC-0022).
+  - RFCs in draft hub#49; RFC-0020 (relations to users) in draft hub#50.
+  - tooling#11 merged (sync targets for agent-tools, activity-log, settings).
+- framework#45 filed (add-on seams from activity-log and agent-tools).
+
+_Previous update: 2026-12-13 ~03:30 IST (checkpoint of the 12–13 Dec run: the lead "start, up to 56% weekly", deadline Sun 13 Dec 23:59 IST; weekly 26%).
 - **Released (the lead approved; `npm view` checked; GitHub Releases created):**
   - inspector, dashboards, observability **0.1.1**: acceptance fixes. Dashboards took the safer fix: installers never edit app policies (decision #149).
   - **inspector 0.1.2:** inspector#11 merged b058a1d (local mode also checks the `Host` header). Coordinator gate 3x (235 passed), CI green; its release run succeeded. The lead approves on npm, then Release v0.1.2.
