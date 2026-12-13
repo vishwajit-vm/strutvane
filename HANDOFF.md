@@ -86,6 +86,13 @@ Template:
   3. `npm pack` needs the build first (`npx tsdown`).
 - **Next:** see STATE.md. Framework 0.5.0 last fixes → coordinator 3x → stage. Then ui / inspector / dashboards 0.2 on 0.5.0. The lead's npm setup for the 6 add-ons.
 
+### 2026-12-13 ~17:30 IST: account A — stopped by the lead; framework 0.5.1 live, create-strutvane 0.5.0 staged
+- Did: framework 0.5.1 approved and live (+ Release); skeleton and installer moved to core 0.5 (skeleton#14, create-strutvane#17 merged); npm support ticket for files filled in by me and submitted by the lead.
+- Commits / branches (pushed? yes): skeleton main 96006e8; create-strutvane main 59e2f5c; hub `docs/state-1213d` (this PR). All worktrees clean and pushed.
+- Verified by re-running: skeleton 3x 115, installer 3x 603. | Agent-reported only: the agent's catalogue rebuild details.
+- Left half-done: create-strutvane 0.5.0 approval; files (npm); backup 0.1 PR; installer catalogue decisions (STATE).
+- Next session should start with: §1; check create-strutvane 0.5.0 is live → GitHub Release v0.5.0; files after npm replies; backup PR.
+
 ### 2026-12-13 ~14:50 IST: account A — checkpoint at 54% weekly (the lead then raised the cap to 60%); 0.5 train live, framework 0.5.1 staged, files blocked by npm 403
 - Did: released (the lead approved) auth/ui/design-crisp/design-vivid 0.5.0, inspector/dashboards 0.2.0, five add-ons 0.1.0 (search, charts, import-export, log-viewer, queue-dashboard), four add-on patches; GitHub Releases for all; framework 0.5.1 merged and staged; backup 0.1 built and reviewed.
 - Commits / branches (pushed? yes): every merge above on `main`; framework main eefe4b2; backup `feat/backup-0.1` 221303e; hub `docs/state-1213c` (this PR).
