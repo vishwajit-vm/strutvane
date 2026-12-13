@@ -86,6 +86,14 @@ Template:
   3. `npm pack` needs the build first (`npx tsdown`).
 - **Next:** see STATE.md. Framework 0.5.0 last fixes → coordinator 3x → stage. Then ui / inspector / dashboards 0.2 on 0.5.0. The lead's npm setup for the 6 add-ons.
 
+### 2026-12-13 ~14:50 IST: account A — checkpoint at 54% weekly (the lead then raised the cap to 60%); 0.5 train live, framework 0.5.1 staged, files blocked by npm 403
+- Did: released (the lead approved) auth/ui/design-crisp/design-vivid 0.5.0, inspector/dashboards 0.2.0, five add-ons 0.1.0 (search, charts, import-export, log-viewer, queue-dashboard), four add-on patches; GitHub Releases for all; framework 0.5.1 merged and staged; backup 0.1 built and reviewed.
+- Commits / branches (pushed? yes): every merge above on `main`; framework main eefe4b2; backup `feat/backup-0.1` 221303e; hub `docs/state-1213c` (this PR).
+- Verified by re-running: every gate in STATE (3x each). | Agent-reported only: backup Docker suite 3/3; the agents' review findings.
+- Lessons: (1) a test that asserts message text must be run before pushing a message change (I pushed one red, fixed it next commit); (2) the framework gate fails under load (EPERM rename, worker crash 0xC0000005, timeouts): run it alone; (3) the new add-on release steps after npm Trusted Publisher setup worked for five packages; files gets 403 from npm for reasons not visible to us.
+- Left half-done: files 0.1.0 (npm side); backup PR; skeleton + create-strutvane 0.5.
+- Next session should start with: §1; check framework 0.5.1 is live (then GitHub Release v0.5.1); skeleton + create-strutvane 0.5; files once npm allows it.
+
 ### 2026-12-09 ~05:20 IST: account A — stopped by the lead; dashboards + observability 0.1.0 live
 - Did:
   - the lead approved dashboards and observability 0.1.0: both live, with GitHub Releases v0.1.0 at the npm gitHeads;
