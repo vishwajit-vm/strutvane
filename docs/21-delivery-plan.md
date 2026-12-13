@@ -17,10 +17,15 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-08 — framework 0.4.1 live)
+## 0. Live status dashboard (updated 2026-12-13 — the 0.5 core train and framework 0.5.1 live)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-13 (stopped by the lead at 54% weekly):** **the 0.5 core train is live on npm**: framework **0.5.0 → 0.5.1**, auth, ui, design-crisp, design-vivid **0.5.0** (RFC-0011 many-to-many in the admin, RFC-0014 query aggregates, RFC-0016 admin screens, query cancel, CSRF Origin check). Also live today: inspector and dashboards **0.2.0**; the first releases of search, charts, import-export, log-viewer and queue-dashboard **0.1.0**; observability 0.1.2, health 0.2.1, redis 0.2.1, social-login 0.3.1 (all add-ons accept framework 0.4 or 0.5). Every package README was brought up to date; the framework README went from 119 KB (cut off by npm) to 23 KB.
+> - **Staged, waiting for your approval:** create-strutvane **0.5.0** (skeleton and installer on the 0.5 core).
+> - **Blocked:** files 0.1.0: npm answers 403 to the stage request; settings checked identical to the packages that work; npm support ticket sent 2026-12-13.
+> - **Built and gated 3×, not released yet:** agent-tools, activity-log, settings, comments, tags, privacy, api-explorer, backup (each needs a PR, its RFC in the hub, and your npm setup).
+>
 > **2026-12-08 (stopped at 84% weekly, cap 88%):** **framework 0.4.1 is live** (approved, GitHub Release v0.4.1): it closes six acceptance issues (H-01, H-03, H-04, H-05, H-06, H-08), was reviewed on GitHub and fixed, and passed the gate 3x with real Postgres, MySQL and MariaDB (6,100 tests each). Next: the installer 0.4.1, then H-02 (RFC-0011).
 >
 > **2026-12-07 (stopped at 80% weekly, cap 85%):** **@strutvane/redis 0.2.0 is live** (works with framework 0.3 and 0.4). WIP, pushed, not yet gated or reviewed: framework 0.4.1 (H-01, H-03, H-04, H-05, H-08), H-06 `queue:work --max-time`, H-02 manifest (RFC-0011 reviewed, waits for acceptance), installer 0.4.1 (H-07, catalogue). Every review is now posted on GitHub and every defect has an issue.
@@ -63,60 +68,60 @@ This section is updated at every milestone and before every stop, together with 
 - **Docs:** the docs site describes it.
 - **100% done** means all six are ✅.
 
-### 0.1 Overall progress (2026-12-08)
+### 0.1 Overall progress (2026-12-13)
 | Measure | Value |
 |---|---|
-| Whole plan (~546 agent-hours, 47 packages + 2 designs) | **about 34% (≈185 h done)**, day 23 of the plan (started 16 Nov 2026) |
+| Whole plan (~546 agent-hours, 47 packages + 2 designs) | **about 50% (≈275 h done, estimate)**, day 28 of the plan (started 16 Nov 2026) |
 | Release 0.2 (full flow) | ✅ **100%**: works end to end from npm (done 2026-12-02) |
 | Release 0.3 (queues, mail, notifications, scheduler, cache) | ✅ **100%**: released 2026-12-05, patches 0.3.1–0.3.4 |
-| Release 0.4 (road to 1.0, step 1) | 🟡 **about 65%**: the core train 0.4.0 is live, **framework 0.4.1 live 2026-12-08**; left: installer 0.4.1, H-02 many-to-many (RFC-0011), the six add-on releases (your npm setup), RFC-0010 |
-| Release 1.0 (~82 h + external audit) | 🟡 **about 40%**: files, search, charts, import-export and health are built; dashboards, inspector, observability not started |
-| Released on npm (v2, checked with `npm view`) | **10 packages live as `latest`**: framework **0.4.1**; auth, ui, design-crisp, design-vivid, create-strutvane 0.4.0; social-login 0.3.0; health 0.2.0; redis 0.2.0; strutvane 0.2.0-next.0 |
-| Not started | dashboards, inspector, activity-log, settings (and the 1.x packages) |
+| Release 0.4 (road to 1.0, step 1) | ✅ **100%**: core train 0.4.0 (2026-12-06), framework 0.4.1/0.4.2, H-02 many-to-many shipped in 0.5 |
+| Release 0.5 (road to 1.0, step 2) | 🟡 **about 95%**: framework 0.5.1, auth, ui, both designs live; **create-strutvane 0.5.0 staged** |
+| Release 1.0 (~82 h + external audit) | 🟡 **about 60%**: dashboards, inspector, observability, search, charts, import-export, log-viewer, queue-dashboard live; files blocked by npm; R1–R9 evidence and the external audit not started |
+| Released on npm (v2, checked with `npm view`) | **19 packages live as `latest`**: framework 0.5.1; auth, ui, design-crisp, design-vivid 0.5.0; create-strutvane 0.4.0 (0.5.0 staged); inspector, dashboards 0.2.0; observability 0.1.2; search, charts, import-export, log-viewer, queue-dashboard 0.1.0; health 0.2.1; redis 0.2.1; social-login 0.3.1; strutvane (npx) 0.2.0 |
+| Built, not released | agent-tools, activity-log, settings, comments, tags, privacy, api-explorer, backup; files (npm 403) |
 
-### 0.2 Package status (2026-12-08)
+### 0.2 Package status (2026-12-13)
 ✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Hours are agent-hour estimates (±30%).
 
 | Package | Live on npm | % done | Hours left | What's left |
 |---|---|---|---|---|
-| framework | **0.4.1** (2026-12-08, Release v0.4.1) | 97% | 3–4 (H-02) | H-02 manifest part (framework#29, needs RFC-0011, hub#22); #35 slow app load; #37 stub writes |
-| auth | 0.4.0 | 100% | — | — |
-| ui | 0.4.0 | 95% | 2–3 | many-to-many widget (ui#14, after H-02) |
-| design-crisp, design-vivid | 0.4.0 | 100% | — | — |
-| create-strutvane (installer) | 0.4.0 | 95% | ~1 | 0.4.1 on `fix/0.4.1-installer`: H-07 wording (#13), add-on catalogue (#14), skeleton e2bd0ce; review + gate + release |
+| framework | **0.5.1** (2026-12-13, Release v0.5.1) | 98% | ~3 | gaps the add-ons asked for (database-settings resolver, process helper, disk visibility/prefix listing); auth `strutvane.installer` |
+| auth | 0.5.0 | 98% | ~1 | declare `strutvane.installer` so `node strut add auth` registers it; stale "0.3" warning text |
+| ui | 0.5.0 | 98% | ~1 | design-contract §7 many-to-many hooks; use the framework's screen types |
+| design-crisp, design-vivid | 0.5.0 | 100% | — | — |
+| create-strutvane (installer) | 0.4.0 (**0.5.0 staged**) | 98% | ~1 | your approval; catalogue decisions (log-viewer default off; three add-on descriptions over 60 characters) |
 | skeleton | inside the installer | 100% | — | — |
-| redis | 0.2.0 (2026-12-07) | 100% | — | — |
-| health | 0.2.0 | 100% | — | — |
-| social-login | 0.3.0 | 100% | — | — |
-| strutvane (npx launcher) | 0.2.0-next.0 | 95% | ~0.5 | move to a plain 0.x release |
-| files, search, charts, import-export, log-viewer, queue-dashboard | — | 85% | ~0.5 each | release PRs ready; **wait for your npm trusted publisher + `RELEASE_ENABLED`** |
-| tooling | — | 90% | ~1 | release-hygiene branch (private); tooling#5 (CI runs integration suites) |
-| docs site | live | 60% | ~5 | bring it up to 0.4 |
-| dashboards | — | 0% | 7 | not started |
-| inspector | — | 0% | 10 | not started |
-| activity-log, settings | — | 0% | 7 each | not started |
+| inspector, dashboards | 0.2.0 | 100% | — | — |
+| observability | 0.1.2 | 95% | ~1 | RFC-0015 (hub#40) acceptance; tracing seams (framework#43) |
+| search, charts, import-export, log-viewer, queue-dashboard | 0.1.0 | 100% | — | — |
+| files | — (npm 403) | 95% | ~0.2 | npm support |
+| health, redis, social-login | 0.2.1, 0.2.1, 0.3.1 | 100% | — | — |
+| strutvane (npx launcher) | 0.2.0 | 100% | — | — |
+| agent-tools, activity-log, settings, comments, tags, privacy, api-explorer | — | 85% | ~1 each | RFCs (hub#49, hub#50) reviewed; PR; your npm setup |
+| backup | — | 85% | ~1 | PR, RFC to the hub, tooling target, your npm setup |
+| tooling | — | 95% | ~1 | release-hygiene branch (private) |
+| docs site | live | 65% | ~5 | bring it up to 0.5 |
 
 ### 0.3 ⏭ Next (in order)
 | Order | Item |
 |---|---|
-| 1 | Installer 0.4.1 (`fix/0.4.1-installer`): review on GitHub → gate 3× → PR (Closes #13, #14) → version → merge → your approval |
-| 2 | You accept (or change) RFC-0011 (hub#22) → H-02: framework manifest (`feat/manifest-belongs-to-many`), then the ui widget (ui#14) |
-| 3 | Your npm setup for the six add-ons → merge their release PRs → your approval |
-| 4 | framework #35 (slow app load) and #37 (stub writes); tooling#5 |
-| 5 | The rest of 0.4 (§3 "The road to 1.0"), then 0.5 |
+| 1 | You approve create-strutvane 0.5.0 → GitHub Release v0.5.0 |
+| 2 | files 0.1.0 once npm support answers |
+| 3 | Your review of the RFCs for the built packages (hub#49, hub#50, hub#40) → their PRs and releases |
+| 4 | backup 0.1 PR and release |
+| 5 | Installer catalogue decisions; hub `feat/catalogue` merge; docs site to 0.5 |
+| 6 | R1–R9 evidence per package and external audit prep (1.0) |
 
 ### 0.4 Release timeline
 | Release | Expected | Note |
 |---|---|---|
 | 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
 | 0.3.0 | ✅ **done 2026-12-05** | patches 0.3.1–0.3.4 done 2026-12-06 |
-| 0.4.0 | ✅ **core train live 2026-12-06** | framework, auth, ui, designs, installer |
-| 0.4.1 | 🟡 **framework live 2026-12-08**; installer next | acceptance H-01, H-03–H-08 |
-| 0.4.x | December 2026 | H-02 many-to-many, add-on releases, RFC-0010 |
-| 0.5.0 | not dated yet | dashboards, inspector, observability; R1–R9 evidence; audit prep |
-| 1.0 | **Feb 2027** | add-ons + external audit |
-| Everything (47 packages) | **Mar–Apr 2027** | at ~35 agent-hours a week |
-
+| 0.4.0 | ✅ **done 2026-12-06** | framework, auth, ui, designs, installer; 0.4.1/0.4.2 2026-12-08/09 |
+| 0.5.0 | ✅ **core train live 2026-12-13** | framework 0.5.1 the same day; installer 0.5.0 staged |
+| 0.5.x | December 2026 | the built add-ons (after their RFCs), files, backup |
+| 1.0 | **Feb 2027** | add-ons + R1–R9 evidence + external audit |
+| Everything (47 packages) | **Mar 2027** | at ~35 agent-hours a week |
 
 ---
 
