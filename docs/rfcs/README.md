@@ -42,6 +42,7 @@ You need one for any change to:
 | [0021](0021-comments.md) | `@strutvane/comments` 0.1: threaded comments, mentions and reactions on any record | Draft |
 | [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Draft |
 | [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Draft |
+| [0024](0024-api-explorer.md) | `@strutvane/api-explorer` 0.1: an interactive API explorer with same-origin try-it-out | Draft |
 
 ## Template
 
