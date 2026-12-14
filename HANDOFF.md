@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-14 ~14:00 IST: account A — day run to the lead's 70% cap; nine releases live, installer 0.5.1 proven and staging
+- Did: the lead approved framework 0.5.3/0.5.4, auth 0.5.1/0.5.2, log-viewer, charts, inspector, social-login, search (Releases done); skeleton#15 merged; installer 0.5.1 proven in three real apps and merged; skeleton#16 open; framework#53 filed.
+- Verified by re-running: every merged gate 3x (framework 0.5.4: 2 full runs + the cancel-timing file 3x alone, run 3 failed under load; installer: 2 full runs + e2e alone). | Agent-reported only: acceptance results, skeleton#16 numbers.
+- Lessons: (1) TruffleHog flags a fake `user:pass@` URL even in a test: put it in its own constant with `// trufflehog:ignore` (the formatter moves a trailing marker), and rebuild the PR as one commit. (2) identity-check can fail on a GitHub API timeout: re-run it, never push on a failing run. (3) cancel-timing and installer e2e tests fail when Docker apps run alongside: re-run them alone before judging.
+- Next session should start with: §1; the lead approves create-strutvane 0.5.1 → `npm view` + Release v0.5.1; then STATE "Still open", skeleton#16 → installer 0.5.2.
+
 ### 2026-12-14 ~00:30 IST: account A — overnight fix run after the lead's Docker bug; four releases staged
 - Did: framework 0.5.2 + launcher 0.2.1 live (Docker Desktop bind mounts look root-owned; plugin commands never loaded). Two acceptance runs (no-Docker, Docker) found 2 blockers and ~35 more defects; four fix agents; coordinator gates 3x; staged framework 0.5.3, auth 0.5.1, log-viewer 0.1.1, charts 0.1.1 (ids in STATE). create-strutvane#18 held until proven in a real Docker + MySQL app. Skeleton follow-up agent started.
 - Verified by re-running: every staged package's gate 3x (numbers in STATE); auth integration on real PostgreSQL/MySQL/MariaDB. | Agent-reported only: acceptance findings; installer gate 624; skeleton work.
