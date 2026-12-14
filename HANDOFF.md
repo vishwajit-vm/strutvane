@@ -77,6 +77,11 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-14 ~15:30 IST: account A — stopped by the lead; installer 0.5.1 live, 0.5.2 staged, multi-project WIP
+- Did: create-strutvane 0.5.1 live + Release; the lead's real run exposed stale-volume / lockfile / trusted-step bugs → 0.5.2 built, proven, merged, staged; my-app repaired; disk cleanup; create-strutvane#20 filed and started (WIP).
+- Lessons: (1) test apps must reuse names and run side by side — unique-name, one-at-a-time runs hid the lead's failures; (2) charts groupBy accepts only date / enum / relation columns — check docs before giving the lead code.
+- Next session should start with: §1; the lead approves 0.5.2 → `npm view` + Release; then create-strutvane#20 from the WIP branches (STATE top).
+
 ### 2026-12-14 ~14:00 IST: account A — day run to the lead's 70% cap; nine releases live, installer 0.5.1 proven and staging
 - Did: the lead approved framework 0.5.3/0.5.4, auth 0.5.1/0.5.2, log-viewer, charts, inspector, social-login, search (Releases done); skeleton#15 merged; installer 0.5.1 proven in three real apps and merged; skeleton#16 open; framework#53 filed.
 - Verified by re-running: every merged gate 3x (framework 0.5.4: 2 full runs + the cancel-timing file 3x alone, run 3 failed under load; installer: 2 full runs + e2e alone). | Agent-reported only: acceptance results, skeleton#16 numbers.
