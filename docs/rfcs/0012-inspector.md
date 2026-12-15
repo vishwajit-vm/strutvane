@@ -4,6 +4,7 @@
 - **Created:** 2026-12-08
 - **Affects:** new add-on `@strutvane/inspector` only. No framework change; the framework gaps it found are listed in §8.
 - **Blueprint:** hub `docs/21-delivery-plan.md` §4.3 (order 3: "dev recorder: requests, queries, jobs, mail"), package checklist item 12.
+- **Proposed amendment:** [RFC-0026](0026-dev-tool-access-tokens.md) (Draft) adds token access (`INSPECTOR_TOKEN`) for Docker and other non-loopback development setups to §6. Until it is accepted, §6 below is in force unchanged.
 - **Related:** ADR-0022 (logging and redaction live in the framework), RFC-0003 (problem codes), RFC-0006 §12 (queue observability events), integration map §2–6.
 
 ## 1. Summary
