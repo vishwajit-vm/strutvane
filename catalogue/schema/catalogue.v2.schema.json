@@ -861,6 +861,17 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "providers": {
+                "default": [],
+                "description": "Service provider modules node strut add / install:<name> adds to bootstrap/providers.ts.",
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "pattern": "^(?:@strutvane\\/[a-z0-9-]+|strutvane-[a-z0-9-]+)(?:\\/[a-z0-9-]+)*$"
+                }
               }
             },
             "required": [
@@ -870,7 +881,8 @@
               "routes",
               "screens",
               "sidebar",
-              "commands"
+              "commands",
+              "providers"
             ],
             "additionalProperties": false,
             "description": "Everything the package installs. Used for the review screen, docs and collision checks."

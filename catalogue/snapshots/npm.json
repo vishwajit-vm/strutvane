@@ -52,11 +52,160 @@
     },
     "@strutvane/auth": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
-        "next": "0.1.0-next.0",
+        "latest": "0.5.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.5.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.5.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.4.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.4.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.4.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.4.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.3.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.3.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.2.0-next.5": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.2.0-next.4": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.2.0-next.3": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.2.0-next.2": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "better-auth": "1.7.23",
+            "hono": "^4.13.0",
+            "pg": "^8.23.0",
+            "vitest": "^5.1.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs",
+            "migrations": "./migrations"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-auth.git"
+        },
         "0.1.0-next.0": {
           "peerDependencies": {
             "better-auth": "1.7.23",
@@ -110,10 +259,32 @@
     },
     "@strutvane/charts": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.1.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0 || ^0.5.0",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "charts",
+            "docs": "https://github.com/vishwajit-vm/strutvane-charts#readme",
+            "name": "Charts",
+            "tags": [
+              "charts",
+              "kpi",
+              "widgets",
+              "dashboard"
+            ],
+            "compat": "^0.4.0 || ^0.5.0",
+            "category": "data",
+            "installer": "./dist/installer.mjs",
+            "description": "KPI cards and chart widgets for your dashboards, aggregated safely on the server."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-charts.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-charts.git"
@@ -128,10 +299,14 @@
       },
       "versions": {
         "0.1.0-next.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Its CLI is the framework's strutvane command and @strutvane/framework/console.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-cli.git"
         },
-        "0.0.0-stage": {},
+        "0.0.0-stage": {
+          "deprecated": "Archived: merged into @strutvane/framework. Its CLI is the framework's strutvane command and @strutvane/framework/console."
+        },
         "0.0.0-reserved.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Its CLI is the framework's strutvane command and @strutvane/framework/console.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-cli.git"
         }
       }
@@ -168,10 +343,14 @@
       },
       "versions": {
         "0.1.0-next.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/contracts.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-contracts.git"
         },
-        "0.0.0-stage": {},
+        "0.0.0-stage": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/contracts."
+        },
         "0.0.0-reserved.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/contracts.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-contracts.git"
         }
       }
@@ -184,20 +363,90 @@
       },
       "versions": {
         "0.1.0-next.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/core.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-core.git"
         },
-        "0.0.0-stage": {},
+        "0.0.0-stage": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/core."
+        },
         "0.0.0-reserved.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/core.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-core.git"
         }
       }
     },
     "@strutvane/dashboards": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.2.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.2.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.5.0"
+          },
+          "strutvane": {
+            "id": "dashboards",
+            "docs": "https://github.com/vishwajit-vm/strutvane-dashboards#readme",
+            "name": "Dashboards",
+            "tags": [
+              "dashboards",
+              "metrics",
+              "kpi",
+              "widgets"
+            ],
+            "compat": "^0.5.0",
+            "category": "data",
+            "commands": "./dist/commands.mjs",
+            "installer": "./dist/installer.mjs",
+            "description": "Admin dashboards: stat cards, trends and top-N tables computed safely on the server."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-dashboards.git"
+        },
+        "0.1.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "dashboards",
+            "docs": "https://github.com/vishwajit-vm/strutvane-dashboards#readme",
+            "name": "Dashboards",
+            "tags": [
+              "dashboards",
+              "metrics",
+              "kpi",
+              "widgets"
+            ],
+            "compat": "^0.4.0",
+            "category": "data",
+            "commands": "./dist/commands.mjs",
+            "installer": "./dist/installer.mjs",
+            "description": "Admin dashboards: stat cards, trends and top-N tables computed safely on the server."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-dashboards.git"
+        },
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "dashboards",
+            "docs": "https://github.com/vishwajit-vm/strutvane-dashboards#readme",
+            "name": "Dashboards",
+            "tags": [
+              "dashboards",
+              "metrics",
+              "kpi",
+              "widgets"
+            ],
+            "compat": "^0.4.0",
+            "category": "data",
+            "commands": "./dist/commands.mjs",
+            "installer": "./dist/installer.mjs",
+            "description": "Admin dashboards: stat cards, trends and top-N tables computed safely on the server."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-dashboards.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-dashboards.git"
@@ -206,10 +455,107 @@
     },
     "@strutvane/design-crisp": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.5.0",
+        "next": "0.2.0-next.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.5.0",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "crisp",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-crisp#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "default",
+              "minimal",
+              "dense",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.5.0",
+            "category": "design",
+            "description": "Clean, minimal and business-first (recommended).",
+            "displayName": "Crisp"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-crisp.git"
+        },
+        "0.4.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.4.0",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "crisp",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-crisp#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "default",
+              "minimal",
+              "dense",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.4.0",
+            "category": "design",
+            "description": "Clean, minimal and business-first (recommended).",
+            "displayName": "Crisp"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-crisp.git"
+        },
+        "0.3.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.3.0",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "crisp",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-crisp#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "default",
+              "minimal",
+              "dense",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.3.0",
+            "category": "design",
+            "description": "Clean, minimal and business-first (recommended).",
+            "displayName": "Crisp"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-crisp.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.2.0-next.1",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "crisp",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-crisp#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "default",
+              "minimal",
+              "dense",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.2.0-next.0",
+            "category": "design",
+            "description": "Clean, minimal and business-first (recommended).",
+            "displayName": "Crisp"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-crisp.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-design-crisp.git"
@@ -230,10 +576,39 @@
     },
     "@strutvane/design-vivid": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.5.0",
+        "next": "0.2.0-next.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.5.0",
+            "react": "^19.2.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-vivid.git"
+        },
+        "0.4.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.4.0",
+            "react": "^19.2.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-vivid.git"
+        },
+        "0.3.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.3.0",
+            "react": "^19.2.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-vivid.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.2.0-next.1",
+            "react": "^19.2.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-vivid.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-design-vivid.git"
@@ -248,10 +623,14 @@
       },
       "versions": {
         "0.1.0-next.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/devkit.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-devkit.git"
         },
-        "0.0.0-stage": {},
+        "0.0.0-stage": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/devkit."
+        },
         "0.0.0-reserved.0": {
+          "deprecated": "Archived: merged into @strutvane/framework. Install @strutvane/framework and import from @strutvane/framework/devkit.",
           "repository": "git+https://github.com/vishwajit-vm/strutvane-devkit.git"
         }
       }
@@ -294,11 +673,205 @@
     },
     "@strutvane/framework": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
-        "next": "0.1.0-next.0",
+        "latest": "0.5.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.1": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.5.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.5.0": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.5.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.4.2": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.4.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.4.1": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.4.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.4.0": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.4.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.3.4": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.3.3": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.3.2": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.3.1": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.3.0": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.2.0-next.6": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.2.0-next.5": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.2.0-next.4": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.2.0-next.2": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.24.6",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
         "0.1.0-next.0": {
           "peerDependencies": {
             "@electric-sql/pglite": ">=0.5.16",
@@ -343,10 +916,238 @@
     },
     "@strutvane/health": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.2.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.2.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0 || ^0.4.0 || ^0.5.0"
+          },
+          "strutvane": {
+            "id": "health",
+            "docs": "https://github.com/vishwajit-vm/strutvane-health#readme",
+            "kind": "package",
+            "tags": [
+              "monitoring",
+              "uptime"
+            ],
+            "compat": "^0.3.0 || ^0.4.0 || ^0.5.0",
+            "category": "operations",
+            "commands": "./dist/commands.mjs",
+            "installs": {
+              "env": [
+                {
+                  "key": "HEALTH_CHECK_TOKEN",
+                  "secret": true,
+                  "description": "Shared secret for the health JSON endpoint (sent as Authorization: Bearer)"
+                }
+              ],
+              "config": [
+                "config/health.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/health.json",
+                  "method": "GET"
+                }
+              ],
+              "commands": [
+                {
+                  "name": "health:check",
+                  "description": "Run every health check now"
+                },
+                {
+                  "name": "health:list",
+                  "description": "List the health checks"
+                }
+              ],
+              "providers": [
+                "@strutvane/health/provider"
+              ],
+              "migrations": [
+                "create_health_check_results_table"
+              ]
+            },
+            "framework": "^0.3.0 || ^0.4.0 || ^0.5.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Scheduled checks, history and alerts",
+            "displayName": "Health checks",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-health.git"
+        },
+        "0.2.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0 || ^0.4.0"
+          },
+          "strutvane": {
+            "id": "health",
+            "docs": "https://github.com/vishwajit-vm/strutvane-health#readme",
+            "kind": "package",
+            "tags": [
+              "monitoring",
+              "uptime"
+            ],
+            "compat": "^0.3.0 || ^0.4.0",
+            "category": "operations",
+            "commands": "./dist/commands.mjs",
+            "installs": {
+              "env": [
+                {
+                  "key": "HEALTH_CHECK_TOKEN",
+                  "secret": true,
+                  "description": "Shared secret for the health JSON endpoint (sent as Authorization: Bearer)"
+                }
+              ],
+              "config": [
+                "config/health.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/health.json",
+                  "method": "GET"
+                }
+              ],
+              "commands": [
+                {
+                  "name": "health:check",
+                  "description": "Run every health check now"
+                },
+                {
+                  "name": "health:list",
+                  "description": "List the health checks"
+                }
+              ],
+              "providers": [
+                "@strutvane/health/provider"
+              ],
+              "migrations": [
+                "create_health_check_results_table"
+              ]
+            },
+            "framework": "^0.3.0 || ^0.4.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Scheduled checks, history and alerts",
+            "displayName": "Health checks",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-health.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0"
+          },
+          "strutvane": {
+            "id": "health",
+            "docs": "https://github.com/vishwajit-vm/strutvane-health#readme",
+            "kind": "package",
+            "tags": [
+              "monitoring",
+              "uptime"
+            ],
+            "compat": "^0.2.0-next.0",
+            "category": "operations",
+            "commands": "./dist/commands.mjs",
+            "installs": {
+              "env": [
+                {
+                  "key": "HEALTH_CHECK_TOKEN",
+                  "secret": true,
+                  "description": "Shared secret for the health JSON endpoint (sent as Authorization: Bearer)"
+                }
+              ],
+              "config": [
+                "config/health.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/health.json",
+                  "method": "GET"
+                }
+              ],
+              "commands": [
+                {
+                  "name": "health:check",
+                  "description": "Run every health check now"
+                },
+                {
+                  "name": "health:list",
+                  "description": "List the health checks"
+                }
+              ],
+              "providers": [
+                "@strutvane/health/provider"
+              ],
+              "migrations": [
+                "create_health_check_results_table"
+              ]
+            },
+            "framework": "^0.2.0-next.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Scheduled checks, history and alerts",
+            "displayName": "Health checks",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-health.git"
+        },
+        "0.2.0-next.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0"
+          },
+          "strutvane": {
+            "id": "health",
+            "docs": "https://github.com/vishwajit-vm/strutvane-health#readme",
+            "kind": "package",
+            "tags": [
+              "monitoring",
+              "uptime"
+            ],
+            "compat": "^0.2.0-next.0",
+            "category": "operations",
+            "commands": "./dist/commands.mjs",
+            "installs": {
+              "env": [
+                {
+                  "key": "HEALTH_CHECK_TOKEN",
+                  "secret": true,
+                  "description": "Shared secret for the health JSON endpoint (sent as Authorization: Bearer)"
+                }
+              ],
+              "config": [
+                "config/health.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/health.json",
+                  "method": "GET"
+                }
+              ],
+              "commands": [
+                {
+                  "name": "health:check",
+                  "description": "Run every health check now"
+                },
+                {
+                  "name": "health:list",
+                  "description": "List the health checks"
+                }
+              ],
+              "providers": [
+                "@strutvane/health/provider"
+              ],
+              "migrations": [
+                "create_health_check_results_table"
+              ]
+            },
+            "framework": "^0.2.0-next.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Scheduled checks, history and alerts",
+            "displayName": "Health checks",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-health.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-health.git"
@@ -355,10 +1156,19 @@
     },
     "@strutvane/import-export": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.1.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0 || ^0.5.0"
+          },
+          "strutvane": {
+            "compat": "^0.4.0 || ^0.5.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-import-export.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-import-export.git"
@@ -367,10 +1177,198 @@
     },
     "@strutvane/inspector": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.2.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.2.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.5.0"
+          },
+          "strutvane": {
+            "id": "inspector",
+            "docs": "https://github.com/vishwajit-vm/strutvane-inspector#readme",
+            "kind": "package",
+            "tags": [
+              "debugging",
+              "requests",
+              "queries"
+            ],
+            "compat": "^0.5.0",
+            "category": "developer-tools",
+            "installs": {
+              "env": [
+                {
+                  "key": "INSPECTOR_ENABLED",
+                  "secret": false,
+                  "description": "Record requests, queries, exceptions, jobs and notifications (off by default; refused in production unless INSPECTOR_ALLOW_PRODUCTION=true)"
+                }
+              ],
+              "config": [
+                "config/inspector.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/inspector/api/entries",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/inspector/provider"
+              ],
+              "migrations": [
+                "create_inspector_entries_table"
+              ]
+            },
+            "framework": "^0.5.0",
+            "installer": "./dist/installer.mjs",
+            "description": "See requests, queries, exceptions, jobs and notifications while you develop",
+            "displayName": "Inspector",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-inspector.git"
+        },
+        "0.1.2": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "inspector",
+            "docs": "https://github.com/vishwajit-vm/strutvane-inspector#readme",
+            "kind": "package",
+            "tags": [
+              "debugging",
+              "requests",
+              "queries"
+            ],
+            "compat": "^0.4.0",
+            "category": "developer-tools",
+            "installs": {
+              "env": [
+                {
+                  "key": "INSPECTOR_ENABLED",
+                  "secret": false,
+                  "description": "Record requests, queries, exceptions, jobs and notifications (off by default; refused in production unless INSPECTOR_ALLOW_PRODUCTION=true)"
+                }
+              ],
+              "config": [
+                "config/inspector.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/inspector/api/entries",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/inspector/provider"
+              ],
+              "migrations": [
+                "create_inspector_entries_table"
+              ]
+            },
+            "framework": "^0.4.0",
+            "installer": "./dist/installer.mjs",
+            "description": "See requests, queries, exceptions, jobs and notifications while you develop",
+            "displayName": "Inspector",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-inspector.git"
+        },
+        "0.1.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "inspector",
+            "docs": "https://github.com/vishwajit-vm/strutvane-inspector#readme",
+            "kind": "package",
+            "tags": [
+              "debugging",
+              "requests",
+              "queries"
+            ],
+            "compat": "^0.4.0",
+            "category": "developer-tools",
+            "installs": {
+              "env": [
+                {
+                  "key": "INSPECTOR_ENABLED",
+                  "secret": false,
+                  "description": "Record requests, queries, exceptions, jobs and notifications (off by default; refused in production unless INSPECTOR_ALLOW_PRODUCTION=true)"
+                }
+              ],
+              "config": [
+                "config/inspector.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/inspector/api/entries",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/inspector/provider"
+              ],
+              "migrations": [
+                "create_inspector_entries_table"
+              ]
+            },
+            "framework": "^0.4.0",
+            "installer": "./dist/installer.mjs",
+            "description": "See requests, queries, exceptions, jobs and notifications while you develop",
+            "displayName": "Inspector",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-inspector.git"
+        },
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "inspector",
+            "docs": "https://github.com/vishwajit-vm/strutvane-inspector#readme",
+            "kind": "package",
+            "tags": [
+              "debugging",
+              "requests",
+              "queries"
+            ],
+            "compat": "^0.4.0",
+            "category": "developer-tools",
+            "installs": {
+              "env": [
+                {
+                  "key": "INSPECTOR_ENABLED",
+                  "secret": false,
+                  "description": "Record requests, queries, exceptions, logs, jobs and mail (off by default; refused in production unless INSPECTOR_ALLOW_PRODUCTION=true)"
+                }
+              ],
+              "config": [
+                "config/inspector.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/inspector/api/entries",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/inspector/provider"
+              ],
+              "migrations": [
+                "create_inspector_entries_table"
+              ]
+            },
+            "framework": "^0.4.0",
+            "installer": "./dist/installer.mjs",
+            "description": "See requests, queries, exceptions, logs, jobs and mail while you develop",
+            "displayName": "Inspector",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-inspector.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-inspector.git"
@@ -391,10 +1389,34 @@
     },
     "@strutvane/log-viewer": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.1.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0 || ^0.5.0",
+            "express": "^5.0.0",
+            "hono": "^4.6.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "log-viewer",
+            "docs": "https://github.com/vishwajit-vm/strutvane-log-viewer#readme",
+            "name": "Log viewer",
+            "tags": [
+              "logs",
+              "observability",
+              "debugging"
+            ],
+            "compat": "^0.4.0 || ^0.5.0",
+            "category": "operations",
+            "installer": "./dist/installer.mjs",
+            "description": "Browse, search, tail and export the app's logs at /_strutvane/logs."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-log-viewer.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-log-viewer.git"
@@ -404,7 +1426,6 @@
     "@strutvane/logs": {
       "distTags": {
         "latest": "0.0.0-reserved.0",
-        "next": "0.1.0-next.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
@@ -483,10 +1504,175 @@
     },
     "@strutvane/observability": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.1.2",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.1.2": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0 || ^0.5.0"
+          },
+          "strutvane": {
+            "id": "observability",
+            "docs": "https://github.com/vishwajit-vm/strutvane-observability#readme",
+            "kind": "package",
+            "tags": [
+              "opentelemetry",
+              "tracing",
+              "metrics",
+              "prometheus"
+            ],
+            "compat": "^0.4.0 || ^0.5.0",
+            "category": "operations",
+            "installs": {
+              "env": [
+                {
+                  "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                  "secret": false,
+                  "description": "OTLP/HTTP collector base URL (e.g. http://localhost:4318); empty keeps export off"
+                },
+                {
+                  "key": "OTEL_SERVICE_NAME",
+                  "secret": false,
+                  "description": "Service name on every span and metric (defaults to APP_NAME)"
+                },
+                {
+                  "key": "OBSERVABILITY_METRICS_TOKEN",
+                  "secret": true,
+                  "description": "Bearer token for the Prometheus endpoint (at least 32 characters); empty keeps the endpoint closed"
+                }
+              ],
+              "config": [
+                "config/observability.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/metrics",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/observability/provider"
+              ]
+            },
+            "framework": "^0.4.0 || ^0.5.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Send traces and metrics to any OpenTelemetry collector, and expose a protected Prometheus endpoint",
+            "displayName": "Observability",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-observability.git"
+        },
+        "0.1.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "observability",
+            "docs": "https://github.com/vishwajit-vm/strutvane-observability#readme",
+            "kind": "package",
+            "tags": [
+              "opentelemetry",
+              "tracing",
+              "metrics",
+              "prometheus"
+            ],
+            "compat": "^0.4.0",
+            "category": "operations",
+            "installs": {
+              "env": [
+                {
+                  "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                  "secret": false,
+                  "description": "OTLP/HTTP collector base URL (e.g. http://localhost:4318); empty keeps export off"
+                },
+                {
+                  "key": "OTEL_SERVICE_NAME",
+                  "secret": false,
+                  "description": "Service name on every span and metric (defaults to APP_NAME)"
+                },
+                {
+                  "key": "OBSERVABILITY_METRICS_TOKEN",
+                  "secret": true,
+                  "description": "Bearer token for the Prometheus endpoint (at least 32 characters); empty keeps the endpoint closed"
+                }
+              ],
+              "config": [
+                "config/observability.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/metrics",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/observability/provider"
+              ]
+            },
+            "framework": "^0.4.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Send traces and metrics to any OpenTelemetry collector, and expose a protected Prometheus endpoint",
+            "displayName": "Observability",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-observability.git"
+        },
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0"
+          },
+          "strutvane": {
+            "id": "observability",
+            "docs": "https://github.com/vishwajit-vm/strutvane-observability#readme",
+            "kind": "package",
+            "tags": [
+              "opentelemetry",
+              "tracing",
+              "metrics",
+              "prometheus"
+            ],
+            "compat": "^0.4.0",
+            "category": "operations",
+            "installs": {
+              "env": [
+                {
+                  "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                  "secret": false,
+                  "description": "OTLP/HTTP collector base URL (e.g. http://localhost:4318); empty keeps export off"
+                },
+                {
+                  "key": "OTEL_SERVICE_NAME",
+                  "secret": false,
+                  "description": "Service name on every span and metric (defaults to APP_NAME)"
+                },
+                {
+                  "key": "OBSERVABILITY_METRICS_TOKEN",
+                  "secret": true,
+                  "description": "Bearer token for the Prometheus endpoint (at least 32 characters); empty keeps the endpoint closed"
+                }
+              ],
+              "config": [
+                "config/observability.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/metrics",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/observability/provider"
+              ]
+            },
+            "framework": "^0.4.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Send traces and metrics to any OpenTelemetry collector, and expose a protected Prometheus endpoint",
+            "displayName": "Observability",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-observability.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-observability.git"
@@ -531,10 +1717,57 @@
     },
     "@strutvane/queue-dashboard": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.1.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0 || ^0.5.0"
+          },
+          "strutvane": {
+            "id": "queue-dashboard",
+            "docs": "https://github.com/vishwajit-vm/strutvane-queue-dashboard#readme",
+            "kind": "package",
+            "tags": [
+              "queue",
+              "jobs",
+              "monitoring"
+            ],
+            "compat": "^0.4.0 || ^0.5.0",
+            "category": "operations",
+            "installs": {
+              "env": [
+                {
+                  "key": "QUEUE_DASHBOARD_ENABLED",
+                  "secret": false,
+                  "description": "Serve the queue dashboard (it stays closed until the app's gate admits someone)"
+                }
+              ],
+              "config": [
+                "config/queue-dashboard.ts"
+              ],
+              "routes": [
+                {
+                  "path": "/_strutvane/queues",
+                  "method": "GET"
+                }
+              ],
+              "providers": [
+                "@strutvane/queue-dashboard/provider"
+              ],
+              "migrations": [
+                "create_queue_dashboard_tables"
+              ]
+            },
+            "framework": "^0.4.0 || ^0.5.0",
+            "installer": "./dist/installer.mjs",
+            "description": "Watch jobs, retries, failures, batches, workers and schedules",
+            "displayName": "Queue dashboard",
+            "manifestVersion": 1
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-queue-dashboard.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-queue-dashboard.git"
@@ -555,10 +1788,50 @@
     },
     "@strutvane/redis": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.2.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.2.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0 || ^0.4.0 || ^0.5.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0 || ^0.4.0 || ^0.5.0",
+            "installer": "./dist/installer.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-redis.git"
+        },
+        "0.2.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0 || ^0.4.0"
+          },
+          "strutvane": {
+            "compat": "^0.3.0 || ^0.4.0",
+            "installer": "./dist/installer.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-redis.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "installer": "./dist/installer.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-redis.git"
+        },
+        "0.2.0-next.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0"
+          },
+          "strutvane": {
+            "compat": "^0.2.0-next.0",
+            "installer": "./dist/installer.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-redis.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-redis.git"
@@ -579,10 +1852,32 @@
     },
     "@strutvane/search": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.1.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.1.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0 || ^0.5.0",
+            "meilisearch": "^0.63.0"
+          },
+          "strutvane": {
+            "id": "search",
+            "docs": "https://github.com/vishwajit-vm/strutvane-search#readme",
+            "name": "Search",
+            "tags": [
+              "full-text",
+              "meilisearch",
+              "typesense"
+            ],
+            "compat": "^0.4.0 || ^0.5.0",
+            "category": "data",
+            "commands": "./dist/commands.mjs",
+            "installer": "./dist/installer.mjs",
+            "description": "Meilisearch or Typesense search across your models."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-search.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-search.git"
@@ -603,10 +1898,106 @@
     },
     "@strutvane/social-login": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.3.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.3.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0 || ^0.4.0 || ^0.5.0"
+          },
+          "strutvane": {
+            "id": "social-login",
+            "docs": "https://github.com/vishwajit-vm/strutvane-social-login#readme",
+            "name": "Social login",
+            "tags": [
+              "auth",
+              "oauth",
+              "oidc",
+              "google",
+              "microsoft",
+              "github",
+              "apple"
+            ],
+            "compat": "^0.3.0 || ^0.4.0 || ^0.5.0",
+            "category": "identity",
+            "installer": "./dist/installer.mjs",
+            "description": "Sign in with Google, Microsoft, GitHub and Apple."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-social-login.git"
+        },
+        "0.3.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0 || ^0.4.0"
+          },
+          "strutvane": {
+            "id": "social-login",
+            "docs": "https://github.com/vishwajit-vm/strutvane-social-login#readme",
+            "name": "Social login",
+            "tags": [
+              "auth",
+              "oauth",
+              "oidc",
+              "google",
+              "microsoft",
+              "github",
+              "apple"
+            ],
+            "compat": "^0.3.0 || ^0.4.0",
+            "category": "identity",
+            "installer": "./dist/installer.mjs",
+            "description": "Sign in with Google, Microsoft, GitHub and Apple."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-social-login.git"
+        },
+        "0.2.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.6"
+          },
+          "strutvane": {
+            "id": "social-login",
+            "docs": "https://github.com/vishwajit-vm/strutvane-social-login#readme",
+            "name": "Social login",
+            "tags": [
+              "auth",
+              "oauth",
+              "oidc",
+              "google",
+              "microsoft",
+              "github",
+              "apple"
+            ],
+            "compat": "^0.2.0-next.6",
+            "category": "identity",
+            "installer": "./dist/installer.mjs",
+            "description": "Sign in with Google, Microsoft, GitHub and Apple."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-social-login.git"
+        },
+        "0.2.0-next.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0"
+          },
+          "strutvane": {
+            "id": "social-login",
+            "docs": "https://github.com/vishwajit-vm/strutvane-social-login#readme",
+            "name": "Social login",
+            "tags": [
+              "auth",
+              "oauth",
+              "oidc",
+              "google",
+              "microsoft",
+              "github",
+              "apple"
+            ],
+            "compat": "^0.2.0-next.0",
+            "category": "identity",
+            "installer": "./dist/installer.mjs",
+            "description": "Sign in with Google, Microsoft, GitHub and Apple."
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-social-login.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-social-login.git"
@@ -651,11 +2042,109 @@
     },
     "@strutvane/ui": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
-        "next": "0.1.0-next.0",
+        "latest": "0.5.0",
+        "next": "0.2.0-next.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.5.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
+        "0.4.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.4.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
+        "0.3.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
+        "0.3.0": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.3.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
+        "0.2.0-next.3": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
+        "0.2.0-next.2": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
+        "0.2.0-next.1": {
+          "peerDependencies": {
+            "@strutvane/framework": "^0.2.0-next.0",
+            "@tanstack/react-form": "^1.33.5",
+            "@tanstack/react-query": "^5.107.1",
+            "@tanstack/react-table": "^9.3.1",
+            "@tanstack/react-virtual": "^3.14.26",
+            "axe-core": "^4.14.0",
+            "react": "^19.2.0",
+            "react-dom": "^19.2.0",
+            "vitest": "^5.1.0"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-ui.git"
+        },
         "0.1.0-next.0": {
           "peerDependencies": {
             "@tanstack/react-form": "^1.33.5",
@@ -699,10 +2188,49 @@
     },
     "create-strutvane": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
+        "latest": "0.4.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.4.1": {
+          "strutvane": {
+            "allowConsole": []
+          },
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
+        "0.4.0": {
+          "strutvane": {
+            "allowConsole": []
+          },
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
+        "0.3.1": {
+          "strutvane": {
+            "allowConsole": []
+          },
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
+        "0.3.0": {
+          "strutvane": {
+            "allowConsole": []
+          },
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
+        "0.2.0-next.6": {
+          "strutvane": {
+            "allowConsole": []
+          },
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
+        "0.2.0-next.5": {
+          "strutvane": {
+            "allowConsole": []
+          },
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
+        "0.1.0-next.0": {
+          "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
+        },
         "0.0.0-stage": {},
         "0.0.0-reserved.0": {
           "repository": "git+https://github.com/vishwajit-vm/create-strutvane.git"
@@ -711,11 +2239,26 @@
     },
     "strutvane": {
       "distTags": {
-        "latest": "0.0.0-reserved.0",
-        "next": "0.1.0-next.0",
+        "latest": "0.2.0",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.2.0": {
+          "strutvane": {
+            "allowConsole": [
+              "src/bin.ts"
+            ]
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-npx.git"
+        },
+        "0.2.0-next.0": {
+          "strutvane": {
+            "allowConsole": [
+              "src/bin.ts"
+            ]
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-npx.git"
+        },
         "0.1.0-next.0": {
           "repository": "git+https://github.com/vishwajit-vm/strutvane-cli.git"
         },

@@ -1,5 +1,38 @@
 # NEXT: hub `catalogue/` (branch `feat/catalogue`)
 
+## `catalogue/1215-search` (2026-12-15, agent for the account A coordinator): PR into `feat/catalogue`, not merged
+
+Goal: the hub tool builds exactly what create-strutvane 0.5.2 ships (`src/data/catalogue.json`), with
+search described by its database default (acceptance N-14), so the next installer rebuild starts here
+instead of from a scratch copy.
+
+- **Ported the 2026-12-13 scratch rebuild** that produced create-strutvane 0.5.0/0.5.1's snapshot
+  (it was never committed): `source.json` framework lines `0.4`/`0.5` and the released statuses and
+  ranges listed in create-strutvane `c2ab4bc` NEXT.md; `snapshots/npm.json` recorded from npm on
+  2026-12-13 (unchanged, not doctored); `src/manifest/schema.ts` `installs.providers`; regenerated
+  `schema/*.json`.
+- **inspector, observability, queue-dashboard:** `released`, since `0.4`. Their published manifests
+  break only the display-length rules, so the build now lists them with the source's text and warns
+  (`src/source/merge.ts` `onlyDisplayLength`, README "Wording never hides a released package"), the
+  rule the installer follows since 0.5.1 (N-07). Any other manifest problem still fails the build.
+- **search:** description "Search: the database (no server), Meilisearch or Typesense" (what 0.5.2
+  shows). The seed fixture's search manifest (spike 21 data, also the shape search should publish once
+  it adopts `manifestVersion: 1`) now asks `engine` with `database` first and default, and lists the
+  real keys (`SEARCH_DRIVER`, `MEILISEARCH_HOST`, `MEILISEARCH_KEY`); `test/fixtures/seed/catalogue.json`
+  rebuilt (that change plus `providers: []` everywhere).
+- **Result:** `build --offline` gives 49 entries, 18 published, and is identical, entry by entry and
+  field by field, to create-strutvane 0.5.2's `src/data/catalogue.json` (checked with a script; the
+  installer's copy is Biome-formatted, so bytes differ). `build --offline --check` exit 0.
+- Gate (Windows, Node 24.21): `npm ci`, `npm run ci` exit 0: 11 files, 282 tests *(agent-reported)*.
+- `check --offline` still exits 1 on older ecosystem problems (catalogue fields without
+  `manifestVersion` in design-crisp, log-viewer, search, social-login; `strutvane.name`; the three long
+  descriptions). Not build errors; each package fixes them in a release.
+- **Not done:** a live `build` (npm moved on since 2026-12-13: search 0.1.1, inspector 0.2.1, …); the
+  live installer catalogue shows no search `engine` question until search publishes a
+  `manifestVersion: 1` block with it (create-strutvane only passes `--engine` from
+  `--feature-option search.engine=…`).
+
+
 Updated 2026-11-18. Not pushed; not merged into the hub's `main`.
 
 ## Done
