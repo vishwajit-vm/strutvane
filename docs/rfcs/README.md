@@ -36,6 +36,8 @@ You need one for any change to:
 | [0013](0013-dashboards.md) | `@strutvane/dashboards` 0.1: declared admin dashboards computed on the server | Accepted (2026-12-12) |
 | [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, row selection and `AbortSignal` (framework#41) | Accepted (2026-12-12) |
 | [0016](0016-admin-screens-from-manifest.md) | Admin screens from the manifest: generic `table-timeline` and `widget-grid` screens for add-ons (decision #144, framework#42) | Accepted (2026-12-12) |
+| [0025](0025-social-accounts-binding.md) | Social accounts binding: `SocialAccounts` in the framework, bound by `@strutvane/auth` (acceptance D-12) | Draft |
+| [0026](0026-dev-tool-access-tokens.md) | Access tokens for developer tools: `INSPECTOR_TOKEN`, aligned with `LOG_VIEWER_TOKEN` (acceptance D-07; amends 0004 and 0012) | Draft |
 
 ## Template
 

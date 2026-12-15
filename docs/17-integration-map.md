@@ -44,6 +44,7 @@
 | `Queue`, `Cache`, `Mailer` | framework | auth (emails, sessions), files (variants), notify (future) | `sync` / `memory` / `log` drivers in dev |
 | `CacheDriverRegistry` (`CacheDriverRegistryToken`) | framework (built-in `memory`, `file`, `database` drivers) | redis (`extend('redis', …)` in its provider's `register()`, since 0.2.0 of `@strutvane/redis`) | Only the built-in drivers exist. A `config/cache.ts` store naming an unregistered driver stops boot (`unknown_cache_driver`, which suggests `node strut install:redis`). Packages cannot replace the built-in drivers or claim the same name twice (`duplicate_cache_driver`) |
 | `Clock`, `IdGenerator` | core | everyone (testable time, UUIDv7) | Always present (core) |
+| `SocialAccounts` (`SocialAccountsToken`) *(proposed, [RFC-0025](rfcs/0025-social-accounts-binding.md), Draft)* | auth (always, when installed; an app may bind its own adapter instead) | social-login: resolved per request to find, create, link and unlink users and to start sessions through auth's first-factor completion (2FA and session rotation included) | Every social sign-in fails closed with `social_accounts_unavailable` (503) and social-login warns at boot. A binding with an unknown contract `version` is treated the same |
 | `ScreenRegistry` (`ScreenRegistryToken`) *(proposed, [RFC-0016](rfcs/0016-admin-screens-from-manifest.md), Draft)* | framework (v2 `Application`) | inspector, dashboards and later add-ons: `add()` in a provider's `boot()` to describe admin screens; the framework serves the entries this actor may see in the manifest's `screens` member (mechanism 6), and ui draws them with generic screen types | Always present once implemented. An add-on on an older framework finds no token and registers nothing (its JSON API still works) |
 
 - **`PermissionProvider.filterableFields(actor, resourceType)`** is an optional member of the contract (contracts `c0161e8`). When a provider implements it, the framework intersects the returned set with its own client-queryable fields (which already exclude `hidden` fields) and rejects filters, sorts and search on any other field; when it is absent, the framework uses its own set. `@strutvane/auth` returns exactly the fields the actor may read ([07 §4.2](07-package-auth.md#42-policies-generated-per-model-owned-by-you)).
@@ -90,6 +91,7 @@ Auth registers its three handlers (`auth.fieldRead`, `auth.fieldWrite`, `auth.fi
 | `tenant.created`, `tenant.suspended` | auth | files (provision storage prefix), billing *(future)* |
 | `file.uploaded`, `file.scanned`, `file.deleted` | files | files (variants), search, audit |
 | `logs.cleared`, `logs.exported` | logs | audit (who cleared or exported logs) |
+| `auth.social.linked`, `auth.social.unlinked`; `login` with `method: 'social'` *(proposed, [RFC-0025](rfcs/0025-social-accounts-binding.md))* | auth (when social-login links, unlinks or signs in through `SocialAccountsToken`) | audit, notify ("a new sign-in method was added") |
 
 Events are delivered at-least-once through the outbox. Every consumer must be idempotent, keyed by `idempotencyKey`.
 
@@ -154,7 +156,8 @@ The CLI vets the packages and hands the folders to the command (`ctx.packageMigr
 | framework + ui | Generated UI with no login (dev only). Production boot refuses unless public access is declared. |
 | framework + auth + ui | The full experience ([05](05-developer-experience.md)). |
 | + files | File fields work end-to-end: upload, validation, storage, widgets, secure downloads. |
-| + logs (installed by default) | Every request and error is logged with redaction. Viewer at `/_strutvane/logs`: local-only, or permission-gated with auth. Remove with `sv remove logs`. |
+| + logs (installed by default) | Every request and error is logged with redaction. Viewer at `/_strutvane/logs`: local-only, or permission-gated with auth, or with `LOG_VIEWER_TOKEN` (also from Docker; [RFC-0026](rfcs/0026-dev-tool-access-tokens.md), Draft). Remove with `sv remove logs`. |
+| + social-login | Without auth: the app binds its own `SocialAccounts` adapter, or every social sign-in fails closed. With auth: sign-in, sign-up (only where auth's and social-login's registration are both on), linking and unlinking work with no glue code, and always pass auth's second factor ([RFC-0025](rfcs/0025-social-accounts-binding.md), Draft). |
 | ui only (external API) | The UI is built from OpenAPI inference plus `ui.resources.ts`, with OIDC or custom auth through providers. |
 | auth only (in an Express/Nest app) | Identity, policies and tenancy via framework adapters ([07](07-package-auth.md)). |
 
