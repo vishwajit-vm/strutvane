@@ -94,9 +94,9 @@ The provider checks every metric against its model when the app starts, so a mis
 | `groupBy` | a **date** column (`date`, `timestamp`) with an `interval` of `day`, `week` or `month`; an **enum** or **boolean** column; a **foreign id** (`t.foreignId`, the top `limit` related records, 1 to 50, default 10). **String columns** can be a `groupBy` from charts **0.1.2**; in 0.1.1 they're refused. A list of options lets the page pick one with `?groupBy=`; the first is the default |
 | `splitBy` | an enum or boolean column: a second series per value (stacked bars) |
 | `dateField` | the date column `from` and `to` limit (default `created_at`) |
-| `filterable` | the columns a page may filter on with `filter[<column>][<op>]=…` |
+| `filterable` | usable columns a page may filter on with `filter[<column>][<op>]=…` (`eq`, `ne`, `in`, `gt`, `gte`, `lt`, `lte`, `null`); not allowed together with `privacy` |
 
-Never usable, in any part: the id, the team column (`tenant_id`), `deleted_at`, hidden and secret columns, and columns named like secrets. Text, JSON, slug and UUID columns have no meaningful total or grouping.
+Never usable, in any part: the id, the team column (`tenant_id`), `deleted_at`, hidden and secret columns, and columns named like secrets. Text, JSON, slug, UUID and `foreignUuid` columns can't be used in 0.1.1 either.
 
 ### Reading a metric
 

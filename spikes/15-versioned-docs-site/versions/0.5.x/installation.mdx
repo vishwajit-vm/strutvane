@@ -496,31 +496,39 @@ The installer does everything, with one progress line per step. Progress is save
 7. **Creates a git repository** with a first commit, but only after checking that `.env`, `.strutvane/local/`, `docker/`, SQLite files and `storage/` are git-ignored and not staged.
 8. **Offers to start the app** (question 37).
 
-**What you'll see** for `npm create strutvane@latest my-app -- --db sqlite --no-docker --yes` (recorded with create-strutvane 0.4.1; a 0.5 run prints its own version and may word a few lines differently; times and counts vary, and a real terminal also shows spinners):
+**What you'll see** for `npm create strutvane@latest my-app -- --db sqlite --no-docker --yes` (recorded with create-strutvane 0.5.2 on 2026-12-15; times and counts vary, a real terminal also shows spinners, and the last line is shortened here):
 
 ```text
-Strutvane 0.4.1: new project
+Strutvane 0.5.2: new project
 
-✔ Files written (78 files in C:\Users\you\projects\my-app)  111ms
-✔ Secrets generated in .env (APP_KEY)  2ms
-✔ Ports checked (3000 free)  20ms
-✔ Dependencies installed with npm (added 133 packages)  1m 28s
-✔ SQLite database ready (database/database.sqlite)  2ms
-✔ Admin created: admin@my-app.test  7.3s
-✔ Git repository created (main, 1 commit)  177ms
+✔ Files written (78 files in C:\Users\you\projects\my-app)  212ms
+✔ Secrets generated in .env (APP_KEY)  3ms
+✔ Ports checked (3000 free)  30ms
+✔ Dependencies installed with npm (added 133 packages)  2m 19s
+✔ SQLite database ready (database/database.sqlite)  4ms
+✔ Admin created: admin@my-app.test  8.7s
+✔ Git repository created (main, 1 commit)  205ms
 
 ── Ready ───────────────────────────────────────────────────────
    App          http://localhost:3000
    Database     SQLite (database/database.sqlite)
    Design       crisp (@strutvane/design-crisp)
    Admin        admin@my-app.test
-   Password     not shown here. Set one with: node strut auth:user:password admin@my-app.test
+   Password     not printed (runs with --yes, in CI or without a terminal never print it). Set one with: node strut auth:user:password admin@my-app.test
 
    Every day:   cd my-app; npm run dev
    Commands:    node strut list
    Restyle:     resources/ui/theme.css, or switch: node strut design:use vivid
    Teammates:   npm run setup   (after git clone)
+
+   The same project without questions:
+   npm create strutvane@latest my-app -- --stack full --design crisp --ui admin --sign-in email … --yes
+────────────────────────────────────────────────────────────────
+
+Done. Next: cd my-app; npm run dev
 ```
+
+The "same project without questions" line repeats every answer as a flag (never a password), so you can make the same app again in a script.
 
 With Docker, the database step comes before the install and reads `Containers running and healthy (app, db, mailpit)`, and the Ready box adds a **Mail inbox** line. The Ready box changes with your answers in other ways too: no Mail inbox line without Docker, a "signs in with an emailed link" note for email-link sign-in, and an "every request needs an API token" line with no sign-in.
 
