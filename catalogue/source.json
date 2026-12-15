@@ -68,6 +68,8 @@
     "lines": [
       "0.2",
       "0.3",
+      "0.4",
+      "0.5",
       "1.0"
     ]
   },
@@ -153,9 +155,8 @@
       "kind": "package",
       "npm": "@strutvane/auth",
       "repo": "strutvane-auth",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "app",
       "tags": [
         "login",
@@ -165,7 +166,7 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-auth#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "backup",
@@ -229,8 +230,7 @@
       "kind": "package",
       "npm": "@strutvane/charts",
       "repo": "strutvane-charts",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "data",
       "tags": [
         "charts",
@@ -239,7 +239,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-charts#readme",
-      "framework": "^1.0"
+      "framework": "^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "cms",
@@ -285,16 +286,15 @@
       "kind": "package",
       "npm": "create-strutvane",
       "repo": "create-strutvane",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "core",
       "tags": [
         "installer"
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/create-strutvane#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "crisp",
@@ -303,9 +303,8 @@
       "kind": "design",
       "npm": "@strutvane/design-crisp",
       "repo": "strutvane-design-crisp",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "design",
       "tags": [
         "minimal",
@@ -313,7 +312,7 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-design-crisp#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "dashboards",
@@ -322,8 +321,7 @@
       "kind": "package",
       "npm": "@strutvane/dashboards",
       "repo": "strutvane-dashboards",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "data",
       "tags": [
         "dashboard",
@@ -331,7 +329,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-dashboards#readme",
-      "framework": "^1.0"
+      "framework": "^0.5",
+      "since": "0.5"
     },
     {
       "id": "feature-flags",
@@ -395,9 +394,8 @@
       "kind": "package",
       "npm": "@strutvane/framework",
       "repo": "strutvane-framework",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "core",
       "tags": [
         "kernel",
@@ -406,7 +404,7 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-framework#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "geo",
@@ -451,8 +449,7 @@
       "kind": "package",
       "npm": "@strutvane/health",
       "repo": "strutvane-health",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "operations",
       "tags": [
         "uptime",
@@ -460,7 +457,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-health#readme",
-      "framework": "^1.0"
+      "framework": "^0.3 || ^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "import-export",
@@ -469,8 +467,7 @@
       "kind": "package",
       "npm": "@strutvane/import-export",
       "repo": "strutvane-import-export",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "data",
       "tags": [
         "csv",
@@ -478,7 +475,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-import-export#readme",
-      "framework": "^1.0"
+      "framework": "^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "inspector",
@@ -487,8 +485,7 @@
       "kind": "package",
       "npm": "@strutvane/inspector",
       "repo": "strutvane-inspector",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "operations",
       "tags": [
         "debug",
@@ -496,7 +493,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-inspector#readme",
-      "framework": "^1.0"
+      "framework": "^0.5",
+      "since": "0.4"
     },
     {
       "id": "invoicing",
@@ -523,8 +521,7 @@
       "kind": "package",
       "npm": "@strutvane/log-viewer",
       "repo": "strutvane-log-viewer",
-      "status": "in-development",
-      "phase": 1,
+      "status": "released",
       "since": "0.2",
       "category": "operations",
       "tags": [
@@ -533,7 +530,7 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-log-viewer#readme",
-      "framework": "^0.2"
+      "framework": "^0.4 || ^0.5"
     },
     {
       "id": "mail-templates",
@@ -633,8 +630,7 @@
       "kind": "package",
       "npm": "@strutvane/observability",
       "repo": "strutvane-observability",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "operations",
       "tags": [
         "opentelemetry",
@@ -642,7 +638,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-observability#readme",
-      "framework": "^1.0"
+      "framework": "^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "payments",
@@ -705,8 +702,7 @@
       "kind": "package",
       "npm": "@strutvane/queue-dashboard",
       "repo": "strutvane-queue-dashboard",
-      "status": "planned",
-      "phase": 2,
+      "status": "released",
       "category": "operations",
       "tags": [
         "queue",
@@ -715,7 +711,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-queue-dashboard#readme",
-      "framework": "^0.3"
+      "framework": "^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "realtime",
@@ -742,8 +739,7 @@
       "kind": "package",
       "npm": "@strutvane/redis",
       "repo": "strutvane-redis",
-      "status": "planned",
-      "phase": 2,
+      "status": "released",
       "category": "operations",
       "tags": [
         "cache",
@@ -752,7 +748,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-redis#readme",
-      "framework": "^0.3"
+      "framework": "^0.3 || ^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "resource-views",
@@ -775,12 +772,11 @@
     {
       "id": "search",
       "name": "Search",
-      "description": "Meilisearch or Typesense search across your models",
+      "description": "Search: the database (no server), Meilisearch or Typesense",
       "kind": "package",
       "npm": "@strutvane/search",
       "repo": "strutvane-search",
-      "status": "planned",
-      "phase": 3,
+      "status": "released",
       "category": "data",
       "tags": [
         "full-text",
@@ -789,7 +785,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-search#readme",
-      "framework": "^1.0"
+      "framework": "^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "settings",
@@ -816,8 +813,7 @@
       "kind": "package",
       "npm": "@strutvane/social-login",
       "repo": "strutvane-social-login",
-      "status": "planned",
-      "phase": 2,
+      "status": "released",
       "category": "identity",
       "tags": [
         "oauth",
@@ -826,7 +822,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-social-login#readme",
-      "framework": "^1.0"
+      "framework": "^0.3 || ^0.4 || ^0.5",
+      "since": "0.4"
     },
     {
       "id": "sso",
@@ -854,16 +851,15 @@
       "kind": "package",
       "npm": "strutvane",
       "repo": "strutvane-npx",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "core",
       "tags": [
         "cli"
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-npx#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "tags",
@@ -908,9 +904,8 @@
       "kind": "package",
       "npm": "@strutvane/ui",
       "repo": "strutvane-ui",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "app",
       "tags": [
         "react",
@@ -919,7 +914,7 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-ui#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "vivid",
@@ -928,9 +923,8 @@
       "kind": "design",
       "npm": "@strutvane/design-vivid",
       "repo": "strutvane-design-vivid",
-      "status": "in-development",
-      "phase": 1,
-      "since": "0.2",
+      "status": "released",
+      "since": "0.4",
       "category": "design",
       "tags": [
         "colourful",
@@ -938,7 +932,7 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-design-vivid#readme",
-      "framework": "^0.2"
+      "framework": "^0.5"
     },
     {
       "id": "webhooks",

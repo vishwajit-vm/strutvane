@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CatalogueBuildError, serializeCatalogue } from '../src/catalogue/build.ts'
 import { parseCatalogueIndex } from '../src/catalogue/index-schema.ts'
 import { npmSnapshotSchema } from '../src/live/npm.ts'
-import { buildFromSource, mergeSource } from '../src/source/merge.ts'
+import { buildFromSource, mergeSource, onlyDisplayLength } from '../src/source/merge.ts'
 import { parseSource, type Source } from '../src/source/schema.ts'
 import { pkg, root, shuffled } from './helpers.ts'
 import { entry, frameworkEntry, npm, npmPackage, source } from './source-helpers.ts'
@@ -91,6 +91,39 @@ describe('merging the source with npm', () => {
     const bad = { ...(pkg('billing')['strutvane'] as Record<string, unknown>), docs: 'http://example.com/' }
     const snapshot = npm(src, { '@strutvane/billing': npmPackage({ '0.1.0': { strutvane: bad } }, { latest: '0.1.0' }) })
     expect(buildProblems(src, snapshot).join('\n')).toContain('@strutvane/billing | strutvane.docs: must use https')
+  })
+
+  it('lists a release whose only fault is display text that is too long with the source text, and warns (N-07)', () => {
+    const src = source([frameworkEntry(), entry('billing', { status: 'released', category: 'data' })])
+    const long = {
+      ...(pkg('billing', { installs: { config: ['config/billing.ts'], env: [{ key: 'BILLING_ENABLED', secret: false, description: 'x'.repeat(130) }] } })['strutvane'] as Record<string, unknown>),
+      description: 'A description that is much longer than one line of the installer picker can show',
+    }
+    const snapshot = npm(src, { '@strutvane/billing': npmPackage({ '0.1.0': { strutvane: long } }, { latest: '0.1.0' }) })
+    const { index, warnings } = buildFromSource(src, snapshot)
+    const billing = index.entries.find((e) => e.id === 'billing')
+    // The source's curated text, nothing installed from the refused manifest, still offered.
+    expect(billing).toMatchObject({ published: true, status: 'available', version: '0.1.0', description: src.packages.find((p) => p.id === 'billing')?.description })
+    expect(billing?.installs.config).toEqual([])
+    expect(warnings.join('\n')).toMatch(/npm:@strutvane\/billing@0\.1\.0: display text too long \(strutvane\.description, strutvane\.installs\.env\[0\] \("BILLING_ENABLED"\)\.description\); listed with the source's text/)
+  })
+
+  it('still fails closed when a long description comes with any other problem', () => {
+    const src = source([frameworkEntry(), entry('billing', { status: 'released' })])
+    const bad = { ...(pkg('billing')['strutvane'] as Record<string, unknown>), description: 'y'.repeat(80), docs: 'http://example.com/' }
+    const snapshot = npm(src, { '@strutvane/billing': npmPackage({ '0.1.0': { strutvane: bad } }, { latest: '0.1.0' }) })
+    const problems = buildProblems(src, snapshot).join('\n')
+    expect(problems).toContain('strutvane.docs: must use https')
+    expect(problems).toContain('strutvane.description: is too long')
+  })
+
+  it('forgives only length, and only on the description and env descriptions', () => {
+    expect(onlyDisplayLength([{ path: 'strutvane.description', message: 'is too long (at most 60 characters)' }])).toBe(true)
+    expect(onlyDisplayLength([{ path: 'strutvane.installs.env[2] ("A_KEY").description', message: 'is too long (at most 120 characters)' }])).toBe(true)
+    expect(onlyDisplayLength([])).toBe(false)
+    expect(onlyDisplayLength([{ path: 'strutvane.displayName', message: 'is too long (at most 30 characters)' }])).toBe(false)
+    expect(onlyDisplayLength([{ path: 'strutvane.questions[0] ("q").label', message: 'is too long (at most 74 characters)' }])).toBe(false)
+    expect(onlyDisplayLength([{ path: 'strutvane.description', message: 'contains a control character' }])).toBe(false)
   })
 
   it('refuses status drift: released without a release, planned with one', () => {

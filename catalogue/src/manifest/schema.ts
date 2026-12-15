@@ -242,6 +242,11 @@ export const installsSchema = z
     screens: z.array(screenSchema).max(LIMITS.installsPerKind).default([]),
     sidebar: z.array(sidebarSchema).max(LIMITS.sidebar).default([]),
     commands: z.array(commandSchema).max(LIMITS.installsPerKind).default([]).describe('node strut commands the package adds.'),
+    providers: z
+      .array(z.string().max(120).regex(/^(?:@strutvane\/[a-z0-9-]+|strutvane-[a-z0-9-]+)(?:\/[a-z0-9-]+)*$/, { error: 'must be a module of the package itself, like @strutvane/billing/provider' }))
+      .max(LIMITS.installsPerKind)
+      .default([])
+      .describe('Service provider modules node strut add / install:<name> adds to bootstrap/providers.ts.'),
   })
   .describe('Everything the package installs. Used for the review screen, docs and collision checks.')
 
@@ -268,7 +273,7 @@ const manifestShape = z.strictObject({
   popular: z.boolean().default(false).describe('Shown in the short popular list. First-party only.'),
   docs: httpsUrl.describe('Documentation page (https).'),
   framework: frameworkRange.describe('The @strutvane/framework versions this release supports, e.g. "^0.2".'),
-  installs: installsSchema.default({ config: [], env: [], migrations: [], routes: [], screens: [], sidebar: [], commands: [] }),
+  installs: installsSchema.default({ config: [], env: [], migrations: [], routes: [], screens: [], sidebar: [], commands: [], providers: [] }),
   questions: z.array(questionSchema).max(LIMITS.questions).default([]).describe('Follow-up questions, asked in this order.'),
   requires: z.array(idSchema).max(LIMITS.relations).default([]).describe('Catalogue ids installed together with this one.'),
   conflicts: z.array(idSchema).max(LIMITS.relations).default([]).describe('Catalogue ids that cannot be installed together with this one.'),

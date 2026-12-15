@@ -8,6 +8,13 @@
  * - **A real manifest wins.** A release whose `strutvane` block has `manifestVersion` is passed to
  *   the builder as published (the runtime keys `compat`, `commands`, … are set aside first; they
  *   are checked by `checks/conformance.ts`). Every manifest rule then applies to it.
+ * - **A manifest that breaks only the one-line display limits speaks no more than the source.** A
+ *   published manifest whose only problems are display text that is too long (a `description`
+ *   over one picker line, an env key's `description` over 120 characters) is not refused, so a
+ *   released package never disappears from the installer over wording (acceptance N-07, the
+ *   installer's own rule since create-strutvane 0.5.1). That release is listed as if it had no
+ *   catalogue manifest (the curated source text below), with a warning naming the release, so its
+ *   long text never reaches a picker. Any other problem in the same manifest still fails the build.
  * - **Otherwise the source speaks for the package.** A release without a catalogue manifest, or a
  *   package with no release at all, gets a manifest made from its source entry (name, description,
  *   category, docs, …, with nothing installed and no questions). Its framework range comes from,
@@ -22,6 +29,7 @@ import type { HubConfig, VersionSnapshot } from '../catalogue/sources.ts'
 import { hubConfigSchema } from '../catalogue/sources.ts'
 import type { HistoryItem, PackageStatus } from '../catalogue/index-schema.ts'
 import { MANIFEST_VERSION, VERSION } from '../manifest/rules.ts'
+import { type ManifestProblem, validatePackageJson } from '../manifest/validate.ts'
 import { isSupportedRange } from '../manifest/semver-range.ts'
 import type { NpmSnapshot, NpmVersion } from '../live/npm.ts'
 import { compareAnyVersions } from '../checks/prerelease.ts'
@@ -79,6 +87,25 @@ export function manifestFromSource(entry: SourceEntry, framework: string): Recor
   }
 }
 
+/**
+ * Display text whose only fault may be its length: the package's one-line `description` and the
+ * `description` of each env key it installs. Names, labels and question text are not on this list:
+ * they have no curated source text to fall back to.
+ */
+const DISPLAY_TEXT_PATH = /^strutvane\.(?:description|installs\.env\[\d+\](?: \("[^"]*"\))?\.description)$/
+
+/**
+ * Are these problems all "display text too long"? Then the release falls back to its source text
+ * instead of failing the build (see the module docs). An empty list is not (nothing to forgive).
+ *
+ * @example
+ * onlyDisplayLength([{ path: 'strutvane.description', message: 'is too long (at most 60 characters)' }]) // true
+ * onlyDisplayLength([{ path: 'strutvane.docs', message: 'must start with https://' }]) // false
+ */
+export function onlyDisplayLength(problems: readonly ManifestProblem[]): boolean {
+  return problems.length > 0 && problems.every((problem) => DISPLAY_TEXT_PATH.test(problem.path) && problem.message.startsWith('is too long'))
+}
+
 /** Full, non-placeholder releases of a package, newest first. */
 export function fullReleases(versions: Readonly<Record<string, NpmVersion>>): string[] {
   return Object.keys(versions)
@@ -98,8 +125,12 @@ export const listedEntries = (source: Source): SourceEntry[] =>
  * const { snapshots, hub } = mergeSource(source, npmSnapshot)
  * const { index } = buildCatalogue(snapshots, hub)
  */
-export function mergeSource(source: Source, npm: NpmSnapshot): { readonly snapshots: VersionSnapshot[]; readonly hub: HubConfig } {
+export function mergeSource(
+  source: Source,
+  npm: NpmSnapshot,
+): { readonly snapshots: VersionSnapshot[]; readonly hub: HubConfig; readonly warnings: readonly string[] } {
   const snapshots: VersionSnapshot[] = []
+  const warnings: string[] = []
   for (const entry of listedEntries(source)) {
     const name = entry.npm ?? ''
     const fallbackRange = entry.framework ?? '*'
@@ -109,9 +140,16 @@ export function mergeSource(source: Source, npm: NpmSnapshot): { readonly snapsh
     for (const version of releases) {
       const meta = state?.versions[version] ?? {}
       const block = meta.strutvane
-      const packageJson = hasCatalogueManifest(block)
-        ? { name, version, ...(meta.peerDependencies === undefined ? {} : { peerDependencies: meta.peerDependencies }), strutvane: catalogueKeys(block) }
-        : { name, version, strutvane: manifestFromSource(entry, declaredFrameworkRange(meta) ?? fallbackRange) }
+      const fromSource = { name, version, strutvane: manifestFromSource(entry, declaredFrameworkRange(meta) ?? fallbackRange) }
+      let packageJson: Record<string, unknown> = fromSource
+      if (hasCatalogueManifest(block)) {
+        const own = { name, version, ...(meta.peerDependencies === undefined ? {} : { peerDependencies: meta.peerDependencies }), strutvane: catalogueKeys(block) }
+        const checked = validatePackageJson(own)
+        if (!checked.ok && onlyDisplayLength(checked.problems)) {
+          const where = [...new Set(checked.problems.map((problem) => problem.path))].join(', ')
+          warnings.push(`npm:${name}@${version}: display text too long (${where}); listed with the source's text. Shorten it in the next release`)
+        } else packageJson = own
+      }
       const deprecated = meta.deprecated !== undefined
       if (!deprecated) usable += 1
       snapshots.push({ source: `npm:${name}@${version}`, packageJson, published: true, npmDeprecated: deprecated })
@@ -157,7 +195,7 @@ export function mergeSource(source: Source, npm: NpmSnapshot): { readonly snapsh
     history,
     packages: [],
   })
-  return { snapshots, hub }
+  return { snapshots, hub, warnings }
 }
 
 /**
@@ -170,12 +208,12 @@ export function mergeSource(source: Source, npm: NpmSnapshot): { readonly snapsh
  * await writeFile('catalogue.json', serializeCatalogue(index))
  */
 export function buildFromSource(source: Source, npm: NpmSnapshot): BuildResult {
-  const { snapshots, hub } = mergeSource(source, npm)
+  const { snapshots, hub, warnings } = mergeSource(source, npm)
   const result = buildCatalogue(snapshots, hub)
   const repos = new Map(listedEntries(source).map((entry) => [entry.npm ?? '', entry.repo] as const))
   const entries = result.index.entries.map((entry) => {
     const repo = repos.get(entry.package)
     return repo === undefined || repo === null ? entry : { ...entry, repo: repoUrl(source, repo) }
   })
-  return { index: { ...result.index, entries }, warnings: result.warnings }
+  return { index: { ...result.index, entries }, warnings: [...warnings, ...result.warnings].sort() }
 }
