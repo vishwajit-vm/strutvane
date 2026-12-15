@@ -1,6 +1,6 @@
 # RFC-0026: Access tokens for developer tools (`INSPECTOR_TOKEN`, aligned with `LOG_VIEWER_TOKEN`)
 
-- **Status:** Draft
+- **Status:** Draft (revised 2026-12-15 after a security review: environments, CSRF in every mode, local-mode alignment, cookie scope and rate-limit details)
 - **Created:** 2026-12-15
 - **Affects:** `@strutvane/inspector` (new token access), `@strutvane/log-viewer` (aligned to the same rules), `@strutvane/observability` (shares the comparison rule only), `@strutvane/framework` (two small devkit/core helpers, proposed), create-strutvane (Ready-box text)
 - **Amends:** [RFC-0012](0012-inspector.md) §6 (access) and [RFC-0004](0004-logs-package.md) §6–§7 (viewer token and its `.env` key). Both are accepted; the convention is that the amended RFC carries a pointer and the change lives here until this RFC is accepted.
@@ -18,7 +18,7 @@ This RFC gives both tools the **same token mechanism**:
 - **Never logged.**
 - **Rotation:** one command.
 - **CSRF on every state-changing request made with the cookie.**
-- **What it unlocks:** exactly what local mode unlocks, and never more. A token never overrides a gate the app bound, and it never switches the inspector on in production.
+- **What it unlocks:** exactly what local mode unlocks, and never more. Like local mode, it works only with `APP_ENV=local` unless the app names other environments explicitly (§4). A token never overrides a gate the app bound, and it never switches the inspector on in production.
 
 ## Motivation
 
@@ -58,10 +58,10 @@ This RFC gives both tools the **same token mechanism**:
      - log records never carry headers.
    - **With `@strutvane/auth` installed:** a bearer that is not a personal access token resolves to no actor (auth's native engine never falls back to the cookie for a bearer request). Token access does not need an actor, so the two don't clash. A request can't carry both a PAT and a tool token; the tool token wins only where the tool is served.
 2. **Browser:** `GET <path>/login` shows a minimal form (no scripts, strict CSP with a nonce, `form-action 'self'`, `frame-ancestors 'none'`), and `POST <path>/login` with `token=<token>` (form or JSON body) sets the session cookie and redirects (303):
-   - inspector: to its admin screen (`uiPath`) when the screen registry is present, otherwise to `<path>/api/entries`;
+   - inspector: to `<path>/api/entries` (see §4 for why the admin screen is not the target yet);
    - log-viewer: to its page.
 
-   **The token is never read from the URL.** A `?token=` parameter is ignored, never accepted, because query strings end up in browser history, `Referer` headers and proxy logs.
+   **The token is never read from the URL.** A `?token=` parameter is ignored, never accepted, because query strings end up in browser history, `Referer` headers and proxy logs. A malformed JSON body is answered with a generic message: the parse error is caught on the spot and never reaches a log, the exception reporter or the inspector, because recent V8 `JSON.parse` messages quote part of the input (the token). One test sends a malformed body and scans everything recorded.
 3. **The session cookie** (the log viewer's design, made uniform):
 
    | Attribute | Value |
@@ -69,12 +69,13 @@ This RFC gives both tools the **same token mechanism**:
    | Name | `sv_inspector_session` / `sv_log_viewer_session` |
    | Flags | `HttpOnly; SameSite=Strict; Path=<path>`, and `Secure` when the request is https |
    | Lifetime | `Max-Age` 8 h |
-   | Value | `<expiresMs>.<HMAC-SHA256(k, "<tool>:session:" + expiresMs)>` |
+   | Value | `<expiresMs>.<nonce>.<HMAC-SHA256(k, "<tool>:session:" + expiresMs + "." + nonce)>`, with a 16-byte random `nonce` per sign-in (so two sessions never share a value, and the CSRF token of §5 differs per session) |
    | Key | `k = HMAC-SHA256(token, "strutvane:<tool>:session:v1")` |
 
    - The `__Host-` prefix is not used, because it requires `Path=/` and we scope the cookie to the tool's path.
    - The key is derived from the token, so **rotating the token ends every session at once**. Nothing is stored on the server.
-   - `POST <path>/logout` clears the cookie (CSRF-checked, §5).
+   - `POST <path>/logout` clears the cookie (CSRF-checked, §5). It cannot revoke a copied cookie: nothing is stored on the server, so a stolen cookie works until it expires (8 h) or the token is rotated (§6). That trade-off is deliberate for a developer tool; rotation is the revocation.
+   - The path scope keeps the cookie off the app's other requests. It is **not** a security boundary: script running anywhere on the same origin (an XSS in the app) can still call the tool with it.
 
 **When the form is offered.** Only when all of these hold; otherwise `GET <path>/login` is the app's 404 like every other refusal:
 
@@ -82,7 +83,7 @@ This RFC gives both tools the **same token mechanism**:
 - the client passes the IP allow-list, if one is set;
 - the `Host` header is a loopback name (`localhost`, `127.0.0.1`, `[::1]`, any port) or the host of `APP_URL`.
 
-The host rule keeps the form, which is proof that the tool exists, from showing up under foreign host names (DNS rebinding, scanners using the bare IP). The Docker case (`Host: localhost:3002`) passes it.
+The host rule keeps the form, which is proof that the tool exists, from showing up to DNS-rebinding pages and to casual scanners that use the bare IP. It only hides: a client on the network can send `Host: localhost` itself, which is why the form is never the protection (the token is). The Docker case (`Host: localhost:3002`) passes it.
 
 ### 3. Comparing and never logging
 
@@ -93,7 +94,7 @@ The host rule keeps the form, which is proof that the tool exists, from showing 
   - the manifest and screen registrations never carry it;
   - the inspector records neither the `Authorization` nor the `Cookie` header (refused by its allow-list) nor any body, so a login request is recorded as its path only;
   - framework request logging records the path without the query string.
-- **Rate limit:** at most **10 failed attempts per minute per client address** (`clientAddress`; one shared bucket when it is unknown). This covers a wrong bearer, a wrong form token and an invalid cookie signature. The counter lives in the framework rate-limit store (`RateLimitStoreToken`) when it is bound, otherwise in a bounded in-process limiter. Over the limit, the answer is the tool's `*_rate_limited` (429) with `Retry-After`. Only wrong credentials count; requests without a credential don't. The random 43-character default makes guessing pointless anyway; the limit protects hand-chosen tokens.
+- **Rate limit:** at most **10 failed attempts per minute per client address** (`clientAddress`; one shared bucket when it is unknown). This covers a wrong bearer and a wrong form token. A cookie with a bad or stale signature (for example after a rotation) is not counted: the answer clears it (`Max-Age=0`) and refuses, so a screen polling with an old cookie can't lock its developer out. A valid bearer or cookie is never blocked by the limit, only new token presentations are. In Docker every host-side client shares the gateway address, so another machine that reaches the port can block new sign-ins for up to a minute; the window is kept short for that reason. The counter lives in the framework rate-limit store (`RateLimitStoreToken`) when it is bound, otherwise in a bounded in-process limiter. Over the limit, the answer is the tool's `*_rate_limited` (429) with `Retry-After`. Only wrong credentials count; requests without a credential don't. The random 43-character default makes guessing pointless anyway; the limit protects hand-chosen tokens.
 
 ### 4. What a valid token unlocks, and in which order
 
@@ -101,10 +102,11 @@ The decision order is the same for both tools. The first rule that applies decid
 
 1. **Cross-site browser request** (`Sec-Fetch-Site` present and not `same-origin`/`none`): refused (inspector today; the log viewer adds it for reads, it already has it for writes).
 2. **IP allow-list,** when configured (the log viewer today; the inspector may add `ipAllowList` with the same semantics): outside it, refused.
-3. **A bound gate is the only rule** (`InspectorGateToken` / `LogViewerGateToken`). A token is ignored while a gate is bound. An app that chose who may see debug data must not have that choice widened by a secret in `.env`.
-4. **Local mode**, unchanged in both tools: loopback peer, loopback `Host`, no forwarding headers, no trusted proxies, `APP_ENV=local`.
-5. **Token:** a valid bearer or session cookie.
-6. **Otherwise refused.**
+3. **Environment:** token access applies only when `APP_ENV=local`, or in the environments the app lists explicitly (`token.environments` in `config/inspector.ts` / `config/log-viewer.ts`, for example `['local', 'staging']`). The installer generates a token in every new app, so a `.env` copied to another server must not open the tool there by accident. Production always needs a gate for the inspector (`INSPECTOR_ALLOW_PRODUCTION` does not make the token valid there unless `production` is listed too, and the boot warns when it is).
+4. **A bound gate is the only rule** (`InspectorGateToken` / `LogViewerGateToken`). A token is ignored while a gate is bound. An app that chose who may see debug data must not have that choice widened by a secret in `.env`.
+5. **Local mode.** The inspector's rules are unchanged: a loopback peer, a loopback `Host` header and URL host, no forwarding headers, no trusted proxies, and `APP_ENV=local`. The log viewer's local mode is looser today: it admits a request whose peer is unknown on the `Host` check alone, and it checks neither forwarding headers nor `TRUST_PROXY`, so a tunnel on the same machine that forwards with `Host: localhost` opens it. This RFC aligns the log viewer with the inspector's rules (an unknown peer is refused), which is also the open STATE item "log-viewer unknown-peer Host-only fallback".
+6. **Token:** a valid bearer or session cookie.
+7. **Otherwise refused.**
 
 "Refused" is always the app's own 404, whether the credential is missing, wrong or expired. Today the log viewer answers 401 for a wrong token; that changes to 404. The one exception is a `POST <path>/login` with a wrong token, which re-shows the form with an error (401), because that form is only reachable where §2 offers it.
 
@@ -112,7 +114,7 @@ The decision order is the same for both tools. The first rule that applies decid
 
 | Tool | A valid token gives |
 |---|---|
-| inspector | The read-only JSON API (`GET`/`HEAD` entries) and its admin screen for a guest (the screen's `guests: true` also applies while token access is possible, and `visible` checks the cookie on the request) |
+| inspector | The read-only JSON API (`GET`/`HEAD` entries). **Not the admin screen yet:** the cookie is scoped to `<path>`, so the request that builds the ui manifest never carries it and the screen's `visible` check can't see a token session. Widening the cookie to `Path=/` is refused (it would ride on every app request). The screen follows once ui can ask a tool whether a session is open, by fetching `<path>/api/session` itself (a small RFC-0016 follow-up); until then a token user reads the JSON or uses the log viewer's own page |
 | log-viewer | Its page, tail, search, download and clear (clear stays CSRF-checked, §5) |
 
 **What it never does:**
@@ -124,11 +126,12 @@ The decision order is the same for both tools. The first rule that applies decid
 ### 5. CSRF
 
 - **Bearer requests** need no CSRF token: browsers never attach the header on their own.
+- **Every mode keeps a CSRF check on unsafe methods**, not just token sessions: local mode and gate mode have no tool cookie and (in gate mode) maybe no token to derive a key from. There, the tool uses the framework's own CSRF protection for signed-in requests where it applies, else a per-process random token as the log viewer does today, always together with the `Origin`/`Sec-Fetch-Site` check.
 - **Cookie sessions:** every unsafe method (`POST`, `PUT`, `PATCH`, `DELETE`) needs both of these:
   1. an `Origin` that equals the app origin, or else a `Sec-Fetch-Site` of `same-origin`;
   2. `X-CSRF-Token` equal to `HMAC-SHA256(k, "csrf:" + <cookie value>)`, which `GET <path>/api/session` returns to an admitted caller.
 
-  Binding the CSRF token to the session replaces the log viewer's per-process token: it survives restarts, dies with the session, and can't be replayed under another session.
+  For token sessions, the session-bound value replaces the log viewer's per-process token: it survives restarts, dies with the session, and can't be replayed under another session (the nonce of §2 makes every session's value different).
 - **`POST <path>/login`** checks `Origin`/`Sec-Fetch-Site` and accepts only form or JSON content types (login CSRF).
 - **inspector:** it has no state-changing endpoint in 0.2. Any it adds later (`DELETE <path>/api/entries`, prune) must follow this section, and `logout`, the one it adds now, does.
 
@@ -151,8 +154,8 @@ The decision order is the same for both tools. The first rule that applies decid
 
 | Package | Changes |
 |---|---|
-| **inspector** (minor) | `settings.token` (from `INSPECTOR_TOKEN`; the length rules of §1); token mode in `access.ts` at step 5 of §4; `GET/POST <path>/login`, `POST <path>/logout`, `GET <path>/api/session`; session cookie and CSRF (§2, §5); failure rate limit and `inspector_rate_limited` (429); screen `guests`/`visible` for token sessions; the installer adds `INSPECTOR_TOKEN` with `secret: true`; the `inspector:token` command; the boot message (§7); README and RFC-0012 §6. Tests: Docker-shaped requests (gateway peer, `Host: localhost:3002`) with and without the token; wrong token, missing token and expired cookie all give 404; the 401 form only where offered; a bound gate ignores the token; activation is never changed by a token; constant-time compare (existing timing test pattern); the token never appears in entries, logs or problems (a scan over everything recorded during the suite); rate limit; CSRF on logout; `?token=` ignored; fuzzing of the cookie parser |
-| **log-viewer** (minor) | The installer writes `LOG_VIEWER_TOKEN` with `secret: true` instead of empty; minimum 32 characters (16–31 warn for one minor, §1); a wrong credential gives 404, not 401 (except the login form); the form is offered only on loopback or `APP_URL` hosts (§2); `Sec-Fetch-Site` on reads; a CSRF token derived from the session (§5); the failure rate limit; `Secure` on https; the `log-viewer:token` command; the boot message (§7). Tests matching the inspector's list. Separate and still open: **D-10** (the viewer answers 404 even with a valid token against framework 0.5), which needs its own reproduction and fix |
+| **inspector** (minor) | `settings.token` (from `INSPECTOR_TOKEN`; the length rules of §1) and `token.environments`; token mode in `access.ts` at step 6 of §4; `GET/POST <path>/login`, `POST <path>/logout`, `GET <path>/api/session`; session cookie and CSRF (§2, §5); failure rate limit and `inspector_rate_limited` (429); the screen unchanged (§4 table); the installer adds `INSPECTOR_TOKEN` with `secret: true`; the `inspector:token` command; the boot message (§7); README and RFC-0012 §6. Tests: Docker-shaped requests (gateway peer, `Host: localhost:3002`) with and without the token; wrong token, missing token and expired cookie all give 404; the 401 form only where offered; a bound gate ignores the token; activation is never changed by a token; constant-time compare (existing timing test pattern); the token never appears in entries, logs or problems (a scan over everything recorded during the suite); rate limit; CSRF on logout; `?token=` ignored; fuzzing of the cookie parser |
+| **log-viewer** (minor) | The installer writes `LOG_VIEWER_TOKEN` with `secret: true` instead of empty; `token.environments` (§4 step 3, with the one-minor grace of the compatibility section); local mode aligned with the inspector's (§4 step 5); minimum 32 characters (16–31 warn for one minor, §1); a wrong credential gives 404, not 401 (except the login form); the form is offered only on loopback or `APP_URL` hosts (§2); `Sec-Fetch-Site` on reads; a CSRF token derived from the session for token sessions, kept in every other mode (§5); malformed JSON login bodies never logged (§2); the failure rate limit; `Secure` on https; the `log-viewer:token` command; the boot message (§7). Tests matching the inspector's list. Separate and still open: **D-10** (the viewer answers 404 even with a valid token against framework 0.5), which needs its own reproduction and fix |
 | **observability** | No behaviour change. It moves to the shared comparison helper once the framework exports it (§8) |
 | **framework** (proposed, small) | `@strutvane/framework/devkit` `replaceEnvSecret(root, key)` (writes a new generated secret over an existing key, `.env` only, atomically). `@strutvane/framework/core`: `compareSecret(a, b)` and `toolSession` helpers (sign/verify the cookie, derive the CSRF token) so three packages stop carrying copies (ecosystem rule: no duplicated logic). Until they ship, each package keeps its own copy, written to this RFC |
 | **create-strutvane** (patch) | The Ready-box lines of §7 for Docker mode; nothing else (the add-on installers generate the tokens) |
@@ -167,7 +170,7 @@ The decision order is the same for both tools. The first rule that applies decid
 | Cross-site use of a browser session | `SameSite=Strict` cookie, `Sec-Fetch-Site` check, CSRF token bound to the session on every unsafe method, login CSRF check |
 | Discovering that a tool exists | Every refusal is the app's 404; the login form only on loopback or `APP_URL` hosts and only where token access is possible |
 | A token widening a deliberate gate | A bound gate is the only rule (§4); the token never makes an actor or changes activation |
-| A token copied into a production `.env` | The inspector still refuses production unless `INSPECTOR_ALLOW_PRODUCTION=true`. The log viewer's token is meant for operators in production too, as today (RFC-0004), and `doctor` reports it |
+| A token copied into another server's `.env` | Token access works only in `local` or the environments the app lists (§4 step 3). The log viewer's operators who use the token in production list `production` explicitly, and the boot says so |
 | A stale token after a laptop is shared | `*:token` rotation ends every session and bearer at once (key derived from the token) |
 
 ## Compatibility & migration
@@ -177,7 +180,9 @@ The decision order is the same for both tools. The first rule that applies decid
   - **401 → 404 for a wrong token** changes behaviour only for clients that relied on the status.
   - **Short tokens** are warned for one minor, then refused.
   - **Empty tokens** keep token access off, as today.
-  - **Existing cookie sessions** end once, on upgrade, because the cookie key derivation changes.
+  - **Existing cookie sessions** end once, on upgrade, because the cookie format changes.
+  - **Token access outside `APP_ENV=local`** now needs `token.environments`. RFC-0004 meant the token for operators in production, so for one minor a log viewer that sees a token outside `local` without the setting keeps honouring it and warns at boot with the one-line fix; after that it refuses.
+  - **Local mode** refuses an unknown peer, forwarding headers and trusted proxies, as the inspector does.
 
 ## Alternatives
 
@@ -189,6 +194,6 @@ The decision order is the same for both tools. The first rule that applies decid
 
 ## Open questions
 
-1. Should the inspector's login redirect to the ui screen even when `@strutvane/ui` is not installed (it would 404)? Proposed: only when the screen registry is bound, otherwise to the JSON API.
-2. Should a token session in the inspector also be allowed in `staging` (where the inspector may run) when no gate is bound? Proposed: yes, as with the log viewer in every mode. The token is the credential, and staging apps without auth have no other way in.
+1. How should `@strutvane/ui` learn that a path-scoped tool session is open, so the inspector's admin screen can show for a token user (§4)? Proposed: a screen entry may name a `session` endpoint the ui fetches itself (`<path>/api/session`, which the cookie reaches); this needs a small RFC-0016 follow-up. Until then the login redirects to the JSON API.
+2. Should `token.environments` default to `['local']` only (proposed, fail closed), or to every development environment the inspector runs in (`local`, `development`, `testing`, `staging`)? A staging app without auth then needs one explicit line.
 3. Should one `STRUTVANE_TOOLS_TOKEN` open every developer tool at once? Proposed: no. Per-tool keys keep a leaked log-viewer token from also opening the inspector, and rotation stays per tool.
