@@ -128,6 +128,14 @@ Template:
 - Left half-done: files 0.1.0 (npm side); backup PR; skeleton + create-strutvane 0.5.
 - Next session should start with: §1; check framework 0.5.1 is live (then GitHub Release v0.5.1); skeleton + create-strutvane 0.5; files once npm allows it.
 
+### 2026-12-21 ~03:45 IST: account A — stopped by the lead ("please stop everything") at 57% weekly
+- Did: auth 0.5.6 released (the lead approved; Release v0.5.6); framework 0.5.8 merged (framework#66, replaces #63 so the secrets scan reads one clean commit); create-strutvane#27 merged (test-only); **Strata** started (decision #150): repo created, spec/plan/RFC-0028/ADR-0024 on draft hub#67, package on design-strata#1 (gate 3× 220, CI 10/10, held for the lead's visual look).
+- Commits / branches (pushed? yes): framework main d4cbe72; auth main 077a441; create-strutvane main 60b08dc; design-strata `feat/strata-0.1` c6991bc; hub `design/strata` 600a37d, `docs/state-1221` (this PR).
+- Verified by re-running: every gate above 3× (numbers in STATE §6). | Agent-reported only: the Strata spec deviations (its NEXT.md).
+- Incident: earlier on 20 Dec the framework 0.5.8 agent committed and pushed once after identity-check failed, because it chained with `;`. Author was the personal email and gh was `vishwajitvm`, so no wrong identity was used. Agents were told again: `&&` only.
+- Left half-done: framework 0.5.8 release run was still running at the stop (no staging id yet).
+- Next session should start with: §1; framework 0.5.8 staging id → the lead approves → Release; show the lead Strata in a real browser; then framework#65.
+
 ### 2026-12-09 ~05:20 IST: account A — stopped by the lead; dashboards + observability 0.1.0 live
 - Did:
   - the lead approved dashboards and observability 0.1.0: both live, with GitHub Releases v0.1.0 at the npm gitHeads;
