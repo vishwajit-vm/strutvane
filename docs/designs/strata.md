@@ -952,3 +952,13 @@ Coverage thresholds: 90/90/85/90 (ecosystem standard).
 5. **Docs default theme:** keep dark first, or light first like the portfolio?
 6. **The blocks flourish in new apps:** off by default (this spec), or on for the sign-in screen of new apps?
 7. **Visual regression tooling:** add Playwright (a new dev dependency, browser downloads in CI) or use the Edge already on the machine through a small script?
+
+### 15.1 Answers (the lead and the coordinator, 2026-12-21; decision #150)
+
+1. **Resting orange:** accepted by the lead ("it's ok"). Rest `#d8582e`, hover `#ff5b1f`.
+2. **First version:** `0.5.0`, with the core train (coordinator, under the lead's standing instruction to decide routine points).
+3. **Crisp after the switch:** stays in the installer list as the "dense data" choice (the lead: "yes").
+4. **Docs dark outlines:** chalk `#ada596`, the same as the admin, so the docs and the package share one token source (the lead left it to the coordinator).
+5. **Docs default theme:** both (the lead: "I want both"). The docs site follows the reader's system setting (`prefers-color-scheme`) and keeps the light/dark switch; light and dark are equally finished.
+6. **Blocks flourish:** opt-in, off by default (coordinator).
+7. **Visual regression:** no new heavy tooling now; use what Crisp and ui already use (coordinator).
