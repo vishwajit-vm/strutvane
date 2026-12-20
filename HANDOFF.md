@@ -77,6 +77,16 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-20 ~23:30 IST: account A — run to the lead's 60% weekly cap; the 15 Dec acceptance fixes are live (framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5)
+- Did (15–20 Dec; no HANDOFF entry was written for 15 Dec, STATE's 15 Dec update covers it):
+  - released, each checked with `npm view` gitHead = merge and a GitHub Release: framework 0.5.5 / 0.5.6 / 0.5.7 (framework#54, #57, #58), auth 0.5.3 / 0.5.4 / 0.5.5 (auth#31, #33, #37), create-strutvane 0.5.3 / 0.5.4 / 0.5.5 (#22, #23, #24), dashboards 0.2.1 (#12), charts 0.1.2 (#8);
+  - merged skeleton#16, #18, #19 (6e60400), #21 (6ce501a); docs hub#63 + strutvane-docs#23, hub#65 + strutvane-docs#24;
+  - RFC-0027 drafted and revised (hub#64); filed framework #55, #56, #59–#62, auth #29, #32, #35, #36, #38, create-strutvane #25, #26, strutvane-docs #25, skeleton #20.
+- Commits / branches (pushed? yes, except as noted): every merge above is on its `main`; framework `fix/0.5.8-cli-errors` 11a5599 and auth `fix/0.5.6-mysql-retry` 16c590b pushed; create-strutvane `fix/e2e-stack-cleanup` was local only at the time of writing; strutvane-docs `fix/sync-keeps-repo-files` has no commits yet; hub `docs/state-1220` (this PR).
+- Verified by re-running (coordinator): framework 0.5.7 7,335 passed / 39 skipped (3 clean of 4 runs; one load-related 503); auth 0.5.4 1,289 ×3 + integration 125; auth 0.5.5 1,357 ×3 + integration 162; create-strutvane 0.5.5 789 ×3 (Docker e2e included); skeleton#21 183 ×3 + integration 21; docs verify 181/181. | Agent-reported only: gate numbers of framework 0.5.5/0.5.6, auth 0.5.3, create-strutvane 0.5.3/0.5.4, dashboards 0.2.1, charts 0.1.2; anything on the in-flight branches.
+- Left half-done: framework 0.5.8 (#59, #60, #62), auth 0.5.6 (#38), the strutvane-docs#25 and create-strutvane#26 fixes (see each branch's NEXT.md, where one exists).
+- Next session should start with: §1; push create-strutvane `fix/e2e-stack-cleanup` if still local; then STATE §4 (0.5.8 → auth 0.5.6 → installer/docs follow-ups); the lead's RFC-0027 (hub#64) and RFC-0025/0026 (hub#60).
+
 ### 2026-12-14 ~15:30 IST: account A — stopped by the lead; installer 0.5.1 live, 0.5.2 staged, multi-project WIP
 - Did: create-strutvane 0.5.1 live + Release; the lead's real run exposed stale-volume / lockfile / trusted-step bugs → 0.5.2 built, proven, merged, staged; my-app repaired; disk cleanup; create-strutvane#20 filed and started (WIP).
 - Lessons: (1) test apps must reuse names and run side by side — unique-name, one-at-a-time runs hid the lead's failures; (2) charts groupBy accepts only date / enum / relation columns — check docs before giving the lead code.
