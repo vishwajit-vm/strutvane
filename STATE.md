@@ -7,7 +7,14 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-20 ~23:30 IST — **15–20 Dec run, to the lead's 60% weekly cap.** Every version below was checked on 20 Dec with `npm view <pkg>@<v> gitHead` (= the PR merge commit) and `gh release list` (a GitHub Release exists for each).
+_Last updated: 2026-12-21 ~03:45 IST — **stopped by the lead ("please stop everything") at 57% weekly** (cap 60%)._
+- **Released 21 Dec (the lead approved):** auth **0.5.6** (auth#39, 077a441: MySQL/MariaDB deadlock retry of the guarded transactions, closes auth#38). Checked: `npm view @strutvane/auth@0.5.6 gitHead` = 077a441, `latest` = 0.5.6, GitHub Release v0.5.6. Coordinator gate 3× (1,367 each) + integration 168/168, CI 10/10.
+- **Merged, release run in progress at the stop:** framework **0.5.8** (framework#66, d4cbe72; replaces #63; closes #59/#60/#62). Coordinator gate 3× with real PostgreSQL/MySQL/MariaDB (7,399 passed / 39 skipped each), CI 9/9. Release run 50683749592 was still running at the stop: no staging id recorded yet.
+- **Merged (test-only, no release):** create-strutvane#27 (60b08dc, closes #26): gate 3× (820/9, 814/15, 820/9), CI 9/9.
+- **New: Strata, the official design** (decision #150, the lead 2026-12-21). Repo `vishwajit-vm/strutvane-design-strata` created (public, "Protect main" with required checks). Spec, plan, RFC-0028 (Draft), ADR-0024 (Proposed): draft hub#67 (`design/strata` 600a37d). Package: design-strata#1 (`feat/strata-0.1` c6991bc), coordinator gate 3× (220/220 each), CI 10/10, coordinator review posted; **held** for the lead's look in a real browser, then `changeset version` (0.4.0 base → 0.5.0), the lead's npm trusted publisher, then `RELEASE_ENABLED`.
+- Issues filed 20–21 Dec still open: framework#61, #64, #65; auth#40; create-strutvane#25, #28; docs#27.
+
+_Previous update: 2026-12-20 ~23:30 IST — **15–20 Dec run, to the lead's 60% weekly cap.** Every version below was checked on 20 Dec with `npm view <pkg>@<v> gitHead` (= the PR merge commit) and `gh release list` (a GitHub Release exists for each).
 - **Live on npm (`latest`), released 15–20 Dec:**
   - framework **0.5.5** (framework#54, dcd5a7f: migration error DX, interrupted MySQL migrations #53, test hygiene, drizzle-kit optional), **0.5.6** (framework#57, 74168d4: teams-aware generators, role map for generated resources, GRANT hints), **0.5.7** (framework#58, 6e21c65: acceptance B-11, B-18, B-26 and permissions columns). All three published 20 Dec; Releases v0.5.5–v0.5.7.
   - auth **0.5.3** (auth#31, fdedeac: teams and API tokens end to end), **0.5.4** (auth#33, bf16657: the role map reads the framework's resource catalog, B-02), **0.5.5** (auth#37, 2a09158: a passkey removal keeps a way to sign in; an unknown session sign-in method reads as `unknown`, closes auth#35/#36). Releases v0.5.3–v0.5.5.
@@ -287,7 +294,7 @@ _Previous update: 2026-11-25 ~20:55 IST. **Stopped at 14% weekly usage** (the le
 | Item | State |
 |---|---|
 | npm account | unlocked since **2026-11-17 08:35 UTC**; publishing and approving still need the project lead present for 2FA |
-| Current line | **0.5.x** (checked 2026-12-20): framework 0.5.7, auth 0.5.5, ui/designs 0.5.0, create-strutvane 0.5.5 |
+| Current line | **0.5.x** (checked 2026-12-21): framework 0.5.7 (0.5.8 merged, staging), auth 0.5.6, ui/designs 0.5.0, create-strutvane 0.5.5 |
 | Next release | framework **0.5.8** (CLI error codes: framework#59, #60, #62) and auth **0.5.6** (MySQL/MariaDB deadlock retry, auth#38), both in flight; then the installer re-vendor; **0.6** collects framework#55, #61 |
 | Release order | framework → auth → ui → designs → create-strutvane (re-vendors the merged skeleton `main`) |
 | `RELEASE_ENABLED` | true on framework, auth, ui, create-strutvane and every released add-on; any push to `main` runs the release workflow, which only stages and needs the lead's 2FA approval |
@@ -324,39 +331,15 @@ _Checked 2026-12-20 ~23:15 IST by the coordinator's state agent: `main` head (`g
 
 ## 2a. Work in flight
 
-**2026-12-20 ~23:30 IST (account A, end of the run to the lead's 60% weekly cap).** Nothing below is done; numbers on these branches are *(agent-reported)* until the coordinator re-runs them.
+**2026-12-21 ~03:45 IST (account A, stopped by the lead).** Every branch below is pushed and clean.
 
 | Item | Branch / PR | State / next step |
 |---|---|---|
-| framework **0.5.8**: CLI exit codes and problem codes (#62), an unreachable database vs a refused login get their own codes (#60), `--json` carries the GRANT statements (#59) | `fix/0.5.8-cli-errors` 11a5599 (pushed, no PR yet) | 🔧 agent-run; then coordinator gate 3× → PR `Closes #59 #60 #62` → CI → `changeset version` → merge → stage → the lead approves → Release |
-| auth **0.5.6**: retry the guarded MySQL/MariaDB transactions on a deadlock (#38) | `fix/0.5.6-mysql-retry` 16c590b (pushed, no PR yet) | 🔧 agent-run; integration on real MySQL 8.4 + MariaDB 11.4, gate 3×, then the same release steps |
-| strutvane-docs#25: `sync-from-hub` deletes the repo's own NEXT.md | local `fix/sync-keeps-repo-files` (no commits yet) | 🔧 in flight |
-| create-strutvane#26: `docker.e2e` cleans up its Docker stacks when a run is stopped | local `fix/e2e-stack-cleanup` (not pushed at the time of writing) | 🔧 in flight; push it before any stop |
-| RFC-0027: new public surface in framework 0.5.5–0.5.7 | hub#64 (revised) | ⏸ the lead accepts or asks for changes |
-| RFC-0025 (social accounts binding) + RFC-0026 (developer-tool tokens) | hub#60 | ⏸ the lead; inspector + log-viewer `feat/access-token` wait for RFC-0026 |
-| catalogue: what create-strutvane ships, search on the database by default | hub#59 (CI check fails) | ⬜ fix its CI, then the lead's review |
-| `fix/test-cleanup` (tests leave no temp folders, containers or volumes) | auth#27, create-strutvane#21, skeleton#17, inspector#15, search#7, import-export#6, health#11 | ⬜ coordinator gate 3× each (max two heavy gates at once), then merge (release-enabled repos: test-only change, decide whether it needs a version) |
-| files 0.1.0 | main 8b028dc | ⏸ npm support (403 on stage) |
-| built add-ons (agent-tools, activity-log, settings, comments, tags, privacy, api-explorer, backup) | branches; RFC drafts hub#49, #50 | ⏸ the lead's RFC review, then PRs and npm setup |
-| open issues for later | framework #55 (drizzle-kit optional peer, 0.6), #56 (request-log redaction of secret path segments), #61 (0.6: production refuses a non-https `APP_URL`); auth #29 (team role wildcards and add-on permissions), #32 (team tokens bound to a membership id); create-strutvane #25 (setup failure messages with real MySQL/MariaDB/Docker fixtures) | ⬜ triage after 0.5.8 / 0.5.6 |
-
-**2026-12-05 evening (account A):**
-
-| Item | Branch / PR | State / next step |
-|---|---|---|
-| framework 0.3.2 patch (acceptance G-01, G-03…G-06, G-08, G-09, G-11 and old F-items owned by the framework) | `fix/0.3.2-acceptance` (worktree `_work/fw-032`) | 🔧 agent-run, not verified; then coordinator gate 3× → PR → CI → merge → the lead approves |
-| app-side 0.3.x fixes (G-02, G-07, G-10, G-12, F-17, F-25, F-26 …) | `fix/0.3.x-acceptance` in auth, ui, skeleton, create-strutvane | 🔧 agent-run, not verified; release order framework → auth → ui → create-strutvane (re-vendor the merged skeleton `main`) |
-| relations from the model (acceptance F-11) | framework#18 `feat/relations-0.4` (CI 9/9 green) · hub#16 RFC-0009 (draft) | ⏸ held until the lead accepts RFC-0009 |
-| queue-dashboard 0.1.0 | queue-dashboard#1 (CI 9/9 green) | ⏸ the lead: npm trusted publisher + `RELEASE_ENABLED` (#141) |
-| add-on first releases | files#5, search#1, charts#2, import-export#2, log-viewer#4 (CI green) | ⏸ the same npm setup by the lead (#141) |
-| framework 0.3.0 tag + GitHub Release | — | ⬜ create `v0.3.0` at 36da329 and its GitHub Release (only v0.3.1 exists) |
-| stale `next` dist-tags | ui, design-crisp, design-vivid → 0.2.0-next.1 | ⬜ the lead removes them (2FA) |
-
-**0.3 acceptance from npm (2026-12-05, agent-run; report `packages/_work/_acceptance/ACCEPTANCE-2026-12-05-0.3.md`, local):** a fresh `npm create strutvane@latest` app installs framework 0.3.1, auth/ui/design-crisp/create-strutvane 0.3.0. **No blockers**; the five 0.2 blockers (F-01…F-05) and F-07 are fixed. Scripted CRUD suite: 35 pass, 4 fail (1 informational, 3 real). New defects, none blocking:
-- **Medium:** G-01 `migrate` fills `belongsTo` on the child but not `hasMany` on the parent, so an include that the manifest lists is refused; G-02 signing in at `/login` lands on a "page does not exist" screen; G-03 queue commands in a fresh app (no queue tables; the worker runs on without a clear error; `queue:failed` reports an unexpected error); G-04 `queue:work --max-time` is not applied while the queue is idle.
-- **Low:** G-05 no `queue:work --once`; G-06 the `queue:table` migration fails `npm run typecheck`; G-07 stale or contradictory `.env` comments and keys for 0.3; G-08 `models`/`permissions` describe the no-policy state wrongly; G-09 route listings miss provider-mounted routes; G-10 installer help shows a default feature that isn't installed; G-11 generated seeders fail on the first `migrate` (empty factories) and a skipped seeder is recorded as run; G-12 `auth:user:create` makes an account with no role that can't sign in until verified.
-- Note: the report's summary says 5 medium / 7 low, but its defect list marks 4 medium (G-01…G-04) and 8 low (G-05…G-12).
-- **Still open from 0.2:** F-13, F-16, F-17, F-22 (partly), F-23, F-24, F-25, F-26. Not retested: F-06, F-14, F-18, F-20, F-21.
+| framework **0.5.8** | merged (framework#66, d4cbe72) | release run 50683749592 was running at the stop: check `npm stage list` / the run log for the staging id → the lead approves → `npm view` gitHead = d4cbe72 → GitHub Release v0.5.8 → mark the private finding fixed → RFC-0027 0.5.8 addendum (text in fw `fix/0.5.8-cli-errors-v2` NEXT.md) |
+| **Strata** package | design-strata#1, `feat/strata-0.1` c6991bc (worktree `packages/_work/strata-01`) | gate 3× ✅, CI 10/10 ✅; held for the lead's visual look (light/dark, 1440/375 px, reduced motion) → merge → version PR (0.5.0) → the lead's npm trusted publisher → `RELEASE_ENABLED=true` → stage. Spec deviations: its NEXT.md (17 items) |
+| Strata docs | draft hub#67, `design/strata` 600a37d (worktree `packages/_work/hub-design`) | the lead to accept RFC-0028 and ADR-0024; then plan phases C (installer default) and D (docs site) |
+| tooling: `design-strata` sync target, re-sync design-crisp (5 stale synced files), a release-script guard | not started | after Strata merges |
+| RFC-0027 | hub#64, `rfc/framework-056-surface` | waiting on the lead (6 questions) |
 
 ### Earlier snapshot: work in flight (stopped 2026-11-18 ~17:20 UTC; all pushed)
 **Released today (live on npm, `next`):** `@strutvane/framework` 0.2.0-next.1, `@strutvane/ui` 0.2.0-next.1.
@@ -418,20 +401,21 @@ Lesson: each package's own tests passed all of these. A cross-package CI job is 
 | 13 | The installer's first-admin seeder calls `firstAdmin` from `@strutvane/auth`, which auth v2 doesn't have (`openIdentityAdmin` in `/admin` only supports PostgreSQL + database sessions) | auth adds a driver-neutral `createFirstAdmin()` for all engines |
 | 11 | `node strut upgrade` and `registry:build/watch` still ship in 0.2.0-next.0 but the docs catalogue lists them as retired | keep them in 0.2.x, mark deprecated, remove in 0.3 |
 
-## 4. Next steps (in order; updated 2026-12-20)
-1. HANDOFF §1 (state-check, identity-check). Push create-strutvane `fix/e2e-stack-cleanup` if it is still local.
-2. framework **0.5.8** (`fix/0.5.8-cli-errors`): finish, coordinator gate 3× with real servers (alone on the machine: the 0.5.7 run 4 failed on a load-related 503), PR closing #59/#60/#62, CI, `changeset version`, merge, stage → the lead approves → `npm view` + GitHub Release.
-3. auth **0.5.6** (`fix/0.5.6-mysql-retry`, #38): gate 3× + integration on real MySQL/MariaDB, then the same release steps (after the framework if it needs 0.5.8).
-4. create-strutvane#26 and strutvane-docs#25 fixes → PRs; then the installer re-vendors the skeleton/peer ranges if 0.5.8/0.5.6 change them, and a docs page for 0.5.8/auth 0.5.6.
-5. The lead: RFC-0027 (hub#64), RFC-0025/0026 (hub#60), hub#59 (fix its CI first), the add-on RFC drafts (hub#40, #49, #50, #18).
-6. Merge the `fix/test-cleanup` PRs one at a time (gate 3× each) and triage the Dependabot PRs (several fail CI).
-7. files 0.1.0 when npm support answers (`gh workflow run release.yml -R vishwajit-vm/strutvane-files --ref main`).
+## 4. Next steps (in order; updated 2026-12-21)
+1. HANDOFF §1 (state-check, identity-check).
+2. framework 0.5.8: find the staging id, the lead approves, verify gitHead d4cbe72, GitHub Release v0.5.8, RFC-0027 addendum.
+3. Strata: show the lead design-strata#1 in a real browser; then merge, version 0.5.0, npm trusted publisher (lead), `RELEASE_ENABLED`, stage. Then tooling sync target; then phase C (installer default, after ADR-0024 is accepted) and D (docs site).
+4. framework#65 (MySQL savepoint deadlock: later statements run outside the transaction) — a data-integrity bug in released code; then #64, auth#40, create-strutvane#28 (read 0.5.8's codes), #25, docs#27.
+5. The lead: hub#67 (RFC-0028, ADR-0024), RFC-0027 (hub#64), RFC-0025/0026 (hub#60), hub#59, the add-on RFC drafts (hub#40, #49, #50, #18); whether to remove 13 old unlabelled `s13-*` test containers (6–13 Dec).
+6. Merge the `fix/test-cleanup` PRs one at a time and triage the Dependabot PRs.
+7. files 0.1.0 when npm support answers.
 8. 0.6 items (framework#55, #61) and 1.0: R1–R9 evidence per package, external audit prep.
 
 ## 5. Open security items
 Tracked privately in `docs/research/2026-11-15-audit-findings.md` (git-excluded), never in this public file.
 
 ## 6. Verification log (newest first)
+- 2026-12-21: framework 0.5.8 at 3012466: gate 3× with real servers 7,399 passed / 39 skipped each; CI 9/9. auth 0.5.6 at 56d8bd9: gate 3× 1,367 each, integration 168/168, CI 10/10; live 077a441. create-strutvane#27 at e6d7db6: gate 3× green, CI 9/9. design-strata at c6991bc: gate 3× 220/220, CI 10/10.
 | Date | What | Result |
 |---|---|---|
 | 2026-12-20 | `npm view <pkg>@<v> gitHead` for every 15–20 Dec version: framework 0.5.5 = dcd5a7f, 0.5.6 = 74168d4, 0.5.7 = 6e21c65; auth 0.5.3 = fdedeac, 0.5.4 = bf16657, 0.5.5 = 2a09158; create-strutvane 0.5.2 = 3340c9c, 0.5.3 = 784b659, 0.5.4 = 1c4261e, 0.5.5 = 969dfbd; dashboards 0.2.1 = 8004899; charts 0.1.2 = 55c9847 (each = its PR merge commit). `gh release list`: a GitHub Release exists for each. `latest` = the newest of each. `RELEASE_ENABLED=true` on all 19 published-package repos (files included) | **LIVE** (checked by the state agent) |
