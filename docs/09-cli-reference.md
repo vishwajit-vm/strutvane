@@ -56,7 +56,7 @@ The CLI is the "artisan" of Strutvane: one entry point for creating projects, ad
 | 2 | Invalid usage (unknown command/flag, bad argument) |
 | 3 | Validation failed (model definition, config, env) |
 | 4 | Conflict: merge conflicts written, or the target exists and is owned |
-| 5 | Database error (connection, migration failure) |
+| 5 | The database refused the rights a command needs (`database_permission_denied`, with the GRANT to run in its hint). A migration that fails against the database (`migration_*`) exits 1, and so, today, do an unreachable database and a refused login ([framework#60](https://github.com/vishwajit-vm/strutvane-framework/issues/60)); see [RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.4 |
 | 6 | Pending action required (e.g. unapplied migrations with `--check`) |
 | 7 | Incompatible versions (plugin / package compat range) |
 | 130 | Interrupted (Ctrl+C) |

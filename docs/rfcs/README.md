@@ -36,7 +36,7 @@ You need one for any change to:
 | [0013](0013-dashboards.md) | `@strutvane/dashboards` 0.1: declared admin dashboards computed on the server | Accepted (2026-12-12) |
 | [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, row selection and `AbortSignal` (framework#41) | Accepted (2026-12-12) |
 | [0016](0016-admin-screens-from-manifest.md) | Admin screens from the manifest: generic `table-timeline` and `widget-grid` screens for add-ons (decision #144, framework#42) | Accepted (2026-12-12) |
-| [0027](0027-framework-0.5.5-0.5.6-surface.md) | New public surface in framework 0.5.5 and 0.5.6: migration error codes, `ResourceCatalog` + `ResourceCatalogToken`, teams generators, generated-resource default access | Draft |
+| [0027](0027-framework-0.5.5-0.5.7-surface.md) | New public surface in framework 0.5.5–0.5.7 (a record of what shipped): migration error codes, `ResourceCatalog` + `ResourceCatalogToken`, the `generatedResources` opt-in, teams generators, `APP_REQUIRE_HTTPS`, browser 404s (amends 0003) | Draft |
 
 ## Template
 
