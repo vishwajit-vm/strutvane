@@ -24,6 +24,7 @@
 | [0021](0021-generated-apps-may-commit-production-docker-files.md) | Generated apps may commit a production Dockerfile and a dev container (opt-in) | Accepted (refines 0006) |
 | [0022](0022-laravel-style-log-channels.md) | Logging in the framework with Laravel-style channels from `.env`; UI in `log-viewer` | Accepted (refines 0015, RFC-0004) |
 | [0023](0023-native-identity-engine-default.md) | Strutvane's own identity engine is the default; Better Auth retired as default | Accepted (supersedes 0013; refines 0005) |
+| [0024](0024-strata-becomes-the-default-design.md) | Strata becomes the default design; Crisp stays as an option | Proposed (would supersede the "Crisp default" of blueprint 18 §5.1 and decision #129) |
 
 ## Adding an ADR
 

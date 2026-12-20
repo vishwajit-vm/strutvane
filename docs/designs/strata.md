@@ -106,7 +106,7 @@ The contract has **no extra colour roles**. Strata needs more than the 28 roles 
 - **Outline, slab and display accent are derived variables.** The stylesheet defines `--strata-*` custom properties per theme that point at roles (`--strata-outline: var(--sv-fg)`), never at literals. That passes rule 3.
 - **Ink on a pastel** uses `var(--sv-mark-fg)` (ink in both themes; the `mark` role is butter in both themes).
 
-RFC-0028 §5 proposes an *optional* ui addition (named extra colours that the kit contrast-checks). Strata does **not** depend on it. Build with the approach above.
+RFC-0028 §6 proposes an *optional* ui addition (named extra colours that the kit contrast-checks). Strata does **not** depend on it. Build with the approach above.
 
 ### 2.7 Package shape (mirror Crisp)
 
@@ -366,7 +366,7 @@ The inputs' edge is `var(--sv-input)` in both themes (ink2 in light, `#8f887b` i
 ### 3.7 Colour rules
 
 - **Pastels never carry meaning alone.** A pastel chip always has a text label; status uses the status roles plus a word plus (for live states) a dot.
-- **Text on a pastel is always ink** (`--strata-on-pastel`), in both themes.
+- **Text on a pastel or on the butter hover fill is always ink** (`--strata-on-pastel`), in both themes. This includes hover states: when a ghost button, nav link, menu item or filter pill turns butter, its text and icon switch to `--strata-on-pastel` in the same rule. (Cream text on butter in dark mode would be 1.13:1.)
 - **Category colour order** is fixed: lilac, mint, sky, peach, rose, butter (chart series 2–7). Cycle in that order (`:nth-child(6n+1)` … `6n+6`) for card bands, widget bands and avatar fills, so screens look the same every time.
 - **One orange thing per region.** One primary button per form footer or toolbar; the rest are secondary or ghost.
 - **Danger is red with paper text**, never orange, so a destructive action can't be mistaken for the primary one.
@@ -403,7 +403,7 @@ mono:    "'Geist Mono', 'Strata Mono Fallback', ui-monospace, 'SFMono-Regular', 
 display: "'Bricolage Grotesque Variable', 'Strata Display Fallback', 'Inter Variable', ui-sans-serif, system-ui, sans-serif"
 ```
 
-The contract has no display slot, so the display stack lives in the stylesheet as `--strata-font-display` (not a colour, so it is allowed). An app's `--font-sans` override changes body text only; headings stay Bricolage. Say this in README. (RFC-0028 §5 proposes an optional `fonts.display`.)
+The contract has no display slot, so the display stack lives in the stylesheet as `--strata-font-display` (not a colour, so it is allowed). An app's `--font-sans` override changes body text only; headings stay Bricolage. Say this in README. (RFC-0028 §6.2 proposes an optional `fonts.display`.)
 
 ### 4.3 Loading
 
@@ -692,8 +692,8 @@ Common: `display: inline-flex; align-items: center; gap: 8px`, height `--sv-cont
 | Variant | Rest | Hover | Text |
 |---|---|---|---|
 | `primary` | `--sv-accent` fill | `--sv-accent-hover` fill (the exact portfolio orange), lift | `--sv-accent-fg` (ink) |
-| `secondary` | `--sv-surface` fill | `--strata-hover-fill` (butter) fill, lift | `--sv-fg` (ink on butter via `--strata-on-pastel`) |
-| `ghost` | transparent, **no border, no slab** | butter fill, `translateY(-1px)` | `--sv-fg` |
+| `secondary` | `--sv-surface` fill | `--strata-hover-fill` (butter) fill, lift | `--sv-fg` at rest; `--strata-on-pastel` (ink) on hover |
+| `ghost` | transparent, **no border, no slab** | butter fill, `translateY(-1px)` | `--sv-fg` at rest; `--strata-on-pastel` (ink) on hover |
 | `danger` | `--sv-danger` fill | `--sv-danger-hover`, lift | `--sv-danger-fg` (paper) |
 
 States:
@@ -945,7 +945,7 @@ Coverage thresholds: 90/90/85/90 (ecosystem standard).
 
 ## 15. Open questions for the lead
 
-1. **Resting orange.** The primary button rests at `#d8582e` and lights to the exact `#ff5b1f` on hover, because the contract needs 3:1 against the card at every brand hue. Accept, or ask ui to relax the accent-on-surface rule for designs whose buttons always carry an outline (RFC-0028 §5.3)?
+1. **Resting orange.** The primary button rests at `#d8582e` and lights to the exact `#ff5b1f` on hover, because the contract needs 3:1 against the card at every brand hue. Accept, or ask ui to relax the accent-on-surface rule for designs whose buttons always carry an outline (RFC-0028 §6.3)?
 2. **First version number.** `0.5.0` to match the core train line (ui 0.5.0), or start at `0.1.0` like an add-on? (Recommendation: `0.5.0`, because designs release with the core train.)
 3. **Crisp after the switch.** Keep Crisp as "dense data" in the installer list (recommended), or move it below Vivid?
 4. **Docs dark outlines:** chalk `#ada596` (same as the admin) or the docs' brighter `#d9d1c2`?
