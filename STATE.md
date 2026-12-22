@@ -20,13 +20,14 @@ _Last updated: 2026-12-23 ~03:30 IST — **22–23 Dec overnight run, stopped at
   - charts **0.1.3** (charts#11) and dashboards **0.2.2** (dashboards#15): the install commands print the exact team-role grants (auth#29 minimum; `*` behaviour unchanged, decision open); versioned; gates 193 ×3 and 278 ×3;
   - tooling#12 (`design-strata` sync target; 171 ×3) and design-crisp#18 (re-sync of 4 stale synced files; 110 ×3; no changeset).
 - **Strata** (design-strata#1, `feat/strata-0.1` 5eb1d41): polish pass done. Themed select popups (customizable select), disabled buttons, tables, 320–1440 px, touch targets, safe areas, forced colours, more contrast, RTL, print. Coordinator gate 249 ×3, CI 10/10. **Held for the lead's look**; preview at `packages/_work/strata-preview-out/index.html`. Nine `@strutvane/ui` follow-ups in its NEXT.md.
+- **URGENT for the lead (framework#70):** mysql2 3.27 no longer fetches MySQL 8's RSA key over non-TLS unless opted in, so a fresh app on MySQL 8 without TLS may fail to sign in (the framework's peer `>=3.24.6` already resolves 3.27.x). Decide: test-only `allowPublicKeyRetrieval`, plus a framework `serverPublicKey` / opt-in setting or TLS-only. framework#69 and auth#42 (the advisory floor raise; `security` now green) are held on it. charts, dashboards, queue-dashboard still pin mysql2 3.24.6 (dev).
 - **Security:** public advisory GHSA-f763-mv98-7rv9 (mysql2 ≤ 3.24.6) fails framework's `security` CI job on `main`. Fix in progress: `fix/mysql2-3.27` in framework (peer floor `>=3.27.0`) and auth (dev pin) *(agent; see the PRs)*. Merge it before framework#67.
 - **Open PRs, not verified 3× by the coordinator (machine overloaded tonight):**
   - framework#67 (#64 `database_missing`; CI verify green on all OS; security job red on the advisory above);
   - auth#41 (#40 MySQL retry for all remaining transactions; draft; CI integration 182 green);
   - hub#73 + strutvane-docs#35 (release notes framework 0.5.8 / redis 0.2.2, exit-code table fix; verify 1× each);
   - activity-log#3 (replaces #2), settings#2, privacy#1, api-explorer#1 (framework 0.5.8; agent gates green ×3; held for RFC acceptance hub#49 + npm trusted publisher);
-  - comments, tags, backup, agent-tools, framework#65 (savepoint deadlock), create-strutvane#25/#28: agents pushed WIP or PRs at the stop; see each branch's NEXT.md.
+  - comments#1, tags#1, backup#2, agent-tools#2 (fw 0.5.8, agent gates ×3, held for RFCs); framework#68 (#65 savepoint deadlock; MariaDB CI unverified); create-strutvane#29 (#25, draft; Docker hung) and branch `fix/framework-058-codes-28` (#28, WIP). See each NEXT.md.
 - **Lesson:** Docker Desktop answered HTTP 500 for hours under ten parallel agents; nobody restarted it (shared). Ten agents on one laptop make every local gate time out: cap heavy gates at two.
 
 _Previous update: 2026-12-21 ~03:45 IST — **stopped by the lead ("please stop everything") at 57% weekly** (cap 60%)._
