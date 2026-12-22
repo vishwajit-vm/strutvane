@@ -36,6 +36,13 @@ You need one for any change to:
 | [0013](0013-dashboards.md) | `@strutvane/dashboards` 0.1: declared admin dashboards computed on the server | Accepted (2026-12-12) |
 | [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, row selection and `AbortSignal` (framework#41) | Accepted (2026-12-12) |
 | [0016](0016-admin-screens-from-manifest.md) | Admin screens from the manifest: generic `table-timeline` and `widget-grid` screens for add-ons (decision #144, framework#42) | Accepted (2026-12-12) |
+| [0017](0017-activity-log.md) | `@strutvane/activity-log` 0.1: per-record change history and an activity feed | Draft |
+| [0018](0018-settings.md) | `@strutvane/settings` 0.1: typed, database-backed app, tenant and user settings | Draft |
+| [0019](0019-agent-tools.md) | `@strutvane/agent-tools` 0.1: AGENTS.md for the app and a read-only local MCP server | Draft |
+| [0021](0021-comments.md) | `@strutvane/comments` 0.1: threaded comments, mentions and reactions on any record | Draft |
+| [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Draft |
+| [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Draft |
+| [0024](0024-api-explorer.md) | `@strutvane/api-explorer` 0.1: an interactive API explorer with same-origin try-it-out | Draft |
 
 ## Template
 
