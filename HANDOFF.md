@@ -77,6 +77,12 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-23 ~03:30 IST: account A — overnight run to the lead's 04:00 deadline; framework 0.5.8 + redis 0.2.2 live; many PRs waiting on macOS runners
+- Did: architecture docs (hub#69); fixes found by the doc writers (search#9, redis#18, observability#13); docs#27 CodeQL (hub#72 + docs#34); Strata polish pass (design-strata#1); ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18; eight add-ons moved to framework 0.5.8; framework#67, auth#41, hub#73 + docs#35; Releases v0.5.8 (framework) and v0.2.2 (redis).
+- Verified by re-running: every gate listed as "coordinator" in STATE (top entry). | Agent-reported: the add-on gates, auth#41, framework#67 run 1, the docs notes.
+- Lessons: (1) GitHub macOS runners were unavailable for hours ("capacity constraints"): a protected `main` can't merge, and release runs are skipped. Re-run with `gh run rerun --failed`, and check that the re-run really started (`attempt` goes up); my first loops "re-ran" during gh timeouts and did nothing. (2) identity-check fails on gh keyring/TLS timeouts: retry after 40 s, never push on a failing run. (3) Ten parallel agents overload the laptop: local gates time out and Docker answers 500. Keep at most two heavy gates at once.
+- Next session should start with: §1; re-run the cancelled macOS jobs, then merge ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18 (each stages a release except tooling/crisp) and the search/observability release runs; the mysql2 advisory fix PRs (framework, auth) before framework#67; the lead's look at Strata; quiet-machine gates for auth#41, framework#67, hub#73/docs#35.
+
 ### 2026-12-20 ~23:30 IST: account A — run to the lead's 60% weekly cap; the 15 Dec acceptance fixes are live (framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5)
 - Did (15–20 Dec; no HANDOFF entry was written for 15 Dec, STATE's 15 Dec update covers it):
   - released, each checked with `npm view` gitHead = merge and a GitHub Release: framework 0.5.5 / 0.5.6 / 0.5.7 (framework#54, #57, #58), auth 0.5.3 / 0.5.4 / 0.5.5 (auth#31, #33, #37), create-strutvane 0.5.3 / 0.5.4 / 0.5.5 (#22, #23, #24), dashboards 0.2.1 (#12), charts 0.1.2 (#8);
