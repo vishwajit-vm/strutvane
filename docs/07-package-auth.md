@@ -196,7 +196,7 @@ The persistent engine fails the boot, with the fix in the message, when `better-
   - Configurable policy: length, breached-password check via the HIBP k-anonymity API (opt-in).
   - Email verification and password reset with single-use, hashed, expiring tokens.
 - **Passwordless:** magic links / OTP.
-- **Social / OIDC:** OAuth 2.0 / OIDC (Google, Microsoft, GitHub, Apple, generic OIDC). Account linking with verified-email rules.
+- **Social / OIDC:** OAuth 2.0 / OIDC (Google, Microsoft, GitHub, Apple, generic OIDC). Account linking with verified-email rules. *In v2 this is the separate add-on `@strutvane/social-login`; auth provides the `SocialAccounts` binding it needs ([RFC-0025](rfcs/0025-social-accounts-binding.md), Draft).*
 - **MFA:** TOTP, WebAuthn passkeys and recovery codes. Enforceable per tenant or per role; step-up auth for sensitive actions (`requireRecentAuth(5m)`).
 - **Cookie sessions** (DB or Valkey):
   - httpOnly + Secure + SameSite=Lax cookies.
