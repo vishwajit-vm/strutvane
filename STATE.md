@@ -7,7 +7,17 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-21 ~03:45 IST — **stopped by the lead ("please stop everything") at 57% weekly** (cap 60%)._
+_Last updated: 2026-12-23 ~00:30 IST — **22–23 Dec run** (the lead: work until 04:00 IST or the weekly cap). Checked by the coordinator with `gh` / `npm view` unless marked._
+- **Merged 22 Dec, each closes an issue the architecture writers found (each gated 3× by the coordinator, CI 10/10):**
+  - search **0.1.2** (search#9, 3aff721, closes search#8): search errors reach the client as their own status (400 for a bad filter or page, 503 when the engine is down) instead of 500. Gate 311 passed / 1 skipped ×3. Release run 51110941124: re-running (macOS "no runner" cancels); **not staged yet**.
+  - redis **0.2.2** (redis#18, 5bca28f, closes redis#17): the message catalog is registered, so Redis problems carry their detail. Gate 85 ×3. **Staged** with tag `latest` (release run 51124063617); waiting for the lead's approval.
+  - observability **0.1.3** (observability#13, 2e46eaa, closes observability#12): `PACKAGE_VERSION` comes from package.json. Gate 132 ×3. Release run 51124080898: re-running (macOS cancels); **not staged yet**.
+- **Hub:** architecture docs (HLD/LLD + viewer) merged as hub#69 (0595051), then moved to the private repo `vishwajit-vm/strutvane-architecture` by hub#71 (c21b7d7, another session).
+- **Still staged from 21 Dec:** framework **0.5.8** (npm `latest` is 0.5.7).
+- **In flight (agent-run, not verified):** Strata polish pass on design-strata#1 (theme, every width, accessibility; the lead found the native select popup off-theme); strutvane-docs#27 (CodeQL file-system races); tooling `design-strata` sync target + design-crisp re-sync; ui override-sanitiser hardening; framework#64 (`database_missing`).
+- **Not filed (needs the lead):** create-strutvane `queueConnection()` always picks `database`; deliberate per its comment, but `@strutvane/redis` now has a queue driver.
+
+_Previous update: 2026-12-21 ~03:45 IST — **stopped by the lead ("please stop everything") at 57% weekly** (cap 60%)._
 - **Released 21 Dec (the lead approved):** auth **0.5.6** (auth#39, 077a441: MySQL/MariaDB deadlock retry of the guarded transactions, closes auth#38). Checked: `npm view @strutvane/auth@0.5.6 gitHead` = 077a441, `latest` = 0.5.6, GitHub Release v0.5.6. Coordinator gate 3× (1,367 each) + integration 168/168, CI 10/10.
 - **Merged, release run in progress at the stop:** framework **0.5.8** (framework#66, d4cbe72; replaces #63; closes #59/#60/#62). Coordinator gate 3× with real PostgreSQL/MySQL/MariaDB (7,399 passed / 39 skipped each), CI 9/9. Release run 50683749592 was still running at the stop: no staging id recorded yet.
 - **Merged (test-only, no release):** create-strutvane#27 (60b08dc, closes #26): gate 3× (820/9, 814/15, 820/9), CI 9/9.
