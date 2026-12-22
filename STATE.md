@@ -7,15 +7,27 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-23 ~00:30 IST — **22–23 Dec run** (the lead: work until 04:00 IST or the weekly cap). Checked by the coordinator with `gh` / `npm view` unless marked._
-- **Merged 22 Dec, each closes an issue the architecture writers found (each gated 3× by the coordinator, CI 10/10):**
-  - search **0.1.2** (search#9, 3aff721, closes search#8): search errors reach the client as their own status (400 for a bad filter or page, 503 when the engine is down) instead of 500. Gate 311 passed / 1 skipped ×3. Release run 51110941124: re-running (macOS "no runner" cancels); **not staged yet**.
-  - redis **0.2.2** (redis#18, 5bca28f, closes redis#17): the message catalog is registered, so Redis problems carry their detail. Gate 85 ×3. **Staged** with tag `latest` (release run 51124063617); waiting for the lead's approval.
-  - observability **0.1.3** (observability#13, 2e46eaa, closes observability#12): `PACKAGE_VERSION` comes from package.json. Gate 132 ×3. Release run 51124080898: re-running (macOS cancels); **not staged yet**.
-- **Hub:** architecture docs (HLD/LLD + viewer) merged as hub#69 (0595051), then moved to the private repo `vishwajit-vm/strutvane-architecture` by hub#71 (c21b7d7, another session).
-- **Still staged from 21 Dec:** framework **0.5.8** (npm `latest` is 0.5.7).
-- **In flight (agent-run, not verified):** Strata polish pass on design-strata#1 (theme, every width, accessibility; the lead found the native select popup off-theme); strutvane-docs#27 (CodeQL file-system races); tooling `design-strata` sync target + design-crisp re-sync; ui override-sanitiser hardening; framework#64 (`database_missing`).
-- **Not filed (needs the lead):** create-strutvane `queueConnection()` always picks `database`; deliberate per its comment, but `@strutvane/redis` now has a queue driver.
+_Last updated: 2026-12-23 ~03:30 IST — **22–23 Dec overnight run, stopped at the lead's 04:00 deadline** (weekly ~91%). Checked by the coordinator with `gh` / `npm view` unless marked *(agent-reported)*._
+- **Live on npm (the lead approved 22–23 Dec), each with a GitHub Release:**
+  - framework **0.5.8** (gitHead d4cbe72, Release v0.5.8, created 23 Dec);
+  - redis **0.2.2** (redis#18, 5bca28f, closes redis#17: the message catalog is registered, so Redis problems carry their detail; coordinator gate 85 ×3; Release v0.2.2).
+- **Merged, release runs blocked by GitHub's macOS runner shortage** ("not acquired by Runner … capacity constraints"; every cancelled job ran 0 steps; no test failed). Re-run them, then the lead approves:
+  - search **0.1.2** (search#9, 3aff721, closes search#8: search errors answer 400/503 instead of 500; gate 311 ×3); release run 51110941124;
+  - observability **0.1.3** (observability#13, 2e46eaa, closes observability#12: `PACKAGE_VERSION` from package.json; gate 132 ×3); release run 51124080898.
+- **Merged, no release:** hub#69 architecture docs (0595051), then moved private by hub#71 (another session); hub#72 (a645064) + strutvane-docs#34 (9cf82be): CodeQL file-system races fixed, closes docs#27 (coordinator: hub verify 192 ×3, docs script tests 64 ×3).
+- **Ready, gated 3× by the coordinator, waiting only for macOS CI** (`main` requires it; merging a release-enabled repo stages the version):
+  - ui **0.5.1** (ui#19: stricter design/override value checks; versioned; gate 1,050 ×3; Crisp 110, Vivid 237 and Strata 249 pass against it; a slow existing test made load-proof);
+  - charts **0.1.3** (charts#11) and dashboards **0.2.2** (dashboards#15): the install commands print the exact team-role grants (auth#29 minimum; `*` behaviour unchanged, decision open); versioned; gates 193 ×3 and 278 ×3;
+  - tooling#12 (`design-strata` sync target; 171 ×3) and design-crisp#18 (re-sync of 4 stale synced files; 110 ×3; no changeset).
+- **Strata** (design-strata#1, `feat/strata-0.1` 5eb1d41): polish pass done. Themed select popups (customizable select), disabled buttons, tables, 320–1440 px, touch targets, safe areas, forced colours, more contrast, RTL, print. Coordinator gate 249 ×3, CI 10/10. **Held for the lead's look**; preview at `packages/_work/strata-preview-out/index.html`. Nine `@strutvane/ui` follow-ups in its NEXT.md.
+- **Security:** public advisory GHSA-f763-mv98-7rv9 (mysql2 ≤ 3.24.6) fails framework's `security` CI job on `main`. Fix in progress: `fix/mysql2-3.27` in framework (peer floor `>=3.27.0`) and auth (dev pin) *(agent; see the PRs)*. Merge it before framework#67.
+- **Open PRs, not verified 3× by the coordinator (machine overloaded tonight):**
+  - framework#67 (#64 `database_missing`; CI verify green on all OS; security job red on the advisory above);
+  - auth#41 (#40 MySQL retry for all remaining transactions; draft; CI integration 182 green);
+  - hub#73 + strutvane-docs#35 (release notes framework 0.5.8 / redis 0.2.2, exit-code table fix; verify 1× each);
+  - activity-log#3 (replaces #2), settings#2, privacy#1, api-explorer#1 (framework 0.5.8; agent gates green ×3; held for RFC acceptance hub#49 + npm trusted publisher);
+  - comments, tags, backup, agent-tools, framework#65 (savepoint deadlock), create-strutvane#25/#28: agents pushed WIP or PRs at the stop; see each branch's NEXT.md.
+- **Lesson:** Docker Desktop answered HTTP 500 for hours under ten parallel agents; nobody restarted it (shared). Ten agents on one laptop make every local gate time out: cap heavy gates at two.
 
 _Previous update: 2026-12-21 ~03:45 IST — **stopped by the lead ("please stop everything") at 57% weekly** (cap 60%)._
 - **Released 21 Dec (the lead approved):** auth **0.5.6** (auth#39, 077a441: MySQL/MariaDB deadlock retry of the guarded transactions, closes auth#38). Checked: `npm view @strutvane/auth@0.5.6 gitHead` = 077a441, `latest` = 0.5.6, GitHub Release v0.5.6. Coordinator gate 3× (1,367 each) + integration 168/168, CI 10/10.
