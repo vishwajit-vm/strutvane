@@ -119,3 +119,59 @@ created with `runWithConnections`.
 
 - Per-connection migration folders (`--path`) and a migration's own `connection`: not in this RFC.
 - Read/write splitting (replicas) for one connection: later.
+
+## Amendment 1 (2026-12-27): MySQL sign-in without TLS (`DB_SERVER_PUBLIC_KEY`, `DB_ALLOW_PUBLIC_KEY_RETRIEVAL`)
+
+- Status: Draft (framework#69, framework#70)
+- Source: mysql2 v3.26.0 release notes, 2026-11-30 ("require opt-in to retrieve the server RSA public
+  key without TLS", commit cdf1b82), checked 2026-12-27 at
+  <https://github.com/sidorares/node-mysql2/releases/tag/v3.26.0>.
+
+### Why
+
+MySQL 8's default sign-in, `caching_sha2_password`, needs the server's RSA public key for a full
+sign-in (the first one after the server starts, or after the account changes) when the connection
+has no TLS. Since mysql2 3.26.0 the client no longer asks the server for that key over plain text
+unless it opts in: someone on the network path could hand it their own key and recover the
+password. Without TLS or an opt-in the sign-in fails with mysql2's `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`.
+The framework's raised floor (`mysql2 >=3.27.0`, GHSA-f763-mv98-7rv9) makes every app hit this.
+Connections over TLS or a Unix socket (`DB_SOCKET`) are not affected; MariaDB's default plugins
+don't use the key.
+
+### Keys (each also with a connection's prefix, `DB_<NAME>_…`; read from `.env` only)
+
+| Key | Values | Effect |
+|---|---|---|
+| `DB_SERVER_PUBLIC_KEY` | path to a PEM file, relative to the project root or absolute | The server's RSA public key (`-----BEGIN PUBLIC KEY-----`, from the server's `public_key.pem` or `SHOW STATUS LIKE 'Caching_sha2_password_rsa_public_key'`). The client encrypts the password with it and never asks the server for a key. MySQL and MariaDB only. A file that can't be read, isn't a PEM public key, isn't RSA or holds a private key is a problem naming the key (`invalid_database_config`). |
+| `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `true`/`1`, `false`/`0`, empty (default: off) | Lets mysql2 ask the server for its key over a connection without TLS. Anything else is a problem (a typo never reads as yes). Meant for a server on this machine (a local Docker database) or a network you trust. |
+
+- **TLS stays the recommended fix** (`DB_SSLMODE=require` or `verify-full`; MySQL 8 offers TLS
+  by default with its own certificate).
+- The same values apply to the migration connection (`DB_MIGRATION_*`) and the server-cancel
+  connection, which use the same pool options.
+- A connection URL's own `allowPublicKeyRetrieval` / `serverPublicKey` parameters are refused
+  (mysql2 would apply them over the framework's options), naming the two keys, like other `ssl*`
+  URL parameters today.
+- `node strut security:check` adds to its warning for plaintext to another machine that public
+  key retrieval is on.
+
+### Error
+
+The CLI database commands report the sign-in failure with a new stable code,
+**`database_public_key_required`** (exit 5, like `database_login_failed`), whose hint names the
+three fixes with the exact keys (with the connection's prefix): `DB_SSLMODE=require`,
+`DB_SERVER_PUBLIC_KEY=<file>`, or `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`. Only the driver's code is
+shown, never its text, a password or the key. `--json` `data`: `{ code, engine, where, user, keys }`.
+
+### Compatibility
+
+Additive keys, off by default. Apps on MySQL 8 without TLS that resolved mysql2 3.26+ already
+failed to sign in on a cold server cache; they now get a clear error and three fixes. Follow-up in
+the skeleton and installer: write both keys into `.env` / `.env.example` (#132), and decide
+whether the local Docker setup uses `DB_SSLMODE=require` or the opt-in.
+
+### Alternatives
+
+- **Turn retrieval on for loopback hosts automatically:** rejected for now; the framework stays
+  fail-closed and the opt-in is one line. Can be revisited for the installer's local defaults.
+- **Require TLS for MySQL:** too strict for local development, where the server is on this machine.
