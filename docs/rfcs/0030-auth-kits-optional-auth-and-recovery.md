@@ -246,7 +246,9 @@ node strut auth:recover --create-admin --email new@acme.test --password-env NEW_
 
 #### 5.6 Audit record
 
-Every change writes one record through the framework's log pipeline (ADR-0022, `@strutvane/framework/log`, redaction always on), to two places: the app's default channel at `warning` level, and a dedicated `storage/logs/auth_audit.log` (channel names allow letters, digits and `_` only) channel built with `Log.build` that keeps every record whatever `LOG_LEVEL` says. Where an `AuditSink` is bound (integration map §3), the record goes there too. The engine's own events are emitted as well (`password.changed` with `via: 'system'`, `session.revoked`, `token.revoked`, `two-factor.disabled`, `passkey.removed`), and the account owner is mailed what was removed when a mailer is configured.
+Every change writes one record through the framework's log pipeline (ADR-0022, `@strutvane/framework/log`, redaction always on), to two places: the app's default channel at `warning` level, and a dedicated `storage/logs/auth_audit.log` (channel names allow letters, digits and `_` only) channel built with `Log.build` that keeps every record whatever `LOG_LEVEL` says. Where an `AuditSink` is bound (integration map §3), the record goes there too. The engine's own events are emitted as well (`password.changed` with `via: 'system'`, `session.revoked`, `token.revoked`, `two-factor.disabled`, `passkey.removed`), and the account owner is mailed what was removed when a mailer is configured. For that, a run that may change something boots the app for its mailer and event bus, through the same helper the app's provider uses to build the engine (`identity/app-ports.ts`), so terminal and browser changes mail and publish the same way. Boot is best effort: when the app has no mailer or does not boot, the change still goes ahead and the command says the owner was not mailed, and why.
+
+The command refuses to run as root unless `--allow-root`: files it creates (the audit log, SQLite journal files) would belong to root, and an app running as another user could no longer write them. `--password-stdin` waits at most 30 seconds for its line.
 
 ```json
 { "message": "auth.recover", "event": "auth.recover", "action": "reset-password",
@@ -269,6 +271,14 @@ Every change writes one record through the framework's log pipeline (ADR-0022, `
 | printing stored values | the `printable` sanitiser of `auth:token:list` |
 | messages | the `command-messages.ts` catalog (RFC-0003) |
 
+#### 5.8 Credentials epoch
+
+Deleting sessions and tokens cannot reach a credential that a request already running writes after the delete (a sign-in that checked the old password, a token minted from a session being revoked). So every revocation (`removeCredentials`: password change and reset, `resetSecondFactors`, `signOutEverywhere`) ends by raising a per-user counter, `users.credentials_epoch`. Each session and personal access token stores the epoch it was issued under and is valid only while it equals the user's current one; sessions are checked on every request, tokens on every authentication.
+
+- The order is: revoke, write the new password state, then bump. A credential issued under the old state carries the old epoch, whenever its row is written.
+- A session's epoch is the one of the user row its sign-in decided on (never a fresh read); a token minted from a session takes the session's epoch; the session that made a settings password change is re-stamped and keeps working.
+- Store contract (additive): optional `credentialsEpoch` on user, session and token records, optional `AuthStore.bumpCredentialsEpoch(userId)`. A store or database without them skips the check, and revocation works by deleting, as before. Shipped as a new auth migration adding `credentials_epoch` (bigint, default 0) to `users`, `auth_sessions` and `personal_access_tokens`.
+
 Recovery operations on one account run in order password → second factors → sign-out, each under the per-user lock the engine uses for "keep a way to sign in" (auth#35), so concurrent sign-ins and passkey changes can't interleave with them. `auth:user:password` and `auth:user:create` stay, unchanged in behaviour.
 
 ### 6. Add-ons
@@ -288,7 +298,8 @@ Recovery operations on one account run in order password → second factors → 
 - Kits only choose flags; each flag keeps its tests, including "a disabled feature has no routes".
 - Credential changes are enforced where the data is (§2.2): boot refuses until applied; no account left with no way in; no tenancy widening; no revivable tokens or second factors; surface-widening flags need confirmation.
 - Without auth, only local requests are allowed, with proxy, Host and origin checks; nothing outside `local` serves the admin's data.
-- `auth:recover`: terminal-only trust boundary, secrets never in argv or output, stored values sanitised, the database named before confirming, per-user locking, an audit record that `LOG_LEVEL` can't drop.
+- `auth:recover`: terminal-only trust boundary, secrets never in argv or output, stored values sanitised, the database named before confirming, per-user locking, an audit record that `LOG_LEVEL` can't drop, root refused by default, the owner mailed through the app's mailer.
+- Revocation is backed by the credentials epoch (§5.8), checked on every request.
 - `{auth}/features` is the same for every caller and says nothing the sign-in page doesn't.
 
 ## Alternatives considered
