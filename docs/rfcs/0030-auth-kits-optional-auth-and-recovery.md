@@ -218,13 +218,14 @@ Each action asks for the account (from the list, or an email), shows exactly wha
 
 ```text
 node strut auth:recover --list [--team acme] [--json]
+node strut auth:recover --email ada@acme.test --reset-password
 node strut auth:recover --email ada@acme.test --password-stdin --yes < secret.txt
 node strut auth:recover --email ada@acme.test --password-env NEW_PASSWORD --yes
 node strut auth:recover --email ada@acme.test --reset-2fa --sign-out --yes
 node strut auth:recover --create-admin --email new@acme.test --password-env NEW_PASSWORD --yes
 ```
 
-- The password comes from `--password-stdin` (one line) or `--password-env <NAME>` (the **name** of a variable, deleted from the process environment once read). Never `--password <value>`: argv is visible in process listings and shell history. Stdin is preferred in scripts.
+- The password comes from the hidden prompt (`--reset-password`, in a terminal), `--password-stdin` (one line) or `--password-env <NAME>` (the **name** of a variable, deleted from the process environment once read). Never `--password <value>`: argv is visible in process listings and shell history. Stdin is preferred in scripts.
 - `--reset-2fa` removes TOTP, recovery codes **and** passkeys. On an account with no password (and no email link), a new password is required in the same run (otherwise exit 3, nothing changed): recovery never leaves an account with no way in.
 - `--sign-out` revokes every session (remembered ones too), personal access token, outstanding reset or email link and remembered device. A password reset already does this.
 - `--yes` skips the confirmation; any change needs it when stdin is not a terminal.
@@ -245,7 +246,7 @@ node strut auth:recover --create-admin --email new@acme.test --password-env NEW_
 
 #### 5.6 Audit record
 
-Every change writes one record through the framework's log pipeline (ADR-0022, `@strutvane/framework/log`, redaction always on), to two places: the app's default channel at `warning` level, and a dedicated `storage/logs/auth-audit.log` channel built with `Log.build` that keeps every record whatever `LOG_LEVEL` says. Where an `AuditSink` is bound (integration map §3), the record goes there too. The engine's own events are emitted as well (`password.changed` with `via: 'system'`, `session.revoked`, `token.revoked`, `two-factor.disabled`, `passkey.removed`), and the account owner is mailed what was removed when a mailer is configured.
+Every change writes one record through the framework's log pipeline (ADR-0022, `@strutvane/framework/log`, redaction always on), to two places: the app's default channel at `warning` level, and a dedicated `storage/logs/auth_audit.log` (channel names allow letters, digits and `_` only) channel built with `Log.build` that keeps every record whatever `LOG_LEVEL` says. Where an `AuditSink` is bound (integration map §3), the record goes there too. The engine's own events are emitted as well (`password.changed` with `via: 'system'`, `session.revoked`, `token.revoked`, `two-factor.disabled`, `passkey.removed`), and the account owner is mailed what was removed when a mailer is configured.
 
 ```json
 { "message": "auth.recover", "event": "auth.recover", "action": "reset-password",
