@@ -1,182 +1,210 @@
 # RFC-0030: Auth kits, optional auth and account recovery
 
-- Status: Draft
+- Status: Draft (revised after the architecture and security reviews, 2026-12-28)
 - Created: 2026-12-27
-- Affects: `@strutvane/auth`, `create-strutvane` (+ skeleton), `@strutvane/framework` (admin guard), `@strutvane/ui` (feature discovery); hub docs 05, 07, 12, 17
+- Affects: `@strutvane/auth`, `create-strutvane` + skeleton, `@strutvane/framework` (permission fallback, devkit object-key patcher), `@strutvane/ui` (auth detection); hub docs 05, 07, 12, 17
 - Asked for by: the project lead, 27 Dec 2026 ("don't make auth compulsory", "easy to recover admin credentials", "every kind of auth Laravel offers, chosen per need")
 
 ## Summary
 
-1. **Auth kits.** The installer asks one question, *which auth kit?*: `none`, `api`, `headless`, `basic` or `full` (default). A kit is only a **preset of auth's existing feature flags** plus a choice of screens in `@strutvane/ui`. There is one auth engine and one set of screens; no kit has its own code.
-2. **Switching kits** later is one idempotent command, `node strut auth:kit <kit>`. A downgrade is fail-closed: it shows what changes, refuses anything that would silently weaken security or hide data, and never deletes user data.
-3. **No auth at all** (`none`) is a first-class choice. `node strut install:auth [--kit <kit>]` adds it later, idempotently.
-4. **Admin screens are never served without sign-in in production.** The framework owns that guard.
-5. **Account recovery:** `node strut auth:recover`, an interactive (and scriptable) way for whoever holds the server's terminal to get back into an app: list admins, reset a password, create an admin, reset second factors, sign a user out everywhere. Each run writes an audit record.
+1. **Auth kits.** The installer asks one question, *which auth kit?*: `none`, `api`, `headless`, `basic` or `full` (default). A kit is only a **preset of auth's existing feature flags** plus a choice of UI starter. There is one auth engine and one set of screens; no kit has code of its own.
+2. **Switching kits** later is `node strut auth:kit <kit>`: it edits `config/auth.ts`, and credential changes are **applied per environment** (`node strut auth:kit:apply`, like a migration). Auth refuses to boot while a credential-affecting change has not been applied to that environment's database. Downgrades are fail-closed and never delete user data.
+3. **No auth at all** (`none`) is a first-class choice. `node strut install:auth [--kit <kit>]` adds auth later, idempotently.
+4. **No admin without sign-in outside local development.** Without auth, the framework allows requests only from the developer's own machine in `APP_ENV=local`, and never serves the admin's data outside it.
+5. **Account recovery:** `node strut auth:recover`, a guided and scriptable way for whoever holds the server's terminal to get back in: list admins, reset a password, create an admin, reset second factors, sign a user out everywhere. Every run writes an audit record.
 6. Add-ons: `@strutvane/social-login` (exists) and a future `@strutvane/oauth-server` (its own RFC).
 
 ## Motivation
 
-- Auth is compulsory today in practice: the installer's auth question (`email` / `magic-link` / `none`) only picks the sign-in method, then asks feature questions one by one. People building an API, a worker or an internal tool want the framework without accounts. People building a SPA want tokens only. People with their own frontend want routes without screens.
-- Laravel solves this with several packages (Breeze, Jetstream, Sanctum, Fortify, Passport, Socialite). Strutvane has one engine whose features already switch off cleanly (a disabled feature has no routes; `test/features.test.ts`). We can offer the same range with **presets**, not packages, so there is one code path to secure and test.
-- Losing the only admin password is the most common way to get locked out of a self-hosted app. `auth:user:password` exists (0.5.x), but you need to know it, know the email, and it can't reset a lost authenticator. Laravel answers this with `php artisan tinker`; we want a guided, audited command instead.
+- Auth is compulsory in practice today: the installer's sign-in question (`--sign-in email|magic-link|none`) picks a method, then asks feature questions one by one. People building an API, a worker or an internal tool want the framework without accounts. People building a SPA want tokens only. People with their own frontend want routes without screens.
+- Laravel covers this with several packages (Breeze, Jetstream, Sanctum, Fortify, Passport, Socialite). Strutvane has one engine whose features already switch off cleanly (a disabled feature has no routes; auth `test/features.test.ts`). **Presets** give the same range with one code path to secure and test.
+- Losing the only admin password is the most common way to get locked out of a self-hosted app. `auth:user:password` exists (0.5.x), but you need to know it and the email, and it can't reset a lost authenticator. Laravel's answer is `php artisan tinker`; we want a guided, audited command.
 
 ## Design
 
 ### 1. Kits
 
-| Kit | Laravel analogue | What you get | Screens (`@strutvane/ui`) |
+| Kit | Laravel analogue | What you get | UI starter |
 |---|---|---|---|
-| `none` | — (plain framework) | Framework only: API, queues, database, mail, scheduler. No accounts, no auth routes, no admin screens outside local development (§4) | none |
-| `api` | Sanctum | Personal access tokens (`Authorization: Bearer`) and SPA cookie sessions (sign-in, sign-out, CSRF) for your own frontend or mobile app | none |
-| `headless` | Fortify | Every auth backend route of `full`, no screens. For custom frontends | none |
-| `basic` | Breeze | Sign-in, sign-out, password reset, email verification, optional sign-up, profile | sign-in, forgot/reset, verify email, profile |
-| `full` (default) | Jetstream | `basic` plus two-factor (TOTP + recovery codes), passkeys, API tokens, browser sessions, password confirmation, teams (when the teams question says yes) | all auth screens |
+| `none` | — (plain framework) | Framework only: API, queues, database, mail, scheduler. No accounts, no auth routes | `blank`, or `admin` for local development only (§4); `--stack api` |
+| `api` | Sanctum | Personal access tokens (`Authorization: Bearer`) and SPA cookie sessions (password sign-in, sign-out, CSRF) for your own frontend or mobile app | none (`--stack api`) or `blank` |
+| `headless` | Fortify | `full`'s flags, without `@strutvane/ui`. For custom frontends | none (`--stack api`) |
+| `basic` | Breeze | Sign-in, sign-out, password reset, email verification, optional sign-up, profile | `admin` or `blank` |
+| `full` (default) | Jetstream | `basic` plus two-factor (TOTP + recovery codes), passkeys, API tokens, browser sessions | `admin` or `blank` |
 
 Rules:
 
-- **One engine, presets only.** A kit resolves to a `features` block in `config/auth.ts` (the file the installer already writes) and nothing else on the auth side. Auth never reads the kit name to make a security decision; it reads the flags, exactly as today. The kit name is written as a comment and in `strutvane.json`'s answers only so `auth:kit` can say what you started from.
-- **Screens stay in ui.** ui decides which screens exist from what auth reports (§3.3), so `headless` and `api` simply report "no screens wanted" and switching kits never edits ui files.
-- **The sign-in method stays a separate question** (password, email link, or both: today's `email` / `magic-link`), asked for `headless`, `basic` and `full`. `api` is password only (a SPA signs in with a password, Sanctum-style).
-- **Custom.** "Custom" in the installer starts from a kit and lets you toggle each flag (today's question flow). The result is still just flags.
-- **Registration stays off by default** in every kit (review F-02: B2B apps are invite-only). Kits that include sign-up ask "Allow public sign-up?" defaulting to No. *(Open question 1.)*
+- **One engine, presets only.** A kit resolves to the `features` block of `config/auth.ts` and nothing else on the auth side. Auth never makes a security decision from the kit's name; it reads the flags, as today. The kit is recorded as an inert key, `kit: 'basic'`, in `config/auth.ts` (no other file), so `auth:kit` can say what you started from.
+- **Screens stay in ui.** ui shows an auth screen only when auth reports the feature on (§3.3). `headless` differs from `full` only in leaving ui out; adding ui later makes it `full` in effect.
+- **The sign-in method stays its own question** (today's `--sign-in email|magic-link`), asked for `headless`, `basic` and `full`. `api` is password only.
+- **Teams are not part of a kit.** Teams follow tenancy (`config/tenancy.ts` `enabled`, or `features.teams`; auth `resolveFeatures`) and need team-scoped roles in the role map, so they stay the installer's own teams question, and `auth:kit` never turns teams or tenancy on or off.
+- **Registration stays off by default** in every kit (review F-02: B2B apps are invite-only). Kits that include sign-up ask "Allow public sign-up?", default No. *(Open question 1.)*
+- **Custom.** "Custom" starts from a kit and opens today's per-feature questions. The result is still just flags.
 
 #### 1.1 Kit → feature flags
 
-Flags are auth's existing `features` keys (`src/engine/config.ts` `AuthFeatures`, resolved by `src/identity/engine-config.ts` `resolveFeatures`; everything except `password` and `passwordConfirmation` defaults to off).
+Flags are auth's existing `features` keys (auth `src/engine/config.ts` `AuthFeatures`, resolved by `src/identity/engine-config.ts` `resolveFeatures`; everything except `password` and `passwordConfirmation` defaults to off).
 
-| Flag | `none` | `api` | `headless` | `basic` | `full` |
-|---|---|---|---|---|---|
-| auth installed | no | yes | yes | yes | yes |
-| `password` | — | on | on¹ | on¹ | on¹ |
-| `emailLink` | — | off | method¹ | method¹ | method¹ |
-| `passwordReset` | — | follows `password` (cannot be off on its own, #25) | follows | follows | follows |
-| `registration` | — | off | asked (default off) | asked (default off) | asked (default off) |
-| `emailVerification` | — | off | on | on | on |
-| `passwordConfirmation` | — | on | on | on | on |
-| `twoFactor` | — | off | on | off | on |
-| `passkeys` | — | off | on² | off | on² |
-| `apiTokens` | — | on | on | off | on |
-| `browserSessions` (new, §1.2) | — | off | on | off | on |
-| `teams` | — | off | asked | off | asked (teams question) |
-| `impersonation` | — | off | off | off | off (Custom only) |
+| Flag | `api` | `headless` | `basic` | `full` |
+|---|---|---|---|---|
+| `password` | on | method¹ | method¹ | method¹ |
+| `emailLink` | off | method¹ | method¹ | method¹ |
+| `passwordReset` | follows `password` (never off on its own, #25) | follows | follows | follows |
+| `passwordConfirmation` | follows `password` | follows | follows | follows |
+| `registration` | off | asked (default off) | asked (default off) | asked (default off) |
+| `emailVerification` | off | on | on | on |
+| `twoFactor` | off | on | off | on |
+| `passkeys` | off | on² | off | on² |
+| `apiTokens` | on | on | off | on |
+| `browserSessions` (new, §1.2) | off | on | off | on |
+| `impersonation` | off | off | off | off (Custom only) |
+| `teams` | not a kit flag (teams question / tenancy) | | | |
 
-¹ From the sign-in method question: password, email link or both. ² Needs `passkeys.rpId` / `origins`; the installer derives them from `APP_URL` as today.
+`none` installs no auth, so it has no flags. ¹ From the sign-in method: `email` → password; `magic-link` → email link only. ² Needs the `passkeys` block (`rpId`, `rpName`, `origins`); the installer and `auth:kit` derive it from `APP_URL` and refuse if `APP_URL` is not usable for WebAuthn. Email links need https outside `APP_ENV=local` (checked by `defineAuthConfig`).
+
+**One source for the presets.** The table is data, kept once in the skeleton's `skeleton.json` (`authKits`), which the installer vendors. Auth (which the installer may not import) keeps the same table in code, and the skeleton's integration suite, which runs against the auth tarball, fails when the two differ. `install:auth --kit` writes the same `config/auth.ts` the installer writes.
 
 #### 1.2 What can't be switched off cleanly today (checked in auth `main` 077a441)
 
 | Feature | Today | Needed |
 |---|---|---|
-| Browser sessions (`GET /user/sessions`, `DELETE /user/sessions/:handle`, `DELETE /user/other-sessions`) | Routes have no `feature`; always on wherever cookie sessions exist | New flag `features.browserSessions` (default **on**, so existing apps are unchanged); off removes the three routes (404 like any disabled feature). Kits `api` and `basic` set it off. |
-| Cookie sessions themselves | Always on once auth is installed | Nothing: every kit except `none` needs them (`api` for the SPA). A tokens-only API simply never calls sign-in. |
-| `passwordReset` | Follows `password` (#25) | Nothing: deliberate. |
-| `twoFactor` off with enrolled users | Sign-in skips the second factor for users who enrolled (`core/sign-in.ts`) | `auth:kit` treats this as a security downgrade (§2.2). The engine is not changed. |
-| `apiTokens` off with live tokens | Bearer tokens stop authenticating, rows stay, and turning the flag back on revives them | `auth:kit` revokes them on a confirmed downgrade (§2.2). |
-| `teams` off with teams in the database | Tenancy off means team rows lose tenant scoping | `auth:kit` refuses (§2.2). |
-| Deprecated Better Auth adapter | Kits other than `full`/`basic` are untested there | `auth:kit` refuses with `identity: 'better-auth'` and points to the native engine (ADR-0023). |
+| Browser sessions (`GET /user/sessions`, `DELETE /user/sessions/:handle`, `DELETE /user/other-sessions`) | No `feature` on these routes; always on wherever cookie sessions exist | New flag `features.browserSessions`, default **on** so existing apps don't change; off removes the three routes (the same 404 as any disabled feature) |
+| Cookie sessions | Always on once auth is installed | Nothing: every kit with auth needs them (`api` for the SPA) |
+| `passwordReset`, `passwordConfirmation` | Follow `password` | Nothing: deliberate |
+| `twoFactor` off with enrolled users | Sign-in skips the second factor for them (`core/sign-in.ts`) | A downgrade rule (§2.3) |
+| `apiTokens` off with live tokens | Bearer tokens stop working, rows stay, and turning the flag on again revives them | A downgrade rule (§2.3) |
+| `passkeys` off with registered passkeys | Kept, unusable, and the user can't remove them while the flag is off | A re-upgrade rule (§2.3) |
+| Deprecated Better Auth adapter | Only `full`/`basic` were ever tested there | `auth:kit` refuses with `identity: 'better-auth'` and points to the native engine (ADR-0023) |
 
-### 2. Switching kits: `node strut auth:kit <kit>`
+### 2. Switching kits
 
 ```text
-node strut auth:kit full              # upgrade
+node strut auth:kit full              # edit config/auth.ts (and apply locally)
 node strut auth:kit basic --pretend   # show what would change, change nothing
-node strut auth:kit basic --confirm   # non-interactive downgrade, after reading --pretend
+node strut auth:kit:apply             # on each environment: apply credential changes to its database
 ```
 
-- **What it edits:** only the keys of the `features` object in `config/auth.ts`, through the framework's source patcher (the one `install:auth` uses for `bootstrap/providers.ts`). Every other line of the file, and every other file, stays. If the file no longer has a patchable `features` object, it prints the exact block to paste and exits 3, like `install:auth`'s manual provider step.
-- **Idempotent:** asking for the kit the flags already match changes nothing and exits 0. Flags a developer customised away from the kit are listed and left as they are unless `--reset-custom` is given.
-- **Upgrade** (a flag goes on): writes the flag, copies any missing migrations (`copyAuthMigrations`, idempotent), and prints the follow-up (`node strut migrate`; for passkeys, check `passkeys.rpId`).
-- **`none`** is not a kit you switch to with `auth:kit`: removing auth is `node strut remove auth` (integration map §6), which keeps every table and file you edited.
+#### 2.1 `auth:kit <kit>`: edits the config
 
-#### 2.1 Order of work, and why
+- Edits only the `features` keys and `kit` in `config/auth.ts` (normalising a v1 top-level `registration` key into `features`), through a new framework devkit object-key editor (`AppPatcher` today only adds and removes providers and config entries; see Rollout). Every other line stays. If the file has no patchable `features` object, it prints the exact block to paste and exits 3, like `install:auth`'s manual provider step.
+- The result is checked with `defineAuthConfig` (passkeys block, https for links) **before** writing; a config that would not boot is never written.
+- **Idempotent:** the kit the flags already match changes nothing (exit 0). Flags customised away from the kit are listed and kept unless `--reset-custom` is given.
+- **Flags that widen the attack surface need a confirmation** even on an "upgrade": `registration`, `emailLink`, `impersonation` going on, and `emailVerification` going off (with the number of unverified accounts it makes usable).
+- In `APP_ENV=local` it then runs `auth:kit:apply` against the local database.
+- **Removing auth** is `node strut remove auth` (integration map §6), not a kit; it keeps every table and every file you edited.
 
-1. Load the project and the database; compute the **impact** of every flag that goes off (counts only, never emails or secrets).
-2. Print the plan. Stop here with `--pretend`.
-3. A downgrade needs a typed confirmation in a terminal, or `--confirm` outside one. Without either it exits 3 and changes nothing.
-4. Revoke what §2.2 says, **then** write the flags (fail closed: a failure part-way leaves fewer live credentials, never a flag off with live credentials still usable on re-upgrade).
-5. Write one audit record (§5.6).
+#### 2.2 `auth:kit:apply`: applies per environment
 
-#### 2.2 Downgrade rules (never delete user data silently)
+`config/auth.ts` is source code: it reaches production through a deploy, while `auth:kit` ran against the developer's database. So the rules that protect accounts run **where the data is**:
 
-| Flag goes off | Impact shown | What happens on confirm |
+- Auth keeps the last applied set of credential flags (`password`, `emailLink`, `twoFactor`, `passkeys`, `apiTokens`) in a one-row auth table (new auth migration). An app that has no row yet records its current flags on first boot, so upgrading auth changes nothing.
+- **At boot**, if `config/auth.ts` changes any of those flags compared with the applied set, auth refuses to start: `auth_kit_not_applied`, "Run `node strut auth:kit:apply` on this environment (after `node strut migrate`)". Running instances keep the old flags until they restart, as with any config change. Other flags (`registration`, `browserSessions`, …) take effect at boot as today.
+- `auth:kit:apply` computes the impact on this database (counts only, never emails or secrets), prints it with the engine and database host and `APP_ENV`, asks for a typed confirmation (or `--confirm` outside a terminal; without it exit 3, nothing changed), applies §2.3, records the applied flags, and writes one audit record (§5.6). It is idempotent: nothing to apply → exit 0. A deploy runs it after `migrate`.
+
+#### 2.3 Downgrade and re-upgrade rules (never delete user data)
+
+| Change | Impact shown | On confirm |
 |---|---|---|
-| `teams` | number of teams and members | **Refused, always** (exit 3, no `--confirm` override). Turning tenancy off would widen what every role sees. Move or delete the team data yourself first; the message says how. |
-| `twoFactor` | users with a confirmed authenticator | They will sign in with a password only. Secrets and recovery codes are **kept** (so a later upgrade restores the second factor); the plan says so in plain words. |
-| `passkeys` | users with passkeys; users whose **only** way in is a passkey | Refused while any user would be left with no way in (the engine's own sign-in-method rule, `core/sign-in-methods.ts`); the message lists the count and says `node strut auth:recover` can give each a password. Otherwise passkeys are kept, unused. |
-| `emailLink` (password stays) | users with no password | Same "no way in" refusal as passkeys. |
-| `password` | users with no other way in | Same refusal. |
-| `apiTokens` | live tokens | Tokens are **revoked** (credentials, not user data: left in place they would come back to life on re-upgrade). `token.revoked` is emitted for each. |
-| `browserSessions`, `registration`, `emailVerification`, `impersonation`, `passwordConfirmation` | — | Flag off; nothing stored changes. Running impersonations end at their time box. |
+| `password`, `emailLink` or `passkeys` off | accounts left with no way in (the engine's rule, `core/sign-in-methods.ts`) | **Refused** while any account would have no way in; the message gives the count and says `node strut auth:recover` can give each a password. Otherwise flag off, rows kept |
+| `twoFactor` off | accounts with a confirmed authenticator; platform admins among them | Those accounts sign in with one factor. Refused while platform admins rely on it unless `--allow-admin-single-factor` is given. Secrets kept but inert |
+| `apiTokens` off | live tokens | Tokens **revoked** (credentials, not user data: left in place they would revive later); `token.revoked` for each |
+| `twoFactor` or `passkeys` back on | accounts with second factors kept from before the downgrade | Those leftover second factors are **cleared** by default (a secret that leaked, or a passkey on a device lost while the flag was off, must not come back); `--restore-second-factors` keeps them. Accounts are told by mail |
+| teams data present while teams are off | — | Not a kit change (§1), but auth refuses to boot with `auth_teams_data_present` when teams are off and team rows exist, so a deploy can never widen tenancy |
 
-Never touched by any downgrade: `users` rows, roles, team rows, memberships, the app's own tables.
+Never touched: `users` rows, roles, team rows, memberships, the app's own tables.
 
 ### 3. Optional auth at install
 
 #### 3.1 The installer
 
-- New question **"Auth kit"** (`none` / `api` / `headless` / `basic` / `full`, default `full`), replacing today's first auth question. The sign-in method, sign-up and teams questions follow only where the table in §1.1 says "asked". "Custom" opens today's per-feature questions.
-- Non-interactive: `--auth-kit <kit>`. Today's `--auth none|email|magic-link` keeps working: `none` → kit `none`; `email` / `magic-link` → kit `full` with that sign-in method. The skeleton's `auth` answer gains a `kit` sibling; `@strut:if auth not none` blocks stay valid.
-- With `none`, the installer writes no `config/auth.ts`, no auth provider, no auth migrations, no first-admin seeder, and no `ADMIN_*` keys. If the UI starter is `admin`, it asks to confirm "admin screens without sign-in work only on your own machine in development (§4)", default yes; `blank` and `none` need no confirmation.
-- At the end, every kit except `none` prints: `Locked out later? Run: node strut auth:recover` (§5.5).
+New question **"Auth kit"** before the sign-in questions, default `full`. Non-interactive: `--auth-kit none|api|headless|basic|full|custom`.
+
+**Which questions each kit shows, and what it sets** (question numbers as in the installer's registry):
+
+| Question | `none` | `api` | `headless` | `basic` | `full` |
+|---|---|---|---|---|---|
+| sign-in method (5, `--sign-in`) | sets `none` | sets `email` | asked | asked | asked |
+| security (6, `--security`) | hidden | hidden, `[]` | hidden: `2fa,verification,passkeys` | hidden: `verification`; sign-up asked | hidden: `2fa,verification,passkeys`; sign-up asked |
+| social (7), SSO (8) | hidden | hidden | asked | asked | asked |
+| API access (9, `--api`) | hidden, `none` | sets `tokens` | sets `tokens` (`oauth` allowed) | asked, default `none` | sets `tokens` (`oauth` allowed) |
+| roles (10), teams (11), tenant resolver (12) | hidden | roles asked; teams hidden | asked | asked | asked |
+| admin email / password | hidden | asked | asked | asked | asked |
+| stack / UI starter | any; `admin` needs the local-only confirmation | `--stack api` or `blank` | `--stack api` | `admin` or `blank` | `admin` or `blank` |
+
+- **Precedence:** `--auth-kit` sets the defaults; an explicit flag for a shown question wins; an explicit flag that contradicts the kit is a usage error naming both (for example `--auth-kit api --ui admin`, `--auth-kit none --teams`). `custom` shows every question with today's defaults.
+- **Legacy flags keep today's exact result.** Without `--auth-kit`: `--sign-in none` is kit `none`; `--sign-in email|magic-link` (or no auth flag at all in non-interactive mode) is `custom` with today's defaults (security `2fa,verification`, `--api tokens`, no passkeys). Only the interactive default moves to `full`.
+- With `none`, the installer writes no `config/auth.ts`, no auth provider, no auth migrations, no first-admin seeder and no `ADMIN_*` keys, and writes `auth={false}` in the UI entry when a UI is generated.
+- At the end, every kit except `none` prints `Locked out later? Run: node strut auth:recover`.
 
 #### 3.2 Adding auth later: `node strut install:auth [--kit <kit>]`
 
-Today's command (registers the provider, copies migrations, writes `config/auth.ts` when missing) gains `--kit` (default `full`), used only when it **creates** `config/auth.ts`. Every step stays idempotent:
+Today's command registers the provider, copies migrations and writes `config/auth.ts` when missing. It gains `--kit` (default `full`), used when it **creates** `config/auth.ts`; with an existing file, `--kit` prints a pointer to `auth:kit` instead of being ignored. Every step stays idempotent:
 
 | Step | Already there | Missing |
 |---|---|---|
-| `config/auth.ts` | left as is (use `auth:kit` to change the kit) | written from the kit |
+| `config/auth.ts` | left as is | written from the kit (the same file the installer writes) |
 | provider in `bootstrap/providers.ts` | unchanged | added, or the manual lines printed (exit 3) |
 | migrations | left as is | copied; `node strut migrate` applies them |
-| `.env` / `.env.example` auth keys | left as is | appended (never a secret value in `.env.example`) |
-| first admin | — | **not** created silently: it prints `node strut auth:recover --create-admin --email you@example.com` |
+| UI entry with `auth={false}` | — | the one-line change is printed (owned file, never edited silently) |
+| first admin | — | **not** created silently: prints `node strut auth:recover --create-admin --email you@example.com` |
 
-Install order stays irrelevant (integration map §6): ui installed before or after auth discovers auth at runtime (§3.3).
+No `.env` keys are written: feature switches live in `config/auth.ts`, never in `.env` (decision #26). Install order stays irrelevant (integration map §6).
 
-#### 3.3 How ui learns the kit (no file edits on switch)
+#### 3.3 How ui learns which auth screens to show
 
-Auth adds one public, read-only endpoint, `GET {auth}/features` (integration map mechanism 6, HTTP):
+Auth adds one public, read-only endpoint, `GET {auth}/features` (integration map mechanism 6):
 
 ```json
-{ "screens": true, "password": true, "emailLink": false, "registration": false,
-  "emailVerification": true, "passwordReset": true, "twoFactor": true, "passkeys": true,
-  "apiTokens": true, "browserSessions": true, "teams": false, "recoveryHint": null }
+{ "kind": "strutvane-auth", "version": 1, "password": true, "emailLink": false,
+  "registration": false, "emailVerification": true, "passwordReset": true, "twoFactor": true,
+  "passkeys": true, "apiTokens": true, "browserSessions": true, "teams": false,
+  "recoveryHint": null }
 ```
 
-- Booleans only, the same for every caller, cacheable; nothing an unauthenticated visitor couldn't learn by probing the routes (each disabled route already answers 404).
-- `screens` is `false` for `api` and `headless` (a `features.screens: false` flag the kit writes; auth serves no HTML either way, the flag only tells ui).
-- `@strutvane/ui` reads it once at start. Its existing props (`auth`, `passwordReset`, `tenancy`, `impersonation`) become overrides; `auth` defaults to "detect": a 404 from `{auth}/features` means no auth, so no sign-in screen. Older auth versions without the endpoint: ui keeps today's prop defaults.
-- `recoveryHint` is `"node strut auth:recover"` only when `APP_ENV` is `local` or `development`; `null` in every other environment, decided on the server. ui shows it as a small hint under the sign-in form.
+- Booleans only, the same for every caller; `cache-control: public, max-age=60`; no CORS headers (same origin only). It tells a visitor the app runs Strutvane auth and whether open sign-up is on, which the sign-in page shows anyway.
+- ui decides "auth present" **only** from a body with `kind: "strutvane-auth"`; anything else (404, an older auth, a misrouted path) falls back to the app's props, never to "no auth". The props stay as overrides; `auth={false}` (written for `none`) is the only way to say "no auth".
+- `recoveryHint` is `"node strut auth:recover"` only when `APP_ENV=local`, decided on the server; `null` everywhere else. ui shows it as a small hint under the sign-in form.
 
-### 4. The admin guard (no sign-in, no admin outside development)
+### 4. Without auth: local machine only
 
-**Fixed rule:** with `APP_ENV=production` the admin screens are never served to someone who has not signed in. Without auth, the admin exists only in local development on the loopback interface, or not at all.
+**Fixed rule:** outside `APP_ENV=local`, nothing is served to someone who hasn't signed in unless the app declared a public API, and the admin's data never is.
 
-**Where it lives: the framework.** The framework is the only party that serves the built UI (`dist/web`, `node strut start`), mounts Vite (`node strut dev`), answers the manifest and resolves `PermissionProviderToken`. ui runs in the browser, so it can hide things but can't enforce anything (security model §1.4, "the server is the authority").
+**Where it lives: the framework**, in its permission fallback (`resolvePermissionProvider`, `src/http/permissions.ts`), because it serves the API, the manifest and the built UI, and resolves `PermissionProviderToken`. ui runs in the browser, so it can hide things but can't enforce anything (security model §1.4). The rule covers the whole API, not only the admin.
 
 | No `PermissionProviderToken` bound, and… | Framework behaviour |
 |---|---|
-| `APP_ENV=local` / `development`, client on loopback | Admin UI and manifest served, every request allowed (today's allow-all), with the loud boot warning |
-| `APP_ENV=local` / `development`, client not on loopback (`clientAddress` from the socket; `X-Forwarded-For` only behind `trustProxy`) | Admin UI and manifest answer 404 (fail closed; also when the address is unknown) |
-| any other `APP_ENV` (staging, production, unset = production) and a UI build is configured to be served | **Boot refuses**: `admin_requires_auth`, "Install sign-in (`node strut install:auth`) or stop serving the admin (remove `dist/web` / set `ui.serve: false`)". There is **no** `unsafe_` override for the admin. |
-| any other `APP_ENV`, API only | Today's rule: boot refuses unless `publicApi: true` (integration map §3) |
+| `APP_ENV=local` and the request is **local** (below) | Allowed (today's allow-all), with the loud boot warning |
+| `APP_ENV=local` and the request is not local | 403 problem `local_only`, "Install sign-in (`node strut install:auth`) to use the app from other machines" |
+| any other `APP_ENV` (unset counts as production), `publicApi: true` | The API is public (today's rule), but the manifest (`/.well-known/strutvane.json`) answers 404, so the admin shows no data; boot logs `admin_requires_auth` |
+| any other `APP_ENV`, no `publicApi` | Boot refuses (today's rule, integration map §3) |
 
-With auth bound, nothing changes: the SPA shell is static, every API call and the manifest are authorised per actor (deny by default), and ui shows sign-in to anyone without a session.
+A request is **local** only when all of these hold:
+
+1. The socket peer is `127.0.0.0/8`, `::1` or `::ffff:127.0.0.0/104` (never an unknown peer).
+2. It carries no `Forwarded`, `X-Forwarded-*` or `X-Real-IP` header (a local tunnel or proxy such as ngrok, cloudflared or a local nginx makes remote clients look like loopback), unless `trustProxy` is set, in which case the forwarded client address must itself be loopback.
+3. Its `Host` is `localhost`, a loopback address or the `APP_URL` host (DNS-rebinding guard).
+4. A state-changing request is same-origin (`Sec-Fetch-Site: same-origin`, or an `Origin` equal to the app's origin), so a website open in the developer's browser can't drive the local app.
+
+The framework uses one `isLocalEnvironment()` (exactly `APP_ENV=local`, as today); this RFC does not widen it. Docker and devcontainer setups, where the browser is not on the container's loopback, opt in with `security.localNetworks` (CIDRs, honoured only with `APP_ENV=local`). The Vite dev server stays bound to the app's port behind the same check; it never listens on `0.0.0.0` by itself.
+
+This replaces the "framework + ui: generated UI with no login (dev only)" wording of integration map §7 with the table above. With auth bound, nothing changes: every API call and the manifest are authorised per actor (deny by default), and ui shows sign-in to anyone without a session.
 
 ### 5. Account recovery: `node strut auth:recover`
 
 #### 5.1 Trust boundary
 
-The command runs **only from a terminal on the server**, as a user who can read `.env` (and therefore `APP_KEY` and the database password) and run code next to the database. That person can already do anything to the app, as with Laravel's `php artisan tinker`. The command adds no new power; it makes the safe way the easy way, and records it. So: no sign-in, no current password, no rate limit (no remote client is involved). It is never exposed over HTTP, never runs from a queue or the scheduler, and it is not a route.
+The command runs **only from a terminal on the server**, as a user who can read `.env` (so `APP_KEY` and the database password) and run code next to the database. That person can already do anything to the app, as with Laravel's `php artisan tinker`. The command adds no power; it makes the safe way the easy way, and records it. So: no sign-in, no current password, no rate limit. It is a contributed CLI command only: never a route, never queued or scheduled. (A framework `cliOnly` command flag, refusing to run outside the `strut` entry point, is a follow-up.)
 
-What it protects against is **accidents and leaks**, not the operator: secrets never in argv, shell history, process listings, terminal scroll-back or logs; a confirmation before anything destructive; an audit record of every change.
+What it protects against is **accidents and leaks**: secrets never in argv, shell history, process listings, terminal output or logs; stored values printed safely; a confirmation that names the database and environment before anything changes; an audit record of every change.
 
 #### 5.2 Interactive flow
 
 ```text
 $ node strut auth:recover
-Admins (global role "admin"):
-  1  ada@acme.test     last sign-in 2026-12-20  2FA on   passkeys 1
-  2  ops@acme.test     never signed in          2FA off  passkeys 0
+Database: postgres app-db.internal/acme (APP_ENV=production)
+Platform admins (global role "admin"):
+  1  ada@acme.test     created 2026-11-02  two-factor on   passkeys 1
+  2  ops@acme.test     created 2026-12-01  two-factor off  passkeys 0
 What do you want to do?
   › Reset a password
     Create an admin
@@ -184,101 +212,104 @@ What do you want to do?
     Sign a user out everywhere (sessions and API tokens)
 ```
 
-Each action asks for the account (from the list, or another email), shows exactly what will change, asks to confirm, does it, and prints a summary of counts. The new password is asked twice through the hidden prompt (`hidden-prompt.ts`).
+Each action asks for the account (from the list, or an email), shows exactly what will change, asks to confirm, does it, and prints counts. New passwords are asked twice through the hidden prompt. Every stored value printed (email, name) goes through the same sanitiser `auth:token:list` uses: control characters, C1 codes and bidirectional overrides become `?`, so a crafted name can't rewrite the terminal or disguise the account.
 
 #### 5.3 Non-interactive flags
 
 ```text
 node strut auth:recover --list [--team acme] [--json]
-node strut auth:recover --email ada@acme.test --password-stdin < secret.txt
-node strut auth:recover --email ada@acme.test --password-env NEW_PASSWORD
-node strut auth:recover --email ada@acme.test --reset-2fa --sign-out
-node strut auth:recover --create-admin --email new@acme.test --password-env NEW_PASSWORD
+node strut auth:recover --email ada@acme.test --password-stdin --yes < secret.txt
+node strut auth:recover --email ada@acme.test --password-env NEW_PASSWORD --yes
+node strut auth:recover --email ada@acme.test --reset-2fa --sign-out --yes
+node strut auth:recover --create-admin --email new@acme.test --password-env NEW_PASSWORD --yes
 ```
 
-- `--password-stdin` (one line read from stdin) or `--password-env <NAME>` (the **name** of a variable). Never `--password <value>`: argv is visible in process listings and shell history.
-- `--reset-2fa` removes TOTP, recovery codes **and** passkeys. On an account whose only way in was a passkey, a new password is then required in the same run (otherwise exit 3, nothing changed): recovery never leaves an account with no way in.
-- `--sign-out` revokes every session (remembered ones too), personal access token, outstanding reset/email link and remembered device. A password reset already does this.
-- `--yes` skips the confirmation; required together with any change when stdin is not a terminal.
-- **Outside a TTY without enough flags** it refuses (exit 2) and prints the flags it needs. It never falls back to a visible prompt, never guesses an account.
+- The password comes from `--password-stdin` (one line) or `--password-env <NAME>` (the **name** of a variable, deleted from the process environment once read). Never `--password <value>`: argv is visible in process listings and shell history. Stdin is preferred in scripts.
+- `--reset-2fa` removes TOTP, recovery codes **and** passkeys. On an account with no password (and no email link), a new password is required in the same run (otherwise exit 3, nothing changed): recovery never leaves an account with no way in.
+- `--sign-out` revokes every session (remembered ones too), personal access token, outstanding reset or email link and remembered device. A password reset already does this.
+- `--yes` skips the confirmation; any change needs it when stdin is not a terminal.
+- **Outside a terminal without enough flags** it refuses (exit 2) and lists the flags it needs. It never falls back to a visible prompt and never guesses an account.
+- `--json` prints the same data as the listing, JSON-escaped, never a secret.
 
 #### 5.4 Who counts as an admin
 
-- **Platform admins:** users holding the global role `admin` (`PLATFORM_ADMIN_ROLE`, the role the first-admin seeder gives). Listed by default.
-- **Team owners** (teams on): `--team <slug|id>` lists the holders of the reserved tenant role `owner` in that team. A team owner is never a platform admin; recover never turns one into the other.
-- `--create-admin` creates an account with the global role `admin` only (never a tenant role), email marked verified (the operator vouches for it).
+- **Platform admins:** users holding the global role `admin` (auth's `PLATFORM_ADMIN_ROLE`, the role the first-admin seeder gives). Listed by default.
+- **Team owners** (teams on): `--team <slug|id>` lists the holders of the reserved team role `owner` there. A team owner is never a platform admin; recover never turns one into the other.
+- `--create-admin` creates an account with the global role `admin` only, email marked verified (the operator vouches for it). Interactively the email is asked twice; a password is required in the same run. An email that already has an account is refused (`email_unavailable`), never promoted. With `teams.personal`, the new admin also gets a personal team as its `owner`, like any new account.
 
 #### 5.5 What it prints, and never prints
 
-- It prints counts and ids: "ada@acme.test: password set; 3 sessions and 2 API tokens revoked; two-factor and 1 passkey removed".
-- It never prints a password, a token, a TOTP secret, a recovery code or a hash, and it never asks for something it doesn't need.
-- The sign-in page hint (§3.3) appears only when `APP_ENV` is `local` or `development`. The installer prints the command at the end of `npm create strutvane` (all kits except `none`).
+- Counts and ids: "ada@acme.test: password set; 3 sessions and 2 API tokens revoked; two-factor and 1 passkey removed".
+- Never a password, token, TOTP secret, recovery code or hash, and it never asks for something it doesn't need.
+- The sign-in page hint (§3.3) appears only with `APP_ENV=local`; the installer prints the command at the end.
 
 #### 5.6 Audit record
 
-Every change writes one record through the framework's log pipeline (ADR-0022; `@strutvane/framework/log`, the app's `config/logging.ts` channels, redaction always on), at `notice` level, plus the engine's own events where they exist (`password.changed` with `via: 'system'`, `session.revoked`, `token.revoked`, `two-factor.disabled`, `passkey.removed`):
+Every change writes one record through the framework's log pipeline (ADR-0022, `@strutvane/framework/log`, redaction always on), to two places: the app's default channel at `warning` level, and a dedicated `storage/logs/auth-audit.log` channel built with `Log.build` that keeps every record whatever `LOG_LEVEL` says. Where an `AuditSink` is bound (integration map §3), the record goes there too. The engine's own events are emitted as well (`password.changed` with `via: 'system'`, `session.revoked`, `token.revoked`, `two-factor.disabled`, `passkey.removed`), and the account owner is mailed what was removed when a mailer is configured.
 
 ```json
 { "message": "auth.recover", "event": "auth.recover", "action": "reset-password",
   "userId": "42", "changes": { "password": true, "sessions": 3, "tokens": 2, "twoFactor": false, "passkeys": 0 },
-  "operator": { "osUser": "deploy", "host": "app-1" }, "via": "cli" }
+  "operator": { "osUser": "deploy", "sudoUser": null, "host": "app-1" }, "via": "cli" }
 ```
 
-No email address, secret or password-related value is in it. If writing the record fails, the command says so and exits non-zero after the change (the change is not rolled back: locking someone out because a log file was full is worse), so the operator knows the record is missing.
+`osUser` comes from `os.userInfo()` (not the environment), plus `SUDO_USER` when set. No email address, secret or password-related value is in it. If the record can't be written, the command says so and exits non-zero after the change (the change is not rolled back: locking someone out because a disk was full is worse), so the operator knows the record is missing.
 
 #### 5.7 No duplicated logic
 
-`auth:recover` composes existing pieces; it adds no second implementation of any of them:
-
 | Action | Reuses |
 |---|---|
-| reset a password | `IdentityAdmin.setPassword` → `SystemService.setPassword` (password rules, revoke-then-write, lockout lifted, owner mailed) — the same path as `auth:user:password` |
-| create an admin | `IdentityAdmin.createUser({ roles: ['admin'], verified: true })` — the same path as `auth:user:create` |
-| reset 2FA and passkeys | new `SystemService.resetSecondFactors(userId)` → the shared `removeCredentials(…, { secondFactors: true })` (`core/credentials.ts`, the one helper every recovery path already uses) |
-| sign out everywhere | new `SystemService.signOutEverywhere(userId)` → `removeCredentials(…, { secondFactors: false })` |
-| hidden prompt, `--password-env` | `hidden-prompt.ts`, the shared password-source helper extracted from the two existing commands |
-| messages | `command-messages.ts` catalog (RFC-0003) |
+| reset a password | `SystemService.setPassword` (password rules, revoke, write, lockout lifted, owner mailed), the path of `auth:user:password` |
+| create an admin | `IdentityAdmin.createUser({ roles: ['admin'], verified: true })`, the path of `auth:user:create` |
+| reset 2FA and passkeys | new `SystemService.resetSecondFactors(userId)`, built on the shared `removeCredentials(…, { secondFactors: true })` (`core/credentials.ts`, the one helper every recovery path uses) |
+| sign out everywhere | new `SystemService.signOutEverywhere(userId)`, built on `removeCredentials(…, { secondFactors: false })` |
+| list admins / owners | new store method `listUsersWithRole(role)` (global roles), with store-contract tests on memory, SQLite, PostgreSQL and MySQL/MariaDB; team owners from the existing `listMembers` |
+| hidden prompt, `--password-env` | `hidden-prompt.ts` and one password-source helper extracted from the two existing commands |
+| printing stored values | the `printable` sanitiser of `auth:token:list` |
+| messages | the `command-messages.ts` catalog (RFC-0003) |
 
-`auth:user:password` and `auth:user:create` stay, unchanged in behaviour.
+Recovery operations on one account run in order password → second factors → sign-out, each under the per-user lock the engine uses for "keep a way to sign in" (auth#35), so concurrent sign-ins and passkey changes can't interleave with them. `auth:user:password` and `auth:user:create` stay, unchanged in behaviour.
 
 ### 6. Add-ons
 
-- **`@strutvane/social-login`** (exists; Socialite-like): sign-in with GitHub, Google, Microsoft and others. Works with every kit except `none` and `api`. Linking a social account becomes a counted way in (RFC-0025), so `auth:kit` and `auth:recover` include it in the "no way in" rule once that RFC lands.
-- **`@strutvane/oauth-server`** (future; Passport-like): a full OAuth 2.1 / OpenID Connect provider, so other apps sign in **with** yours (authorization code + PKCE, client credentials, refresh tokens, consent screen, client management, JWKS, introspection, revocation). Scope only here: it is a separate add-on on top of any kit except `none`, it needs its own RFC (threat model, grant types, key rotation, the `oauthClient` records already in `wildcardExclude`), and nothing in this RFC depends on it.
+- **`@strutvane/social-login`** (exists, Socialite-like): sign-in with GitHub, Google, Microsoft and others. Works with `headless`, `basic` and `full` (installer question 7). Linked social accounts become a counted way in (RFC-0025), so `auth:kit:apply` and `auth:recover` include them in the "no way in" rule once that RFC lands.
+- **`@strutvane/oauth-server`** (future, Passport-like): a full OAuth 2.1 / OpenID Connect provider, so other apps sign in **with** yours (authorization code + PKCE, client credentials, refresh tokens, consent screen, client management, JWKS, introspection, revocation). Scope only here: a separate add-on on top of `api`, `headless` or `full` (installer question 9 `--api oauth`). It needs its own RFC (threat model, grant types, key rotation, the `oauthClient` records already in `wildcardExclude`); nothing in this RFC depends on it.
 
 ## Integration map changes (docs/17)
 
 - §2 mechanism 6: add `GET {auth}/features` (auth → ui, public booleans).
-- §6: `install:auth` gains `--kit`; auth + ui needs no generated screens anymore (ui discovers them).
-- §7 scenarios: "framework only" and "framework + ui" rows reference §4's admin guard (`admin_requires_auth`).
-- §6.1: `auth:kit` and `auth:recover` are contributed `commands`.
+- §3 `PermissionProvider` row: "If no package provides it" becomes §4's table (local requests only in `local`; manifest 404 with `publicApi`).
+- §6: `install:auth` gains `--kit`; §6.1: `auth:kit`, `auth:kit:apply` and `auth:recover` are contributed `commands`.
+- §7: the "framework only" and "framework + ui" rows point to §4.
 
 ## Security considerations
 
-- Kits only choose flags; every flag keeps its existing tests, including "a disabled feature has no routes".
-- Downgrades are fail-closed (§2.2): no silent second-factor loss without a typed confirmation, no account left with no way in, no tenancy widening, no revivable tokens.
-- The admin guard fails closed on an unknown client address and has no override in production.
-- `auth:recover`: terminal-only trust boundary (§5.1), secrets never in argv or output, confirmation before change, audit record after.
-- `{auth}/features` exposes nothing a probe of the routes wouldn't, and never depends on the caller.
+- Kits only choose flags; each flag keeps its tests, including "a disabled feature has no routes".
+- Credential changes are enforced where the data is (§2.2): boot refuses until applied; no account left with no way in; no tenancy widening; no revivable tokens or second factors; surface-widening flags need confirmation.
+- Without auth, only local requests are allowed, with proxy, Host and origin checks; nothing outside `local` serves the admin's data.
+- `auth:recover`: terminal-only trust boundary, secrets never in argv or output, stored values sanitised, the database named before confirming, per-user locking, an audit record that `LOG_LEVEL` can't drop.
+- `{auth}/features` is the same for every caller and says nothing the sign-in page doesn't.
 
 ## Alternatives considered
 
-- **One package per kit** (Laravel's model): duplicated flows, duplicated security fixes. Rejected; presets give the same choice with one engine.
-- **Recovery over HTTP** (a "recovery code" page): another remote attack surface for the most privileged action. Rejected; the terminal is the boundary.
-- **Admin served without auth behind an `unsafe_` flag in production**: rejected; an admin without accounts is always reachable by anyone who finds the URL.
-- **ui reading `config/auth.ts` at build time**: couples a browser bundle to server config and breaks on `auth:kit` until rebuilt. Rejected for the HTTP endpoint.
+- **One package per kit** (Laravel's model): duplicated flows and security fixes. Rejected: presets give the same choice with one engine.
+- **`auth:kit` changing credentials only in the database it runs against**: the change reaches production through a deploy without the checks. Rejected for apply-per-environment (§2.2).
+- **Recovery over HTTP** (a recovery-code page): a remote surface for the most privileged action. Rejected: the terminal is the boundary.
+- **Admin without auth behind an `unsafe_` flag in production**: rejected; an admin without accounts is open to anyone who finds the URL.
+- **ui reading `config/auth.ts` at build time**: couples a browser bundle to server config and goes stale on `auth:kit`. Rejected for the HTTP endpoint.
 
 ## Rollout
 
-1. auth (this RFC's PR): `auth:recover`, `SystemService.resetSecondFactors` / `signOutEverywhere`, the shared password-source helper.
-2. auth: `features.browserSessions`, `features.screens`, `GET {auth}/features`, `auth:kit`, `install:auth --kit`.
-3. create-strutvane + skeleton: the kit question, `--auth-kit`, the end-of-install hint.
-4. framework: `admin_requires_auth` and the loopback rule.
-5. ui: feature discovery, the dev-only recovery hint.
-6. Docs site: an "Auth kits" page comparing kits with Laravel's packages, and a "Locked out?" page.
+1. auth: `auth:recover`, `SystemService.resetSecondFactors` / `signOutEverywhere`, store `listUsersWithRole`, the shared password-source helper (first PR).
+2. framework: the local-request rule (§4), the devkit object-key editor for `auth:kit`.
+3. auth: `features.browserSessions`, `GET {auth}/features`, the applied-flags table and boot check, `auth:kit`, `auth:kit:apply`, `install:auth --kit`.
+4. skeleton + create-strutvane: `authKits` data, the kit question and `--auth-kit`, the end-of-install hint.
+5. ui: auth detection from `{auth}/features`, the local-only recovery hint.
+6. Docs: an "Auth kits" page comparing kits with Laravel's packages, a "Locked out?" page; docs/07 §2.4 drops the `AUTH_*` feature keys (decision #26).
 
 ## Open questions
 
 1. Registration: should `basic` default sign-up to **on**, as Breeze does, or keep the B2B default **off** (proposed)?
-2. Should `api` offer an email-link sign-in for SPAs (proposed: no, password only)?
-3. Should `auth:recover` refuse to run when `APP_ENV=production` unless `--force` is given, like destructive framework commands (`guardDestructive`)? Proposed: no — recovery is most needed in production, and the terminal is the boundary; the confirmation and the audit record are the guard.
+2. Should `api` offer email-link sign-in for SPAs (proposed: no, password only)?
+3. Should `auth:recover` refuse in `APP_ENV=production` unless `--force`, like destructive framework commands (`guardDestructive`)? Proposed: no. Recovery is most needed in production, and the terminal is the boundary; the confirmation that names the database, and the audit record, are the guard.
+4. Should `--create-admin` also notify the existing admins by mail (proposed: yes, when a mailer is configured)?
