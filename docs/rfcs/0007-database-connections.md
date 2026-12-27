@@ -142,33 +142,41 @@ don't use the key.
 
 | Key | Values | Effect |
 |---|---|---|
-| `DB_SERVER_PUBLIC_KEY` | path to a PEM file, relative to the project root or absolute | The server's RSA public key (`-----BEGIN PUBLIC KEY-----`, from the server's `public_key.pem` or `SHOW STATUS LIKE 'Caching_sha2_password_rsa_public_key'`). The client encrypts the password with it and never asks the server for a key. MySQL and MariaDB only. A file that can't be read, isn't a PEM public key, isn't RSA or holds a private key is a problem naming the key (`invalid_database_config`). |
+| `DB_SERVER_PUBLIC_KEY` | path to a PEM file, relative to the project root or absolute | The server's RSA public key (`-----BEGIN PUBLIC KEY-----`, from the server's `public_key.pem` or `SHOW STATUS LIKE 'Caching_sha2_password_rsa_public_key'`). The client encrypts the password with it and never asks the server for a key. MySQL and MariaDB only. The file must be a regular file of at most 16 KiB (bytes, checked before reading); one that isn't, can't be read, isn't a PEM public key, isn't RSA or holds a private key is a problem naming the key (`invalid_database_config`). |
 | `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` | `true`/`1`, `false`/`0`, empty (default: off) | Lets mysql2 ask the server for its key over a connection without TLS. Anything else is a problem (a typo never reads as yes). Meant for a server on this machine (a local Docker database) or a network you trust. |
 
-- **TLS stays the recommended fix** (`DB_SSLMODE=require` or `verify-full`; MySQL 8 offers TLS
-  by default with its own certificate).
-- The same values apply to the migration connection (`DB_MIGRATION_*`) and the server-cancel
-  connection, which use the same pool options.
-- A connection URL's own `allowPublicKeyRetrieval` / `serverPublicKey` parameters are refused
-  (mysql2 would apply them over the framework's options), naming the two keys, like other `ssl*`
-  URL parameters today.
-- `node strut security:check` adds to its warning for plaintext to another machine that public
-  key retrieval is on.
+- **Order of fixes:** verified TLS first (`DB_SSLMODE=verify-full`, with `DB_SSL_CA` for a private
+  CA; the certificate must name the host), the pinned key second, retrieval last. `require` also
+  signs in but doesn't check the certificate, so it only protects against passive listeners.
+- The same values apply to the version probe, the migration connection (`DB_MIGRATION_*`) and the
+  server-cancel connection, which use the same pool options.
+- **MySQL/MariaDB URL parameters are an allowlist:** mysql2 applies every URL parameter as a
+  connection option, so a MySQL URL may carry only `connectTimeout`, `socketPath` and the TLS
+  mode; every other parameter (including the two above and any option a later mysql2 adds) is a
+  problem naming it. PostgreSQL URLs are unchanged.
+- `node strut security:check` **fails** for plaintext to another machine while public key
+  retrieval is on, in every environment and even with `DB_UNSAFE_NO_TLS=true`.
+- `DB_SSL_CA` follows the same file rules (regular file, checked before reading) with a 1 MiB
+  limit, enough for a provider's CA bundle.
 
 ### Error
 
 The CLI database commands report the sign-in failure with a new stable code,
 **`database_public_key_required`** (exit 5, like `database_login_failed`), whose hint names the
-three fixes with the exact keys (with the connection's prefix): `DB_SSLMODE=require`,
-`DB_SERVER_PUBLIC_KEY=<file>`, or `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`. Only the driver's code is
-shown, never its text, a password or the key. `--json` `data`: `{ code, engine, where, user, keys }`.
+fixes in the order above with the exact keys (with the connection's prefix):
+`DB_SSLMODE=verify-full`, `DB_SERVER_PUBLIC_KEY=<file>`, `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true`, and
+notes what `require` does and doesn't protect. Only the driver's code is shown, never its text, a
+password or the key. `--json` `data`: `{ code, engine, where, user, keys }`. A refused login
+(`database_login_failed`) while a key is pinned gets a hint that also says to check that the key
+still matches the server.
 
 ### Compatibility
 
 Additive keys, off by default. Apps on MySQL 8 without TLS that resolved mysql2 3.26+ already
 failed to sign in on a cold server cache; they now get a clear error and three fixes. Follow-up in
 the skeleton and installer: write both keys into `.env` / `.env.example` (#132), and decide
-whether the local Docker setup uses `DB_SSLMODE=require` or the opt-in.
+whether the local Docker setup uses the opt-in (a server on this machine) or TLS. A MySQL URL with
+other query parameters must drop them (the framework already pins the character set and time zone).
 
 ### Alternatives
 
