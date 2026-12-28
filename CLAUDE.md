@@ -70,6 +70,6 @@ This folder is the **umbrella workspace and the hub repo** (`github.com/vishwaji
 - `docs/`: blueprint (00–20; `17-integration-map.md` lists every allowed connection between packages, `18` is the v2 blueprint, `19` the production readiness protocol, `20` the Laravel parity matrix), `adr/` (0001–0019), `rfcs/` (0001 contracts v0, 0002 files, 0003 errors & messages, 0004 logs), `research/` (dated evidence)
 - `spikes/`: Phase 0 experiments with reports (standalone; never imported by real packages)
 - `packages/<name>/`: each package repo, with its own `CLAUDE.md` and `.claude/`
-- `.claude/skills/`: `adr`, `blueprint-sync`, `research-refresh`, `new-package-repo`
+- `.claude/skills/`: `adr`, `blueprint-sync`, `research-refresh`, `new-package-repo`, `release-train` (gates, merges, staging and Releases; scripts in `scripts/release/`)
 - `.claude/agents/`: `architecture-reviewer`, `security-reviewer`, `docs-editor`
 - `.claude/commands/`: `/status`, `/decide`
