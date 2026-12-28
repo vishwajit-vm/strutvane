@@ -54,7 +54,7 @@
 - [ ] 28. `@strutvane/sso`: per-tenant OIDC/SAML SSO, SCIM, domain verification, phase 5, status: planned
 - [ ] 29. `@strutvane/oauth-server`: OAuth 2.1 provider, phase 5, status: planned
 - [ ] 30. `@strutvane/mcp-server`: expose the app to AI agents under its policies, phase 5, status: planned
-- [ ] 31. `@strutvane/feature-flags`: typed flags per user, tenant or plan, phase 5, status: planned
+- [ ] 31. `@strutvane/feature-flags`: typed flags per user, tenant or plan, phase 5, status: in progress, 0.1 built (RFC-0034 accepted 2026-12-28; strutvane-feature-flags#1)
 - [ ] 32. `@strutvane/webhooks`: signed outgoing webhooks with retries; incoming verification, phase 5, status: planned
 - [ ] 33. `@strutvane/graphql`: GraphQL API generated from models, policies and tenancy, phase 5, status: planned
 
@@ -63,7 +63,7 @@
 - [ ] 35. `@strutvane/invoicing`: issue invoices with numbering, tax, credit notes and PDFs, phase 6, status: planned
 - [ ] 36. `@strutvane/realtime`: WebSocket server, channels and live tables, phase 6, status: planned
 - [ ] 37. `@strutvane/notification-channels`: SMS, Slack, Teams, web push, WhatsApp and a preference centre, phase 6, status: planned
-- [ ] 38. `@strutvane/resource-views`: Kanban board and calendar views over any resource, phase 6, status: planned
+- [ ] 38. `@strutvane/resource-views`: Kanban board and calendar views over any resource, phase 6, status: in progress, 0.1 built (RFC-0037 accepted 2026-12-28; strutvane-resource-views#1)
 - [ ] 39. `@strutvane/mail-templates`: editable, per-tenant transactional mail templates, phase 6, status: planned
 
 ### Phase 7: content, AI and automation
