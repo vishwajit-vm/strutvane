@@ -40,7 +40,8 @@ This folder is the blueprint for **Strutvane**, a TypeScript framework and packa
 **Supporting material:**
 
 - [`adr/`](adr/): Architecture Decision Records. One decision per file; immutable once accepted.
-- [`rfcs/`](rfcs/): RFCs for public APIs and shared contracts (0001 contracts v0, 0002 file storage & uploads, 0003 errors & messages).
+- [`designs/`](designs/): detailed specs of the first-party UI designs ([Strata](designs/strata.md), the proposed default, and its [plan](designs/strata-plan.md)).
+- [`rfcs/`](rfcs/): RFCs for public APIs and shared contracts. The [index](rfcs/README.md) lists every RFC with its status.
 - [`research/`](research/): dated raw evidence ([naming checks](research/naming-checks-2026-11-13.md), [stack snapshot](research/stack-snapshot-2026-11.md)).
 
 ## Conventions
