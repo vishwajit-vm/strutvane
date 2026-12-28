@@ -1,6 +1,6 @@
 # RFC-0031: OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`)
 
-- **Status:** Draft (design only; nothing here is implemented). Revised 2026-12-28 after a security review and an architecture review (§17).
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #154), with the answers in §15. Nothing here is implemented yet. Revised 2026-12-28 after a security review and an architecture review (§17).
 - **Created:** 2026-12-28
 - **Affects:**
   - new add-on `@strutvane/oauth-server` (repo `vishwajit-vm/strutvane-oauth-server`, catalogue #29);
@@ -902,6 +902,19 @@ It is first-party because it sits on the most sensitive boundary of an app. It m
 6. **Consent skipping for first-party public clients** is refused unless they use claimed `https` redirects (§5.2). Is that acceptable for the lead's own mobile apps? Or should first-party native apps get an exception, with the risk documented?
 7. **Consent page look:** server-rendered by the add-on in 0.1 (works without ui), with a ui `consent` screen type later (an RFC-0016 amendment)?
 8. **Delivery order:** milestone A (client credentials, discovery, JWKS, revocation, introspection) first as 0.1.0, then milestone B (authorization code, OIDC, consent) as 0.2.0? Or both together in 0.1?
+
+### Answered on acceptance (2026-12-28)
+
+The project lead accepted this RFC with these answers (decision #154):
+
+1. **auth's token mode:** yes. auth drops its planned token mode; SPAs and mobile apps use this add-on's authorization code + PKCE.
+2. **`Actor.ceiling` and the provider wrapper** (§4.3): yes, both are accepted.
+3. **OAuth tables:** platform tables, with the repository rule, cross-tenant tests and a doctor allow-list (§9). No second database role.
+4. **Client roles:** for now, client-credentials clients carry role names from the app's role map (§5.2). auth-owned service accounts come later.
+5. **RS256 key size:** 2048-bit keys.
+6. **Consent skipping:** no exception for first-party native apps without claimed `https` redirects. The rule in §5.2 stands.
+7. **Consent page:** yes. The add-on serves a server-rendered page in 0.1; a ui `consent` screen type follows later (an RFC-0016 amendment).
+8. **Delivery order:** yes. Milestone A ships as 0.1.0, then milestone B as 0.2.0.
 
 ## 16. Testing plan (summary)
 

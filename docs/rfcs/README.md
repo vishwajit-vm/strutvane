@@ -37,7 +37,7 @@ You need one for any change to:
 | [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, row selection and `AbortSignal` (framework#41) | Accepted (2026-12-12) |
 | [0016](0016-admin-screens-from-manifest.md) | Admin screens from the manifest: generic `table-timeline` and `widget-grid` screens for add-ons (decision #144, framework#42) | Accepted (2026-12-12) |
 | [0030](0030-auth-kits-optional-auth-and-recovery.md) | Auth kits (`none`/`api`/`headless`/`basic`/`full`), optional auth at install, and `node strut auth:recover` | Accepted |
-| [0031](0031-oauth-server.md) | OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`) | Draft |
+| [0031](0031-oauth-server.md) | OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`) | Accepted (2026-12-28) |
 
 ## Template
 
