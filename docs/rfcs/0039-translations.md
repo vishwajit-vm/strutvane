@@ -136,7 +136,7 @@ Only known keys can be overridden (`unknown_message` otherwise): an override nee
 | `setTranslations(record, locale, { field: value \| null })` | upsert per field, `null` removes; validated (§5.4); one transaction |
 | `forgetTranslations(record, locale?)` | all fields of one locale, or every locale |
 
-`record` is a model instance of a configured table or `{ table, id }`; it is loaded in the current tenant first (`translations_not_found` otherwise). The locale `F` is the source language: its translations are refused (`source_locale`), because the column already holds that text.
+`record` is a model instance of a configured table or a plain `{ table, id }` object; it is loaded in the current tenant first (`translations_not_found` otherwise), through the instance's own class or the registered one, so the app's global scopes apply. `translate(instance)` overlays the translated fields on the caller's `instance.toJSON()`, so the class's hidden columns stay hidden. The locale `F` is the source language: its translations are refused (`source_locale`), because the column already holds that text.
 
 ### 5.3 Querying and sorting
 
@@ -158,11 +158,13 @@ sortByTranslation(posts, 'title', { locale: 'fr', direction: 'asc' })           
 | a string, NFC-normalised | yes | yes | `invalid_type` |
 | length (code points) | ≤ `maxValueLength` (2,000) | ≤ `maxFieldLength` (10,000) | `too_long` |
 | control, format (bidi controls, zero-width outside ZWJ/ZWNJ), private-use, unassigned and lone-surrogate code points refused; `\n` and `\t` allowed | yes | yes (Trojan Source) | `invalid_characters` |
-| ICU syntax parses (the framework's `formatMessage`, which never evaluates code) | yes | no (content, not a message) | `malformed_message` |
+| ICU syntax parses **strictly** (every `{` opens a valid argument and every `}` closes one; at most 64 `{`, nesting depth 6), then through the framework's `formatMessage` (which never evaluates code) | yes | no (content, not a message) | `malformed_message` |
 | placeholders equal the source string's (names of `{name}` and `{name, plural, …}` at any depth) | yes | no | `placeholder_missing`, `placeholder_unknown` |
 | no HTML: a `<` followed by a letter, `/`, `!` or `?` is refused, unless the key matches an `html` prefix; then only `<b> <strong> <i> <em> <code> <br>` without attributes | yes | no (rendered as text, like the column) | `html_not_allowed` |
 | locale canonical and listed in `locales` | yes | yes, and not `F` | `invalid_locale`, `locale_not_allowed`, `source_locale` |
 | key known (§4.2) / field listed | yes | yes | `unknown_message`, `unknown_field` |
+
+The strict pass keeps only templates with one clear reading: no stray brace for the formatter to show as text, and a bounded size and depth.
 
 A placeholder mismatch is refused because a translation that drops `{number}` silently loses data, and one that adds `{numbr}` renders the literal `{numbr}` on every page. Values are stored as typed (after NFC); escaping happens where they are rendered: the ui draws catalog text as text, and server code that builds HTML uses `escapeHtml` (exported) or its template engine's escaping. The allow-listed tags are for keys the app renders through a sanitising renderer of its own; the package never renders HTML.
 
@@ -174,7 +176,7 @@ A placeholder mismatch is refused because a translation that drops `{number}` si
 
 | Format | Verdict |
 |---|---|
-| **Flat JSON (chosen)** | the shape of `defineMessages`; read with the framework's safe JSON parser (no prototype keys); supported by Crowdin, Lokalise, Weblate, Phrase as "key-value JSON"; one file per locale; diffable |
+| **Flat JSON (chosen)** | the shape of `defineMessages`; over HTTP the framework's body parser; from a file `JSON.parse` refusing `__proto__`, `constructor` and `prototype` keys (the framework exports no file-safe parser, gap 10); supported by Crowdin, Lokalise, Weblate, Phrase as "key-value JSON"; one file per locale; diffable |
 | XLIFF 1.2/2.0 | needs an XML parser (entity expansion, external entities: a parser hardening problem for a 0.1); "XLIFF-lite" would be a dialect nobody's tools write |
 | CSV | formula injection when a translator opens an export in a spreadsheet (`=HYPERLINK(…)`), quoting rules differ per tool, no nesting for plurals |
 
@@ -193,12 +195,13 @@ Routes are added with `app.addRoutes(…, { prefix: path, group: 'api' })` (defa
 | `GET /bundle?locale=` | nobody, unless `bundle.public: false` (then a signed-in user) |
 | `GET /strings?locale=&q=&overridden=&cursor=&limit=`, `GET /strings/{ref}`, `GET /missing?locale=&cursor=&limit=`, `GET /export?locale=&effective=` | signed in (401); `translations.view` (403) |
 | `PUT /strings/{ref}` `{ value }`, `DELETE /strings/{ref}`, `POST /import` | signed in; `translations.update` |
-| `GET /models/{table}/{id}` | `view` on the record under its model's policy, else 404 |
+| `GET /models/{table}/{id}` | `view` on the record under its model's policy, else 404 (only tables whose class the app registered, §5.2) |
 | `PUT /models/{table}/{id}/{locale}` `{ fields }`, `DELETE /models/{table}/{id}/{locale}` | record `view` (404) and **`update`** (403) |
 
 - **Permissions** are checked with the bound `PermissionProvider` (`can(actor, permission, undefined, { locale, scope })`); no provider, a throw, a timeout (2 s) or anything but `{ allowed: true }` refuses. The names are configurable (`permissions: { view, update }`). With `@strutvane/auth`, list `translations` in `wildcardExclude`: an app-wide override changes text for every team.
 - **Scope comes from the request, never the body:** a request with a tenant reads and writes that tenant's overrides (reads also show the app's); a platform request (no tenant, actor not bound to a tenant) writes app overrides; a tenant-bound actor without a request tenant is `403 translations_tenant_required`. A team can never write an app override or name another team.
-- **Model routes** follow RFC-0022 §6: the record's model name is `models.<table>.model` (default the singular PascalCase of the table); only a literal `true` from the policy allows; an unlisted table, a malformed id, a missing, trashed or foreign record and a record the caller may not `view` all answer the same `404 translations_not_found`. In a tenancy app they need a tenant (`403` before anything else).
+- **Model routes** follow RFC-0022 §6: the record's model name is `models.<table>.model` (default the singular PascalCase of the table); only a literal `true` from the policy allows; an unlisted table, a malformed id, a missing, trashed or foreign record and a record the caller may not `view` all answer the same `404 translations_not_found`. In a tenancy app they need a tenant (`403` before anything else). They serve only tables whose class the app registered with `register(Post)`, so the app's own global scopes always filter what they load; an unregistered table answers `404` and logs one warning naming the fix.
+- **Import** asks for `update` with the locale of the body (read, not yet validated, before the check), so a provider can grant rights per locale; list routes pass the locale they actually read.
 - `{ref}` is `<locale>~<key>` (both URL-safe by their rules), so a screen row has one id.
 
 ### 7.2 Bodies
@@ -289,6 +292,7 @@ Docs/17 needs a §3 row for `TranslationServiceToken` (provided by translations;
 | 7 | `table-timeline` requires a `timeField` | rows without an override carry `updatedAt: null` | an optional `timeField` or a plain `table` type (feature-flags gap 4) |
 | 8 | No table → model registry, untyped `Model` for package tables, internal tenancy readers, two `TenantRequiredError` classes | `register(Post)`, one audited cast in `src/orm.ts`, the tenancy config read like tags | RFC-0029 items 1, 2, 5, 8 (accepted, framework 0.6.0) |
 | 9 | `relationSingular` and `isInternalTable` are internal | copied rules in `src/names.ts` (as tags) | export them (tags gaps 5 and 10) |
+| 10 | No exported safe JSON parser for files | the import command uses `JSON.parse` with a reviver refusing prototype keys | export the body parser's JSON reader |
 
 ## 12. Threat model
 
@@ -296,17 +300,18 @@ Docs/17 needs a §3 row for `TranslationServiceToken` (provided by translations;
 |---|---|---|
 | **Stored XSS through a translated string** (a value with `<script>`, `<img onerror>`, `javascript:` in an allowed tag) | values are text: `<`+letter refused by default; allow-listed keys get six attribute-free tags only; the bundle is JSON (`nosniff`); the ui renders text; `escapeHtml` for server HTML | `test/validate.test.ts` (fuzzed), `test/http.test.ts` |
 | **Broken pages from a bad template** (unbalanced braces, an extra `{name}`, a dropped `{number}`, a plural without `other`) | ICU syntax through the framework's parser; placeholders must equal the source's | `test/validate.test.ts`, `test/service.test.ts` |
+| **App-level row rules skipped, hidden columns leaked** (a class's global scopes or `hidden` list) | records load through the app's class; model routes only for registered classes; `translate` overlays on the caller's `toJSON()`; only a plain object is a `{ table, id }` reference | `test/models.test.ts`, `test/http.test.ts` |
 | **Trojan Source / invisible text** (bidi controls, zero-width characters) | refused in strings and model fields | `test/validate.test.ts` |
-| **Cross-tenant read or write of overrides** | tenant table + ORM scope + RLS; scope from the request only; cache keys hashed per tenant and the store's tenant view | `test/http.test.ts`, `test/rls.test.ts`, `test/cache.test.ts` |
+| **Cross-tenant read or write of overrides** | tenant table + ORM scope + RLS; scope from the request only; cache keys hashed per tenant and the store's tenant view; app entries always in the store's global view | `test/http.test.ts`, `test/rls.test.ts`, `test/units.test.ts` |
 | **A team changing text for every team** | app overrides only from a platform request; `wildcardExclude` advice | `test/http.test.ts` ("scope") |
 | **Cross-tenant model translations** | records loaded in the caller's tenant; side table tenant-scoped with composite foreign keys | `test/models.test.ts`, `test/rls.test.ts` |
-| **Editing without permission** | deny by default: permissions for strings (no provider = refused), the record's `update` for content; a throwing or slow check denies | `test/http.test.ts`, `test/units.test.ts` |
+| **Editing without permission** | deny by default: permissions for strings (no provider = refused), the record's `update` for content; a throwing or slow (2 s) permission or policy check denies; the import is checked with its locale | `test/http.test.ts`, `test/units.test.ts` |
 | **Enumeration** (which tables are translatable, which ids exist) | the same 404 for unlisted, missing, foreign and hidden | `test/http.test.ts` |
 | **Oversized imports** | body limit, ≤ 5,000 entries, per-value caps, at most 20 issues, all-or-nothing | `test/http.test.ts`, `test/service.test.ts` |
-| **Mass assignment / prototype pollution** | exact key lists, the framework's safe JSON parser, outputs built fresh (`Object.create(null)` dictionaries) | `test/http.test.ts`, `test/units.test.ts` |
-| **Cache poisoning across tenants or stale text after a write** | hashed keys, tenant view, forget after commit, TTL; a failing cache is bypassed | `test/cache.test.ts` |
+| **Mass assignment / prototype pollution** | exact key lists, prototype keys refused in files, outputs built fresh (`Object.create(null)` dictionaries) | `test/http.test.ts`, `test/units.test.ts` |
+| **Cache poisoning across tenants or stale text after a write** | hashed keys, tenant view, app entries in the global view (one forget reaches every tenant), forget after commit, TTL; a failing cache is bypassed | `test/units.test.ts`, `test/provider.test.ts` |
 | **Query injection** (locale, key, `q`, cursor) | strict parsers; bound parameters through the ORM | `test/units.test.ts` (fuzzed), `test/http.test.ts` |
-| **Path traversal in CLI import/export** | files only inside the app folder, ≤ 5 MB, never overwriting without `--force` | `test/commands.test.ts` |
+| **Path traversal in CLI import/export** | files only inside the app folder (the deepest existing folder resolved, checked again after creating folders), never a symbolic link, ≤ 5 MB, never overwriting | `test/provider.test.ts` |
 | **Second write path** (generated CRUD writing the tables unvalidated) | every table `{ internal: true }` | `test/installer.test.ts` |
 | **Bundle as a cross-site data leak** | public text only (`bundle.include`); `private, no-cache`; tenant overrides only for a request with that tenant | `test/http.test.ts` ("bundle") |
 
