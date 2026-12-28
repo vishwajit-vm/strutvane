@@ -39,6 +39,7 @@ You need one for any change to:
 | [0017](0017-activity-log.md) | `@strutvane/activity-log` 0.1: per-record change history and an activity feed | Accepted (2026-12-28) |
 | [0018](0018-settings.md) | `@strutvane/settings` 0.1: typed, database-backed app, tenant and user settings | Accepted (2026-12-28) |
 | [0019](0019-agent-tools.md) | `@strutvane/agent-tools` 0.1: AGENTS.md for the app and a read-only local MCP server | Accepted (2026-12-28) |
+| [0020](0020-relations-to-users.md) | Relations to users through a user directory: author pickers and `?include=author` (acceptance J-06) | Accepted (2026-12-28) |
 | [0021](0021-comments.md) | `@strutvane/comments` 0.1: threaded comments, mentions and reactions on any record | Accepted (2026-12-28) |
 | [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Accepted (2026-12-28) |
 | [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Accepted (2026-12-28) |
