@@ -140,8 +140,8 @@ A collection is only ever one of the listed names, per table: `add()` to an unli
 1. **Size while reading:** bytes are read up to the collection's `maxSize` + 1; one byte more stops the read (`file_too_large`); an empty file is `file_empty`. HTTP uploads are also bounded by `parseMultipart` limits while streaming (one file, field `file`, the collection's `maxSize`).
 2. **Type from the bytes** (`detectMime`), then `accept` (`file_type_not_allowed`). The browser's type and the file extension are ignored.
 3. **Raster images** (`image/jpeg|png|gif|webp`): the header is parsed by the package's own pure-JS probe (no decoding): width × height over `images.maxPixels` (40 MP) or either side over `images.maxDimension` (12,000) is `image_too_large`; a header that doesn't parse is `file_corrupt`. Only then may a decoder see the file.
-4. **Metadata stripping** (default `images.stripMetadata: true`): with sharp, the image is decoded with `limitInputPixels`, auto-rotated by its EXIF orientation and re-encoded without metadata; with the pure-JS driver, the file is rewritten from its parsed structure, keeping only image data (JPEG: SOI, DQT/DHT/SOF/SOS/scan data, EOI, and an ICC profile; PNG: critical and colour chunks, no `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME`; WebP: no `EXIF`/`XMP ` chunks; GIF: no comment or foreign application extensions). Trailing bytes after the image end are dropped either way, which also breaks image/archive and image/script polyglots.
-5. **Name:** the display name and file name go through `sanitizeFileName` (NFC, path parts, control and bidi characters removed, ≤ 200 characters); a caller-given `name` with control or bidi characters is the issue `invalid_characters`, not silently changed.
+4. **Metadata stripping** (default `images.stripMetadata: true`), always by the package's own pure-TS stripper, whichever driver is installed: the file is rewritten from its parsed structure **without re-encoding** (lossless, animation kept), keeping only image data. JPEG: SOI, the JFIF APP0, an ICC profile (APP2), Adobe APP14, tables, SOF/SOS and scan data, EOI; every other APPn (EXIF, XMP, IPTC, JFXX thumbnails) and every comment is dropped, and a non-default EXIF **orientation is re-inserted as a minimal EXIF block holding only that tag**, so photos still display upright. PNG: critical, colour and animation chunks only, no `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME`. WebP: image, alpha, animation and ICC chunks only, the VP8X EXIF/XMP flags cleared. GIF: frames, graphic control and plain-text blocks and the looping extension only, no comments or foreign application extensions. Trailing bytes after the image end are dropped, which also breaks image/archive and image/script polyglots. The result is probed again and must have the same format and size, or the upload is `file_corrupt`.
+5. **Name:** the display name and file name go through `sanitizeFileName` (NFC, path parts, control and bidi characters removed, ≤ 255 characters); a caller-given `name` with control or bidi characters is the issue `invalid_characters`, not silently changed.
 
 Apps that need virus scanning or quotas run them before `add()` (or use `@strutvane/files` for that field).
 
@@ -156,15 +156,17 @@ A plain JSON object: keys `^[A-Za-z][A-Za-z0-9_]{0,63}$` (so never `__proto__` o
 ```ts
 interface ImageDriver {
   readonly name: string
-  /** Decode, auto-orient and re-encode `input` without metadata. */
-  strip(input: Uint8Array, probe: ImageProbe, limits: ImageLimits): Promise<Uint8Array>
-  /** Make one conversion; `undefined` when the driver can't convert. */
-  convert(input: Uint8Array, spec: ConversionSpec, limits: ImageLimits): Promise<ConvertedImage | undefined>
+  /** false: conversions are recorded as `skipped` and never asked for. */
+  readonly resizes: boolean
+  /** Make one conversion from the (already stripped) original. */
+  convert(input: Uint8Array, spec: ConversionSpec, limits: DecodeLimits, signal?: AbortSignal): Promise<ConvertedImage>
 }
 ```
 
-- **`sharpDriver()`** (the default when `sharp` resolves): `sharp` is an **optional peer dependency**. sharp 0.35 has **no install script**: it ships prebuilt binaries as optional platform packages (`@img/sharp-<platform>`) and a WebAssembly fallback, so it installs under the synced `strict-allow-scripts=true` without an `allowScripts` entry (checked on 2026-12-28 with `npm view sharp@0.35.6 scripts`, and by `@strutvane/files`, which installs it the same way). Every call sets `limitInputPixels` to `maxPixels`, `animated: false` (first frame), `failOn: 'error'`, a 30 s timeout and no metadata in the output.
-- **`pureDriver()`** (when sharp is missing or `images.driver: 'pure'`): probes and strips (§5.2 step 4) in plain TypeScript, and **does not resize**: conversions are recorded as `skipped` with the reason `no_image_driver`, the original is still stored and served. One warning at boot says how to enable conversions (`npm install sharp`). Orientation is not applied by this driver: a JPEG whose EXIF orientation was removed may show rotated (documented).
+Stripping is not part of the driver (§5.2 step 4): it is the same pure-TS code for every driver, so an app's own driver can't weaken it.
+
+- **`sharpDriver()`** (the default when `sharp` resolves): `sharp` is an **optional peer dependency**. sharp 0.35 has **no install script**: it ships prebuilt binaries as optional platform packages (`@img/sharp-<platform>`) and a WebAssembly fallback, so it installs under the synced `strict-allow-scripts=true` without an `allowScripts` entry (checked on 2026-12-28 with `npm view sharp@0.35.6 scripts`, and by `@strutvane/files`, which installs it the same way). Every call sets `limitInputPixels` to `maxPixels`, `animated: false` (first frame), `failOn: 'error'`, `sequentialRead`, a 30 s timeout, auto-rotates by the EXIF orientation (the output has no metadata, so it is stored upright) and never enlarges.
+- **`pureDriver`** (when sharp is missing or `images.driver: 'pure'`): **does not resize**: conversions are recorded as `skipped` with the reason `no_image_driver`, the original is still stored and served. Probing and stripping work the same as with sharp. One warning at boot says how to enable conversions (`npm install sharp`), only when a collection has conversions or responsive widths.
 - An app may bind its own driver (`MediaImageDriverToken`), for example one that calls an image service.
 
 ### 6.2 What a conversion is
@@ -247,7 +249,7 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_media', group: 'api' 
 
 `media().temporaryUrl(item, { conversion?, expiresIn? })` signs `<path>/signed/<uuid>/<variant>?tenant=<id>` with the framework's `UrlSigner` (purpose `media:serve`, the app's keyring, so a rotated `APP_KEY` with the old key in `APP_PREVIOUS_KEYS` keeps links working until they expire). Expiry 30 s – 7 days, default `urlTtlSeconds`.
 
-- The **tenant is inside the signed URL**: the route loads the row inside that tenant only (`runWithTenant`), so a link can't be replayed against another tenant, and a request whose session is in a different tenant gets 404.
+- The **tenant is inside the signed URL**: the route loads the row inside that tenant only (`runWithTenant`), whatever the session's tenant, so a link serves only the file it was signed for and can't be replayed against another tenant (a changed tenant breaks the signature). Unknown or repeated query parameters are refused like a bad signature.
 - A link is a **bearer token for one file and variant until it expires**: whoever has it can download (that is its purpose: `<img src>` and e-mail links). It doesn't survive the media row (deleted media → 404) and can't be widened (variant and uuid are signed).
 - A bad, expired or tampered link is one `403 media_link_invalid` (no difference between "expired" and "wrong", no oracle).
 
@@ -318,24 +320,24 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 
 | Threat | Mitigation | Tested by |
 |---|---|---|
-| **Polyglot files** (a JPEG that is also a ZIP, HTML or script) | type from magic bytes; raster images rewritten from their parsed structure (pure-JS) or re-encoded (sharp), trailing bytes dropped; non-images served as `attachment` with `nosniff` | `test/images.test.ts` (polyglot fixtures), `test/http.test.ts` |
-| **SVG with script, HTML disguised as an image** | `image/*` never matches active content; SVG only when named; then never converted and always `attachment` with a sandboxing CSP | `test/rules.test.ts`, `test/http.test.ts` |
+| **Polyglot files** (a JPEG that is also a ZIP, HTML or script) | type from magic bytes; raster images rewritten from their parsed structure, trailing bytes dropped; non-images served as `attachment` with `nosniff` | `test/images.test.ts` (polyglot fixtures), `test/http.test.ts` |
+| **SVG with script, HTML disguised as an image** | `image/*` never matches active content; SVG only when named; then never converted and always `attachment` with a sandboxing CSP | `test/service.test.ts`, `test/http.test.ts` |
 | **Decompression bombs** (a 50 KB PNG declaring 50,000 × 50,000 px, a JPEG with a huge SOF) | header-only probe before any decode: `maxPixels`, `maxDimension`; sharp's `limitInputPixels`, first frame only, a timeout | `test/images.test.ts` |
-| **Zip bombs and archives** | archives are never opened; accepting `application/zip` stores the bytes as they are, bounded by `maxSize` | `test/rules.test.ts` |
+| **Zip bombs and archives** | archives are never opened; accepting `application/zip` stores the bytes as they are, bounded by `maxSize` | `test/service.test.ts` |
 | **Oversized uploads** | `parseMultipart` limits while streaming (413), the collection's `maxSize` while reading (`file_too_large`), a 50 MB hard cap | `test/http.test.ts` |
 | **Path traversal in names** (`../../etc/passwd`, `C:\x`, NUL, bidi) | names never reach a key; keys are `media/<uuid>/<variant>.<ext>`, checked by `assertSafeKey`, under the tenant prefix; display names sanitised | `test/service.test.ts`, `test/http.test.ts` |
-| **Cross-tenant read or write** (guessing uuids, replaying a signed link in another tenant) | tenant column + ORM scope + RLS on `media`; files under `tenants/<id>/`; signed links carry the tenant and are served only inside it; a foreign uuid is the same 404 | `test/http.test.ts` (tenancy), `test/rls.test.ts` (PGlite, non-owner role), `test/signed.test.ts` |
-| **Serving without authorization** | every route checks the owning record's policy (deny by default); the file route is policy-checked; signed links are short-lived, purpose-bound and signed with the app keyring | `test/http.test.ts`, `test/signed.test.ts` |
+| **Cross-tenant read or write** (guessing uuids, replaying a signed link in another tenant) | tenant column + ORM scope + RLS on `media`; files under `tenants/<id>/`; signed links carry the tenant and are served only inside it; a foreign uuid is the same 404 | `test/http.test.ts` (tenancy), `test/rls.test.ts` (PGlite, non-owner role), `test/http.test.ts` |
+| **Serving without authorization** | every route checks the owning record's policy (deny by default); the file route is policy-checked; signed links are short-lived, purpose-bound and signed with the app keyring | `test/http.test.ts`, `test/http.test.ts` |
 | **Enumeration** (which tables have media, which uuids exist) | random v4 uuids; one 404 for every "not for you" reason | `test/http.test.ts` |
-| **Forged or tampered signed links** (other uuid, other variant, other tenant, longer expiry) | HMAC over the whole path and query (`UrlSigner`), one 403 for every failure | `test/signed.test.ts` |
+| **Forged or tampered signed links** (other uuid, other variant, other tenant, longer expiry) | HMAC over the whole path and query (`UrlSigner`), one 403 for every failure | `test/http.test.ts` |
 | **EXIF/GPS leaks** | metadata stripped before storage by default; conversions are made from the stripped original | `test/images.test.ts` |
 | **Mass assignment / prototype pollution** (`tenant_id`, `storage_key`, `__proto__` in custom properties) | exact key lists; custom-property keys by pattern; the framework's safe JSON parser; outputs built fresh | `test/http.test.ts`, `test/units.test.ts` (fuzzed) |
 | **Stored-row tampering** (a hand-edited `conversions` or `storage_key` pointing elsewhere) | conversion keys are derived from the uuid, never read from the row; `storage_key` must equal the derived key or the row is treated as missing | `test/service.test.ts` |
-| **Storage exhaustion by orphans** | the pending → ready → deleting lifecycle; `media:clean` | `test/clean.test.ts` |
+| **Storage exhaustion by orphans** | the pending → ready → deleting lifecycle; `media:clean` | `test/service.test.ts` |
 | **Information in errors and logs** | messages from the catalog; failures logged by error name and code only; never file names, bytes or keys at info level | `test/http.test.ts`, `test/units.test.ts` |
 | **Policy errors** | a throwing policy denies; only `true` allows | `test/units.test.ts` |
 
-**Residual risks (documented):** a signed link is a bearer token until it expires; the media manager list (`Media viewAny`) reveals metadata of media on records the reader may not open (an admin capability); `maxFiles` is soft under concurrency (gap 7); the pure-JS driver doesn't apply EXIF orientation; SVGs accepted on purpose are stored unsanitised (served as downloads only).
+**Residual risks (documented):** a signed link is a bearer token until it expires; the media manager list (`Media viewAny`) reveals metadata of media on records the reader may not open (an admin capability); `maxFiles` is soft under concurrency (gap 7); SVGs accepted on purpose are stored unsanitised (served as downloads only).
 
 ## 13. Failure scenarios
 
@@ -343,9 +345,9 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 |---|---|
 | `config/media.ts` invalid, or `disk` not configured / public | boot fails, naming the setting |
 | `media` table missing | one warning at boot; routes answer `503 media_unavailable`; the rest of the app runs |
-| sharp missing or fails to load | boot warning; the pure-JS driver probes and strips; conversions `skipped` |
+| sharp missing or fails to load | boot warning (when conversions are configured); originals are still probed and stripped; conversions `skipped` |
 | a conversion throws (corrupt data deep in the file, timeout) | that conversion `failed`; others run; the original stays served |
-| the disk fails during upload | the `pending` row is removed again when possible (else left for `media:clean`); `503 media_unavailable` |
+| the disk fails during upload | the row stays `pending` (hidden) for `media:clean`; `503 media_unavailable`; the log names the error class and code, never a path |
 | the disk fails during delete | the row stays `deleting` (hidden); `media:clean` retries |
 | the database fails after the file was written | the row stays `pending`; `media:clean` removes row and file |
 | two uploads into a single-file collection at once | both are stored; each removes the items older than itself once `ready`, so one survives |
