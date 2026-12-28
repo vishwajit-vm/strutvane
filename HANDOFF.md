@@ -96,6 +96,12 @@ Template:
   - merge the remaining RFC PRs
   - review and accept the ten new add-on RFCs and their package PRs
 
+### 2026-12-29 ~04:15 IST: account A — overnight run to the lead's 70% weekly cap; nine add-on RFCs accepted on delegation; first add-on 0.1.0s staging
+- Did: accepted RFC-0032/0033/0034/0035/0037/0038/0039/0040/0041 (decisions #163–#171; the lead delegated pending decisions on 28 Dec); all ten new add-ons built (pdf, media-library, feature-flags, webhooks, mail-templates, resource-views, notification-channels, translations, form-builder, workflows); media-library merged and versioned; oauth-server 0.1.0 staged; framework #90/#91 PRs (#100, #105) held for 0.6.0; tooling#17 sync targets.
+- Verified by re-running: the coordinator gates listed in STATE (3× each). | Agent-reported: every package's own gate numbers, the RFC reviews, the follow-up work in progress.
+- Lessons: (1) accepted add-on RFCs always came back with 10–14 package follow-ups — gate AFTER acceptance, not before, or the gate is wasted; (2) an independent security review found real issues in a package its builder had already self-reviewed (mail-templates): keep independent reviews for packages that render user content; (3) a stopped gate script left its lane lock behind — `dep-gate.sh` now traps EXIT; (4) don't paste unreleased-package findings in public text even when the package isn't published.
+- Next session should start with: §1; the lead approves the staged versions (STATE top list); then finish the RFC follow-ups on each add-on branch (each NEXT.md), coordinator re-gate, `first-release` for each (translations/form-builder/workflows need the lead's npm trusted publisher first); framework 0.5.9 → 0.6.0.
+
 ### 2026-12-23 ~03:30 IST: account A — overnight run to the lead's 04:00 deadline; framework 0.5.8 + redis 0.2.2 live; many PRs waiting on macOS runners
 - Did: architecture docs (hub#69); fixes found by the doc writers (search#9, redis#18, observability#13); docs#27 CodeQL (hub#72 + docs#34); Strata polish pass (design-strata#1); ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18; eight add-ons moved to framework 0.5.8; framework#67, auth#41, hub#73 + docs#35; Releases v0.5.8 (framework) and v0.2.2 (redis).
 - Verified by re-running: every gate listed as "coordinator" in STATE (top entry). | Agent-reported: the add-on gates, auth#41, framework#67 run 1, the docs notes.
