@@ -206,7 +206,7 @@ Uninstall reverses the patches and deletes the files while they are unchanged. A
   - no `end`: `filter[start][gte]=from&filter[start][lt]=to`;
   - `end` not nullable: `filter[start][lt]=to&filter[end][gte]=from`;
   - `end` nullable: both of those (the second with `filter[end][null]=true`). The two result sets are merged by primary key.
-  Each query pages `page[size]=pageSize` until a short page arrives or `maxEvents` is reached. Then the calendar shows "More events than shown: narrow the range". Dates are sent as `YYYY-MM-DD` for `date` columns and as ISO 8601 UTC for `timestamp` columns.
+  Each query pages `page[size]=pageSize` until a short page arrives or `maxEvents` is reached; with two queries (a nullable end) `maxEvents` is one budget shared by both, not one each. Then the calendar shows "More events than shown: narrow the range". Dates are sent as `YYYY-MM-DD` for `date` columns and as ISO 8601 UTC for `timestamp` columns.
 - **Lanes and days come from the definition and the grid, never from data.** There is no `DISTINCT`, so a board can't enumerate values, and its lanes are the enum values the manifest already publishes. Totals are what the list API already discloses to that actor.
 
 ### 5.2 Writing: a move is the resource's own update
@@ -262,6 +262,16 @@ No hook, no event, no import of another add-on. It depends on `@strutvane/framew
 | **A view that loosens access by configuration** | A screen always has a permission; the add-on reads no request; an invalid view is off, never half-on | unit: deny by default (no PermissionProvider → no screen); invalid view → no screen |
 | **Lost updates** (two people drag the same card) | Last write wins (no ETag in the CRUD API yet, gap F1). Ties are ordered by primary key, and a `409/412` from a future framework rolls back and reloads | documented residual risk |
 
+**Renderer duties.** The read bounds above (at most 4 concurrent lane loads, the shared `maxEvents` budget, stopping at the depth cap) are the renderer's to keep; `/client` gives the queries and `canLoadPage`, not a pager. The server's own caps (100 rows per page, 10,000 rows deep, the API rate limit) bound every request either way, so a renderer that ignores them costs requests, not safety.
+
+**A custom `permission`** (`permission: 'boards.view'`) shows the screen, and so the resource name, column names and lane values, to actors with that permission even when they may not list the resource; rows stay protected by the API. The provider logs `resource_views.custom_permission` (warn) for every such view. Gap G9 would close it in the framework.
+
+**A derived default permission is confirmed** against the framework's resource catalog (`ResourceCatalogToken.describe(type).table === table`). When it names another table or none (a table such as `external_ids`, whose label loses the `_id`), the view is switched off and reported, never gated by another resource's permission.
+
+**Fields a policy hides** (`readableFields`) from some actors make that actor's lane requests answer 422 `unknown_field` when the view's title, card fields, grouping or position column is among them: fail closed, nothing leaks, but the board is unusable for that actor. Keep a view's columns to fields every viewer may read.
+
+**Text in announcements:** placeholder values (a card's title) and problem texts pass through `plainText` (control and bidirectional characters removed, capped) before they reach a live region.
+
 **Residual risks (documented, not fixed in 0.1):** lost updates without ETags. Non-atomic lane re-numbering: a failure midway leaves a valid order with gaps, and the client rolls back what it can. Totals counted by SQL scope before the per-row `view` re-check, a framework behaviour the list API already has.
 
 ## 8. Failure scenarios
@@ -296,7 +306,8 @@ No hook, no event, no import of another add-on. It depends on `@strutvane/framew
 | G5 | Members of unknown screen types are not resolved per request locale (only the common `title`/`description`/`nav.group` are) | Lane labels are in the app's default locale | RFC-0016 open question 7 extended to type members |
 | G6 (U8) | No semantic status colour tokens in the designs | Lanes have no accent colours | U8 |
 | G7 | The CRUD list API has no OR filter | A nullable `end` needs two range queries | `filter[or]` or a range-overlap operator |
-| G8 | The CRUD permission type (`camelCase(singularize(table))`) comes from an internal inflector | The default permission is derived from `metadata().label.singular`; a parity test against `ResourceCatalogToken` guards it | Export the resource type (in `metadata()` or the catalog) |
+| G8 | The CRUD permission type (`camelCase(singularize(table))`) comes from an internal inflector | The default permission is derived from `metadata().label.singular`; at boot the catalog must confirm it (`describe(type).table`), else the view is switched off | Export the resource type (in `metadata()` or the catalog) |
+| G9 | The manifest serves an add-on screen whose `resource` the actor may not list | A view with a custom permission shows the resource's column names and lane values to such actors (rows stay protected) | Drop screens whose `resource` is missing from that actor's resource list, or let a registration name the resource it depends on |
 
 ## 11. Open questions (with the recommended default)
 
