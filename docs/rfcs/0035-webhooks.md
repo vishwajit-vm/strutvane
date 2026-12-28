@@ -85,13 +85,15 @@ The event `webhook.ping` is always available and sent only by `POST …/endpoint
 
 Times are epoch milliseconds (`BIGINT`) from the app's clock, in the package's own columns (`registered_at`, `changed_at`, `queued_at`: the ORM manages `created_at` / `updated_at` itself and refuses them in `forceCreate`, gap 12); with tenancy on, `webhook_endpoints`, `webhook_deliveries` and `webhook_attempts` get the tenant column (ORM scope, ADR-0007 RLS on PostgreSQL, composite foreign keys).
 
-**`webhook_endpoints`**: `id`; tenant; `url` string(2048); `description` string(255) default `''`; `events` text (JSON array); `secret` text (encrypted, §5.3); `previous_secret` text nullable (encrypted); `previous_secret_until` bigint nullable; `disabled_reason` string(32) nullable (`failures`, `gone`, `address_blocked`, `secret_unreadable`, `manual`; **an endpoint is enabled while it is `NULL`**, so raw statements never compare booleans across engines); `consecutive_failures` integer; `last_success_at`, `last_failure_at` bigint nullable; `registered_at`, `changed_at` bigint. Indexes lead with the tenant column in a tenancy app.
+**`webhook_endpoints`**: `id`; tenant; `url` string(2048); `description` string(255) default `''`; `events` text (JSON array); `secret` text (encrypted, §5.3); `previous_secret` text nullable (encrypted); `previous_secret_until` bigint nullable; `disabled_reason` string(32) nullable (`failures`, `gone`, `address_blocked`, `secret_unreadable`, `manual`; **an endpoint is enabled while it is `NULL`**, so raw statements never compare booleans across engines); `consecutive_failures` integer; `last_success_at`, `last_failure_at` bigint nullable; `registered_at`, `changed_at` bigint; `slot` integer, unique per tenant (§6.7). Indexes lead with the tenant column in a tenancy app.
 
-**`webhook_deliveries`**: `id`; tenant; `endpoint_id` (`foreignId`, constrained, cascade); `event` string(128); `message_id` string(64); `payload` text (the exact JSON body that is signed); `status` string(16) (`pending`, `sending`, `succeeded`, `failed`, `cancelled`); `attempts` integer; `next_attempt_at` bigint nullable; `claimed_until` bigint nullable; `last_status` integer nullable; `last_error` string(32) nullable; `queued_at`, `finished_at` bigint. Unique `(endpoint_id, message_id)` (with the tenant first in a tenancy app); index `(status, next_attempt_at)`.
+**`webhook_deliveries`**: `id`; tenant; `endpoint_id` (`foreignId`, constrained, cascade); `event` string(128); `message_id` string(64); `payload` text (the exact JSON body that is signed); `status` string(16) (`pending`, `sending`, `succeeded`, `failed`, `cancelled`); `attempts` integer; `next_attempt_at` bigint nullable; `claimed_until` bigint nullable; `deferred_at` bigint nullable (set while the delivery waits for its tenant's in-flight cap, §6.6); `last_status` integer nullable; `last_error` string(32) nullable; `queued_at`, `finished_at` bigint. Unique `(endpoint_id, message_id)` (with the tenant first in a tenancy app); index `(status, next_attempt_at)`.
 
 **`webhook_attempts`**: `id`; tenant; `delivery_id` (constrained, cascade); `attempt` integer; `started_at` bigint; `duration_ms` integer; `status_code` integer nullable; `outcome` string(16) (`succeeded`, `failed`); `error` string(32) nullable. Unique `(delivery_id, attempt)`. **No response body is stored**: it is a third party's content and may echo the payload.
 
 **`webhook_receipts`** (incoming replay store, §7.3): `id`; `source` string(64); `message_id` string(128); `expires_at` bigint; unique `(source, message_id)`. Global (`{ global: true }` in a tenancy app): verification runs before any tenant is known.
+
+**`webhook_tenants`** (global): `id`; `tenant_key` string(64) unique; `registered_at`. The tenants that registered an endpoint, written before the endpoint insert (idempotent). `webhooks:retry` and `webhooks:prune` visit each (gap 4); only ids, never removed (a tenant with no work costs two cheap queries).
 
 **Why direct statements for state changes:** the ORM on 0.5.8 has no conditional bulk update (§11 gap 2). Claiming a delivery must be atomic (`UPDATE … SET status = 'sending', attempts = attempts + 1, claimed_until = ? WHERE id = ? AND (status = 'pending' AND next_attempt_at <= ? OR status = 'sending' AND claimed_until < ?)`), so a redelivered job, the sweeper and a second worker can never send the same attempt twice. These statements use the framework's `sql` tag (identifiers through `sql.id`, values bound), are marked `unsafeRaw` with a reason, name their tenant explicitly and run with it set for the transaction, so PostgreSQL's row-level security sees it (the pattern `@strutvane/privacy` uses). Reads and inserts go through the ORM.
 
@@ -163,6 +165,22 @@ Disabling cancels its `pending` deliveries and emits `webhooks.endpoint.disabled
 
 - The job id and the delivery id are stable; claiming is atomic; a second job for the same delivery finds nothing to claim and returns.
 - A worker that dies mid-send leaves the delivery `sending` with `claimed_until` (timeout + 60 s) in the past: the next claim (the retry command, or a later job) takes it again and counts the attempt. Receivers deduplicate on `webhook-id` (the spec's at-least-once rule).
+- A claim that loses a lock race (MySQL deadlock, PostgreSQL serialization failure) is tried once more, then counts as "not claimed": the delivery stays due for the next job or sweep.
+
+### 6.6 Per-tenant in-flight cap
+
+`delivery.maxInFlightPerTenant` (0–1000; default 10 with tenancy, no cap without, where one app-wide cap would let one slow endpoint hold every slot) bounds the attempts one tenant has in flight, so one team's slow receivers can't hold every shared queue worker.
+
+- **Claim:** the claim statement counts the tenant's live claims (`sending` with `claimed_until` not passed) in the same `UPDATE`, in a derived table (MySQL error 1093 otherwise). Expired claims (a crashed worker) don't count.
+- **Over the cap:** the delivery is *deferred*: back to `pending` with `deferred_at` set and `next_attempt_at` 60–120 s ahead. No attempt is counted, nothing is dropped, and no job is queued for it: a job per waiting delivery would flood the shared queue.
+- **Hand-off:** each finished attempt takes the tenant's oldest deferred delivery (clearing its mark) and queues one job for it, so a backlog drains at the cap's pace, oldest first.
+- **Backstop:** with a queue that holds delayed jobs, `webhooks:retry` queues the due deliveries and at most a cap's worth of deferred ones per run. On the sync connection it sends inline, and deferred deliveries wait for it.
+- **Precision:** exact on SQLite (one writer). On PostgreSQL (read committed) and MySQL, a burst of simultaneous claims can pass the cap by a few attempts. It is a fairness bound, not a security boundary.
+- There is no per-endpoint cap in 0.1: inside one team, one slow endpoint can use the team's whole budget (follow-up).
+
+### 6.7 Endpoint cap under concurrency
+
+Each endpoint takes the lowest free `slot` from 1 to `endpoints.maxPerTenant`, and `(tenant, slot)` is unique. Of two concurrent creates that pick the same slot, one insert fails on the index (in a nested transaction, so it doesn't abort an outer one on PostgreSQL) and looks again, up to 5 rounds, then `409 webhooks_conflict`. With every slot taken: `409 webhooks_limit_reached`. This works the same on SQLite, PostgreSQL and MySQL, without locks. Deleting an endpoint frees its slot. Lowering the cap keeps a team's existing endpoints above it.
 
 ## 7. Incoming verification
 
@@ -251,7 +269,13 @@ Labels come from the `webhooks.*` message catalog (`app.addMessages`). Creating,
 
 `node strut install:webhooks [--tenancy | --no-tenancy]`: writes `config/webhooks.ts` and `app/policies/webhook-endpoint.policy.ts` (never overwriting); writes `create_webhook_tables` (fixed name; idempotent) with the tenant column when tenancy is on; lists `WebhooksServiceProvider` and `webhooks` in `config/index.ts` (devkit `AppPatcher`). Uninstall removes the provider and the config entry and keeps the files and tables.
 
-The provider schedules `webhooks:retry` every minute and `webhooks:prune` daily. In a tenancy app both need `--tenant` (no tenant directory yet: gap 4): only the receipt part of the prune is scheduled; the installer and the boot print the per-tenant schedule lines to add, and the queue's delayed jobs remain the main path.
+The provider schedules `webhooks:retry` every minute and `webhooks:prune` daily, both `withoutOverlapping()` and `onOneServer()`. In a tenancy app, without `--tenant`, both visit every tenant on the package's `webhook_tenants` list (§4; no framework tenant directory yet, gap 4) inside that tenant (RLS applies):
+- the starting tenant rotates by the minute;
+- a retry run stops visiting after 45 s;
+- one tenant's failure is logged and the rest still run, and the command then fails with `webhooks_runs_failed`;
+- after three failed tenants in a row the run stops with one summary line.
+
+`--tenant=<uuid>` (repeatable) limits a run to the named tenants.
 
 ## 11. Framework gaps found (0.5.8)
 
@@ -260,7 +284,7 @@ The provider schedules `webhooks:retry` every minute and `webhooks:prune` daily.
 | 1 | No exported "check this URL without sending" (the client's address classifier and allow-list parser are internal) | URLs are checked syntactically when saved; the address check runs on each attempt (which is required anyway, for DNS changes) | `HttpClient.check(url): Promise<void>` throwing `ssrf_blocked` |
 | 2 | No conditional bulk update in the ORM | claims and transitions are direct `UPDATE`s (§4) | `Builder.update(values)` returning affected rows |
 | 3 | The tenant column helper is internal (RFC-0029 gap 1) | read from the schema snapshot, as privacy does | `tenantColumn()` from `/database` |
-| 4 | No tenant listing (RFC-0029 gap 7a) | `webhooks:retry` needs `--tenant` in tenancy apps | `TenantDirectoryToken` |
+| 4 | No tenant listing (RFC-0029 gap 7a) | the package keeps its own `webhook_tenants` list for the retry and prune commands | `TenantDirectoryToken` |
 | 5 | No exported safe JSON parser (`parseJsonSafely` is internal) | incoming payloads use a small reviver that refuses prototype keys and deep nesting | export it from `/core` |
 | 6 | No form screen type in RFC-0016 | endpoints are created and edited through the API | a `form` screen type |
 | 7 | Two `TenantRequiredError` classes (RFC-0029 gap 2) | matched by name and code | one class |
@@ -299,6 +323,8 @@ Connections used: container tokens (`EncrypterToken`, `QueueManagerToken`, `Even
 | **Mass assignment and prototype pollution** in the admin API | exact key lists, the framework's safe body parser | `test/http.test.ts` |
 | **Enumeration** of endpoints or deliveries | same 404 for missing, foreign and hidden | `test/http.test.ts` |
 | **Abuse as a request cannon** (a team pointing many endpoints at a victim) | per-tenant endpoint cap, `api` rate limits on the admin API, one ping a minute per endpoint, disabling after failures; receivers' 429 honoured | `test/http.test.ts`, `test/delivery.test.ts`, `test/hardening.test.ts` |
+| **One team starving others** (slow receivers holding every queue worker; a backlog flooding the queue) | per-tenant in-flight cap with deferral and slot hand-off (§6.6); retry runs on one server, without overlap, with a time budget | `test/limits.test.ts` (SQLite, PGlite RLS) |
+| **Endpoint cap race** (concurrent creates passing the cap) | unique `(tenant, slot)` index (§6.7) | `test/limits.test.ts` |
 | **The app's allow list reaching teams** (internal hosts the app allows for its own integrations) | deliveries never use the app's `HttpClientToken`; only `endpoints.allow` applies | `test/ssrf.test.ts` |
 | **Policy bypass by update** (a PATCH to a URL or events the `create` rule refuses) | `create` is asked again on the resulting draft | `test/hardening.test.ts` |
 
@@ -311,6 +337,8 @@ Connections used: container tokens (`EncrypterToken`, `QueueManagerToken`, `Even
 - **Tenancy on, tables without a tenant column**: every request, send and delivery fails closed with `webhooks_unavailable`.
 - **A secret that no longer decrypts** (`APP_KEY` replaced without keeping the old key, or one worker with another key): nothing is sent; the attempt fails with `secret_unreadable` and is retried, logged at error level; at the failure threshold the endpoint is disabled (`secret_unreadable`), and rotating gives it a new secret.
 - **Receiver down for days**: retries per §6.3, then `failed`; the endpoint disabled after `disableAfterFailures`.
+- **A tenant at its in-flight cap**: its new deliveries are deferred (§6.6) and handed on as attempts finish; a lost hand-off job is picked up by `webhooks:retry`.
+- **The database down during `webhooks:retry`**: each tenant's failure is logged, the run stops after three in a row, and the command fails (`webhooks_runs_failed`).
 
 ## 15. Test plan
 
