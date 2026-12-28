@@ -16,6 +16,7 @@
 ```
 
 - Product packages (`framework`, `auth`, `ui`, `files`, future ones) **never import each other**. They connect only through the six mechanisms in §2.
+- **One recorded exception: design packages** ([ADR-0024](adr/0024-strata-becomes-the-default-design.md), [RFC-0028](rfcs/0028-design-strata-and-default-switch.md) §3). `@strutvane/design-*` packages (Crisp, Vivid, Strata) depend on `@strutvane/ui` as a **peer + dev** dependency and import only `@strutvane/ui/design` (types and `defineDesign`). ui never imports a design; an app passes the design object to `<DesignProvider design>`. A design imports no other add-on.
 - CI enforces this with a dependency check in every repo. The integration repo enforces it across repos.
 
 ## 2. The six connection mechanisms
