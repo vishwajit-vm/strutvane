@@ -17,7 +17,9 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-21 — framework 0.5.7 live and 0.5.8 merged, auth 0.5.6 live; Strata started)
+## 0. Live status dashboard (updated 2026-12-29 — 0.1 add-on wave: ten new add-ons built, nine RFCs accepted on delegation; framework 0.5.9 waiting on macOS runners)
+
+> **29 Dec snapshot (details in STATE.md, top entry):** live since 21 Dec: framework 0.5.8, auth 0.5.6/0.5.7, ui 0.5.2, create-strutvane 0.5.6/0.5.7, redis 0.2.2, comments/backup/agent-tools/api-explorer 0.1.0. Staged or staging for the lead: oauth-server, tags, privacy, activity-log, settings, media-library, feature-flags, notification-channels, pdf 0.1.0. Built and in RFC follow-ups: webhooks, translations, form-builder, workflows, mail-templates; resource-views waits for framework 0.6.0. **Now:** framework 0.5.9 (#78 #80 #88 #103 #104 → version PR) → 0.6.0 (#76 #81 #100 #105) → add-on ranges and skeleton/installer 0.6. **Waiting on the lead:** npm approvals; trusted publishers for translations, form-builder, workflows; the files npm 403. Sections 0.1–0.4 below are as of 20–21 Dec.
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
