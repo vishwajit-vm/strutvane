@@ -232,7 +232,7 @@ This plan was written with 0.2 → 0.3 → 1.0. Plain 0.x versions (decision #13
 **Still open (for the lead):**
 1. agent-tools: build it in 0.4, or later (item 0.4-3)?
 2. F-27: do accounts made with `auth:user:create` count as verified, or must password sign-in wait for the email proof when `emailVerification: true` (item 0.4-2)?
-3. #138 API versions: in 0.4 (item 0.4-5) or 0.5?
+3. #138 API versions: *(answered 2026-12-28, #161: Phase A in 0.6)*
 4. Refresh doc 20 against the code (item 0.4-4)?
 5. Is Feb 2027 (§1, §6.2) still the 1.0 date?
 
@@ -261,7 +261,7 @@ This plan was written with 0.2 → 0.3 → 1.0. Plain 0.x versions (decision #13
 | 0.4-2 | Acceptance items in the other packages: F-17 full app opens on a placeholder page, F-25 test setup (skeleton/installer), F-19 related records on detail pages (ui), F-26 `auth:user:create` flags and `sv` usage line, F-27 unverified sign-in (auth; intent still open) | skeleton, create-strutvane, ui, auth | acceptance report §F-17, §F-19, §F-25 to §F-27 |
 | 0.4-3 | The rest of 0.3: agent-tools (the installer asks about it; timing still open), 0.3 integration + docs. The queue-dashboard release is in 0.4-6 | agent-tools, docs | §4.2 orders 3–4; §0.3 item 3; doc 18 §10 phase 2 |
 | 0.4-4 | *(still open)* Check doc 20 against the code: tick every P1/P2 row that is done in a package, and schedule the rest into 0.4 or 0.5 (for example observers, `replicate()`, strict mode, API resources, polymorphic and through relations are still marked 🆕/🟡 there) | hub doc 20, framework | doc 20 "How this is used" |
-| 0.4-5 | *(0.4 or 0.5 still open)* API versions side by side, OpenAPI per version, `Deprecation`/`Sunset` headers: RFC first, then build | hub RFC, framework | decision #138 |
+| 0.4-5 | *(moved, decision #161)* API versions side by side, OpenAPI per version, `Deprecation`/`Sunset` headers: RFC-0010 accepted 2026-12-28; Phase A in 0.6, Phase B (v2 OpenAPI, own RFC + ADR) before 1.0, Phase C in 0.6 if capacity allows | hub RFC, framework | decisions #138, #161 |
 | 0.4-6 | **Decided (#141):** first releases of the add-ons that are already built: files, search, charts, import-export, log-viewer, queue-dashboard (it needed framework 0.3.0, now live). PRs open for the first five; each needs its npm trusted publisher + `RELEASE_ENABLED` from the lead | each add-on | decision #141; §0.3 item 3; §4.2 order 3; §4.3 orders 1–2; hub issue #10 |
 | 0.4-7 | Release practices: plain 0.x in every repo, deprecate placeholders and the absorbed packages, tags + GitHub Releases | all repos | §0.3 items 2 and 4; hub issue #10 |
 | 0.4-8 | **Decided (#142):** new apps check for common passwords by default; an app can turn it off in its auth config | auth, skeleton | decision #142; #61 |

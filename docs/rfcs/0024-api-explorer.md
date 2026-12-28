@@ -113,7 +113,7 @@ All of them render descriptions as Markdown → HTML (so a sanitizer sits betwee
 
 1. **No OpenAPI document on the v2 `Application`** (RFC-0010 §7, item B). Until it exists, v2 apps get the `routes` source: no request/response schemas except manifest fields.
 2. **No seam to read the OpenAPI document server-side** (`OpenApiDocumentToken` or an `openapi.build` hook, RFC-0010 open question 8). With one, the explorer could filter the document per actor on the server and serve it behind its own gate instead of relying on the app's rule for `/openapi.json`.
-3. **No public API base path** (`ApiRoutingToken` in RFC-0010 §A): the `routes` source needs `apiPrefix` in `config/api-explorer.ts` to match `withRouting({ apiPrefix })`.
+3. **No public API base path** (`ApiRoutingToken` in RFC-0010 §4, Phase A): the `routes` source needs `apiPrefix` in `config/api-explorer.ts` to match `withRouting({ apiPrefix })`.
 4. **Routes answered by hooks** (`/api/auth/*`) are not in the route table, so the `routes` source can't list them.
 5. **No public non-model ability check** for v2 apps (a `Gate.allows(user, 'viewApiExplorer')`): `permissionGate` relies on a bound `PermissionProvider`, like the inspector's.
 
