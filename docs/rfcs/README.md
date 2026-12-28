@@ -29,14 +29,24 @@ You need one for any change to:
 | [0003](0003-errors-and-messages.md) | Errors, validation messages and form error handling | Accepted |
 | [0004](0004-logs-package.md) | `@strutvane/logs`: zero-config logging with a built-in viewer | Accepted |
 | [0006](0006-queues-and-background-work.md) | Queues and background work: jobs, retries, unique jobs, chains, batches, outbox | Draft |
-| [0007](0007-database-connections.md) | Several database connections, and every key in the app `.env` (#132) | Draft |
+| [0007](0007-database-connections.md) | Several database connections, and every key in the app `.env` (#132) | Draft; Amendment 1 accepted (2026-12-28, decision #152) |
 | [0009](0009-model-relations-in-resources.md) | Relations come from the model: names, many-to-many, pivot tables (acceptance F-11) | Accepted (2026-12-06) |
 | [0011](0011-manifest-many-to-many.md) | Many-to-many relations in the manifest: link editing in the admin (acceptance H-02) | Accepted (2026-12-12) |
 | [0012](0012-inspector.md) | `@strutvane/inspector` 0.1: a request inspector (requests, queries, jobs, notifications, exceptions) | Accepted (2026-12-12) |
 | [0013](0013-dashboards.md) | `@strutvane/dashboards` 0.1: declared admin dashboards computed on the server | Accepted (2026-12-12) |
 | [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, row selection and `AbortSignal` (framework#41) | Accepted (2026-12-12) |
 | [0016](0016-admin-screens-from-manifest.md) | Admin screens from the manifest: generic `table-timeline` and `widget-grid` screens for add-ons (decision #144, framework#42) | Accepted (2026-12-12) |
+| [0017](0017-activity-log.md) | `@strutvane/activity-log` 0.1: per-record change history and an activity feed | Accepted (2026-12-28) |
+| [0018](0018-settings.md) | `@strutvane/settings` 0.1: typed, database-backed app, tenant and user settings | Accepted (2026-12-28) |
+| [0019](0019-agent-tools.md) | `@strutvane/agent-tools` 0.1: AGENTS.md for the app and a read-only local MCP server | Accepted (2026-12-28) |
+| [0021](0021-comments.md) | `@strutvane/comments` 0.1: threaded comments, mentions and reactions on any record | Accepted (2026-12-28) |
+| [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Accepted (2026-12-28) |
+| [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Accepted (2026-12-28) |
+| [0024](0024-api-explorer.md) | `@strutvane/api-explorer` 0.1: an interactive API explorer with same-origin try-it-out | Accepted (2026-12-28) |
 | [0028](0028-design-strata-and-default-switch.md) | `@strutvane/design-strata` (Strata, the official design) and the switch of the default design | Draft |
+| [0029](0029-framework-extension-points.md) | Framework extension points for add-ons: tenancy reads, one tenant error, redaction profiles, model catalog, database settings, process trees, private disks, tenant directory, package-table models | Accepted (2026-12-28) |
+| [0030](0030-auth-kits-optional-auth-and-recovery.md) | Auth kits (`none`/`api`/`headless`/`basic`/`full`), optional auth at install, and `node strut auth:recover` | Accepted |
+| [0031](0031-oauth-server.md) | OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`) | Accepted (2026-12-28) |
 
 ## Template
 

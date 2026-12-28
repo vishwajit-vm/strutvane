@@ -953,7 +953,7 @@ Coverage thresholds: 90/90/85/90 (ecosystem standard).
 6. **The blocks flourish in new apps:** off by default (this spec), or on for the sign-in screen of new apps?
 7. **Visual regression tooling:** add Playwright (a new dev dependency, browser downloads in CI) or use the Edge already on the machine through a small script?
 
-### 15.1 Answers (the lead and the coordinator, 2026-12-21; decision #150)
+### 15.1 Answers (the lead and the coordinator, 2026-12-21; decision #156)
 
 1. **Resting orange:** accepted by the lead ("it's ok"). Rest `#d8582e`, hover `#ff5b1f`.
 2. **First version:** `0.5.0`, with the core train (coordinator, under the lead's standing instruction to decide routine points).

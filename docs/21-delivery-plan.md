@@ -17,10 +17,11 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-20 — framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5 live)
+## 0. Live status dashboard (updated 2026-12-21 — framework 0.5.7 live and 0.5.8 merged, auth 0.5.6 live; Strata started)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-21 ~03:45 IST (stopped by the lead at 57% weekly):** auth **0.5.6** is live (Release v0.5.6). Framework **0.5.8** is merged and its release run was staging at the stop. **Strata**, the new official design from the lead's portfolio (decision #150), is started: repo created, spec + plan (≈84 agent-hours ±30%) + RFC-0028 + ADR-0024 on draft hub#67, and the package (phase B) built on design-strata#1 (gate 3× 220 tests, CI 10/10), held for the lead's visual look. Next: 0.5.8 approval, Strata release, framework#65.
 > **2026-12-20 ~23:30 IST (run to the lead's 60% weekly cap):** the acceptance fixes from the 15 Dec runs are **all live on npm** (each checked with `npm view` gitHead = merge commit, each with a GitHub Release):
 > - framework **0.5.5, 0.5.6, 0.5.7** (migration error messages, interrupted MySQL migrations, teams-aware generators, GRANT hints, permissions columns);
 > - auth **0.5.3, 0.5.4, 0.5.5** (teams and API tokens end to end, the role map reads the framework's resource catalog, a passkey removal always leaves a way to sign in);

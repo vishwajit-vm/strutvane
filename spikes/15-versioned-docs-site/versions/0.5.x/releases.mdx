@@ -30,7 +30,7 @@ This table is generated from the project's one support table (`versions.json`) e
 
 0.5 is the **admin and numbers** release, released on 2026-12-13. The admin learns to manage many-to-many links and to show pages that add-ons bring, and the query builder learns to add up and group numbers in the database. If your app is on 0.4, read the [upgrade guide](../upgrade/) first. For most apps it's a version bump plus one `node strut migrate`.
 
-On npm today, all **available**: [`@strutvane/framework`](../packages/catalogue/#pkg-framework) 0.5.7, [`@strutvane/auth`](../packages/catalogue/#pkg-auth) 0.5.4, [`@strutvane/ui`](../packages/catalogue/#pkg-ui) 0.5.0, the designs [`@strutvane/design-crisp`](../packages/catalogue/#pkg-design-crisp) and [`@strutvane/design-vivid`](../packages/catalogue/#pkg-design-vivid) 0.5.0, and the installer [`create-strutvane`](../packages/catalogue/#pkg-create-strutvane) 0.5.4 (checked on 2026-12-20). A new app gets all of them:
+On npm today, all **available**: [`@strutvane/framework`](../packages/catalogue/#pkg-framework) 0.5.8, [`@strutvane/auth`](../packages/catalogue/#pkg-auth) 0.5.6, [`@strutvane/ui`](../packages/catalogue/#pkg-ui) 0.5.2, the designs [`@strutvane/design-crisp`](../packages/catalogue/#pkg-design-crisp) and [`@strutvane/design-vivid`](../packages/catalogue/#pkg-design-vivid) 0.5.0, and the installer [`create-strutvane`](../packages/catalogue/#pkg-create-strutvane) 0.5.7 (checked on 2026-12-28). A new app gets all of them:
 
 ```bash
 npm create strutvane@latest my-app
@@ -112,6 +112,12 @@ These are **Not yet available**: taking aggregate columns, groups or buckets fro
 
 These patch releases fixed the 0.5 line. Inside a line nothing breaks, so `npm update` picks them up.
 
+### framework 0.5.8
+
+- **Database commands say what went wrong.** In `migrate`, `migrate:*` and `db:seed`, a server that doesn't answer (a refused or reset connection, an unknown host, a timeout, a PostgreSQL server that is still starting) is `database_unreachable`, and a refused login is `database_login_failed`, instead of "Unexpected error … report the bug". On SQLite, a file that can't be opened, isn't a SQLite database or can't be written is `database_unreachable`. The message names the engine, where it connected and the user; the hint names the `.env` keys to check. No password, `DB_URL` or connection string is printed. See [Database](../database/#migrate-says-database_unreachable-or-database_login_failed).
+- **`--json` carries the GRANTs to run.** `database_permission_denied`'s `data` gains `grants`, the hint's statements with one complete statement per entry (`[]` when there is nothing safe to write), and `grantsFor` (`runtime` or `migration`), whose rights they are. Tools can show them one per line, next to the hint.
+- **Exit codes fit the failure.** An unreachable database and a refused login now exit with `5` instead of `1`, and an ORM usage error that reaches a command (such as `invalid_model_options`) exits with `3` and its own code and message instead of `internal_error`. No exit code changes meaning, and a script that treats any non-zero exit as a failure is unaffected. See [Exit codes](../strut-console/#exit-codes).
+
 ### framework 0.5.7
 
 - **`APP_URL` in production.** With `APP_ENV=production` and an `APP_URL` that isn't `https://`, `node strut start` logs one error line naming the fix; `security:check` and `doctor` (`app-url-https`) fail with the same text. The app still starts in 0.5; `APP_REQUIRE_HTTPS=true` makes it refuse now, as 0.6 will. See [Deployment](../deployment/#step-2-production-settings).
@@ -160,6 +166,17 @@ These patch releases fixed the 0.5 line. Inside a line nothing breaks, so `npm u
 - `migrate` warns about pure pivot tables without a unique index on their two keys.
 - The deprecation warnings for renamed and uppercase error codes no longer name a removal version.
 
+### auth 0.5.6
+
+- **MySQL and MariaDB:** removing a passkey or changing a team member's role no longer fails with a server error when the database picks it as a deadlock victim. The whole check runs again (up to four tries, with a short random pause), deciding from the rows as the other writer left them, so a team never loses its last owner and an account never loses its last way in. A lock wait timeout still fails at once, as before.
+- **If you call these checks inside your own transaction**, a deadlock rolls back your whole transaction, so auth can't retry for you: stop writing in that transaction and retry all of it. Open transactions with `db.transaction()`, never a raw `BEGIN`.
+
+### auth 0.5.5
+
+- **You can't remove your last way to sign in.** Removing a passkey that is the account's only way in (no password, no other passkey) is refused with 409 `last_sign_in_method` ("Add another way to sign in before removing this one"), and nothing is removed. With email links on, every account keeps a way in, so the guard doesn't apply. The check and the removal happen together under one lock, so two removals at once can't both slip through.
+- **For operators:** `auth.system.removePasskey({ userId, passkeyId, allowLastSignInMethod? })` keeps a way in by default; only `allowLastSignInMethod: true` removes the last one (for a lost or stolen device), and then answers `'ok-last'` so you know to give the person a way back with `node strut auth:user:password`.
+- **Sessions from a newer auth keep working** after a rollback: a sign-in method this version doesn't know reads as `'unknown'` instead of failing. If your code switches over `SessionMethod`, add a case for `'unknown'`.
+
 ### auth 0.5.4
 
 - **The role map reaches generated resources inside a team**: with `generatedResources: 'role-map'`, a team role's `'*'` and `'*.view'`, and `{ own: true }` grants, now apply to resources without a policy file, because auth reads their tenant and owner columns from the framework. Without the opt-in, nothing new opens.
@@ -178,6 +195,40 @@ These patch releases fixed the 0.5 line. Inside a line nothing breaks, so `npm u
 - **0.5.1:** sign-in works on MySQL and MariaDB (accounts, sessions and tokens are kept there, not in memory), a `DB_PASSWORD` kept only in `.env` is read, and once a database is configured auth never falls back to memory. Admins of resources without their own auth policy can filter and sort again.
 - **0.5.2:** `tenant:create` and `tenant:member:add` are hidden, and refused, in apps with teams off.
 
+### ui 0.5.2
+
+Released on 2026-12-28. Everything below is backwards compatible. Two changes show in every design without any work: the page background follows the theme, and enum values are badges. The other hooks change nothing on screen until a design styles them. The details, with an example for each, are in [For design authors: new hooks in ui 0.5.2](../designs/#for-design-authors-new-hooks-in-ui-052).
+
+- **The page follows the theme.** The scrollbar and the overscroll area turn dark in dark mode: ui sets `color-scheme` and the background on `<html>`, at zero specificity, so your own `html { background }` still wins. Admin embedded in a page of your own? Pass `documentTheme={false}` to `<DesignProvider>` (or to `designStylesheet()`), and `<html>` is left alone. See [My page background changed](../designs/#my-page-background-changed-after-the-ui-update).
+- **List columns know their type.** Every list header and cell carries `data-sv-type` (the field type); numeric columns also carry `data-sv-align="end"`, so a design can right-align them with tabular figures. `columnHints()` in `@strutvane/ui/core` gives your own tables the same attributes.
+- **Enum values are badges** (the design's `Badge` with tone `neutral`), in lists and on record pages; record fields carry `data-sv-type` too.
+- **Long cell values can be cut off.** Each list cell's content sits in `<span data-sv-part="cell-value">`, so a design can truncate it; a cut-off value shows its full text as a tooltip when the pointer rests on it.
+- **An optional `Tooltip` slot.** Designs can theme tooltips; without the slot, a neutral bubble is used. The Back button now shows its tooltip on keyboard focus too, and Escape closes it.
+- **Sticky table header.** The list's scroll box carries `data-sv-viewport="table"` and its header `data-sv-part="table-head"`, so a design can keep the header in view. Above 100 rows, the list scrolls the box only when the design bounds its height; otherwise the page scrolls, as before.
+- **A close button in the mobile menu.** `closeNav` is a labelled "Close" button for the drawer that returns focus to the menu button.
+- **Styleable selects.** In browsers with customizable selects, every single-choice select gets `<button><selectedcontent></selectedcontent></button>`, so a design can style the closed select.
+- **Fix:** the design kit's token check skips `@media`, `@supports`, `@layer` and other at-rules (and nested rules), so a print-only token no longer leaks into the contrast check.
+
+### ui 0.5.1
+
+- **Stricter checks for design values.** Design tokens and the public overrides (`--brand-hue`, `--font-sans`, `--radius`, `--density`) are refused when they have unbalanced brackets or quotes, `@` (such as `@import`), a comment closer, control characters or newlines, or `url(` and similar functions. A refused override is dropped from the stylesheet, as before; a design with such a value fails `defineDesign`.
+
+### redis 0.2.2
+
+- **Redis problems carry their friendly text.** The provider adds the package's English message catalog to the app at boot, so a `redis_unavailable` or `lock_timeout` problem has its catalog detail as well as its title (for `redis_unavailable`: "The server is busy. Please try again in a moment."). The cause (host, port, the server's reply) still goes only to the log. See [Redis](../redis/#health-and-failures).
+
+### create-strutvane 0.5.6 and 0.5.7
+
+- **0.5.6: Docker problems by name.** In Docker mode, when setup can't reach the app container (it's stopped or missing, or Docker isn't answering), setup says so and names the fix (`node strut services:up`, or start Docker Desktop) instead of showing Docker's own line. On MySQL and MariaDB, an interrupted migration is shown with the framework's hint.
+- **0.5.7: reads framework 0.5.8's database codes.** An unreachable server, a SQLite file that can't be opened and a refused login are named as such, with the `.env` keys to check. When rights are missing, setup says whether the `GRANT` statements are for the app's own login or the migrations' login. Older frameworks are read as before.
+
+### create-strutvane 0.5.5
+
+- **Clearer setup errors.** When the database login connects but lacks rights, setup shows the framework's own report with the exact `GRANT` statements to run (one per line) and the command that continues setup. A failed `migrate` is named by its real cause (an invalid `.env`, a refused migration, an unreachable server, a refused login) instead of a guess.
+- **API tokens:** in apps with API tokens on, the "Ready" box shows how to make one: `node strut auth:token:create <admin> --name "CI"` (add `--team` in a teams app).
+- **Paths you can paste:** every printed `cd` works as is in PowerShell and Git Bash, including folder names with spaces.
+- New apps start on `@strutvane/framework` `^0.5.7` and `@strutvane/auth` `^0.5.4`, and `.env.example` documents `APP_REQUIRE_HTTPS` (commented out): set it to make production refuse to start without an `https` `APP_URL`.
+
 ### create-strutvane 0.5.3 and 0.5.4
 
 - **0.5.3: several projects on one computer in Docker mode.** Each new project gets its own Docker name and session cookie name, taken ports move to free ones when the project starts, moved and copied folders are recognised, and `node strut services:destroy` and `services:rename` arrive. See [Several Projects on One Computer](../docker-several-projects/).
@@ -187,6 +238,20 @@ These patch releases fixed the 0.5 line. Inside a line nothing breaks, so `npm u
 
 - **0.5.1:** picked add-ons are installed completely during setup; the inspector, observability and the queue dashboard are offered; the admin's one-time password is printed only to a terminal; Docker mode adds `redis` and `meilisearch` containers when you pick them, and `npm test` runs in the container.
 - **0.5.2:** a new project never adopts an earlier project's Docker data (it picks a free `COMPOSE_PROJECT_NAME` or asks), older installed core packages are updated after npm, and `npm run setup` re-checks steps whose result can vanish. See [Installation](../installation/#resume-with-npm-run-setup).
+
+### Add-ons on the 0.5 line
+
+Add-ons have their own version numbers. Update one with `npm update @strutvane/<name>`; nothing in these releases breaks.
+
+- **[Log viewer](../packages/catalogue/#pkg-log-viewer) 0.1.1:** the viewer no longer answers 404 everywhere right after `node strut add log-viewer`. The empty `ipAllowList: []` the installer writes now means "no address limit", so local mode, `LOG_VIEWER_TOKEN` and your gate decide again; production stays closed by default. A gate or hook that throws still refuses the request, now with a 500 that is written to the log instead of a silent 404.
+- **[Search](../packages/catalogue/#pkg-search) 0.1.1 and 0.1.2:** `node strut add search` without `--engine` picks the database engine, which needs no server, unless `MEILISEARCH_HOST` is already set. A bad search request (a field that isn't filterable or sortable, a bad value or page) answers 400 instead of 500, and an engine outage answers 503.
+- **[Charts](../charts/) 0.1.1 to 0.1.3:** a metric you may not read answers exactly like one that doesn't exist (0.1.1). String columns can be a `groupBy`, and one invalid metric is switched off instead of stopping the app (0.1.2). `node strut install:charts` prints the permissions charts checks and a line to paste into `config/auth.ts` (0.1.3); see [Who may read a metric](../charts/#who-may-read-a-metric).
+- **[Dashboards](../dashboards/) 0.2.1 and 0.2.2:** one widget that doesn't fit its model is switched off instead of stopping the app, and comes back without a restart once it's fixed (0.2.1). `node strut install:dashboards` and `make:dashboard` print the permissions to grant and a line to paste into `config/auth.ts` (0.2.2); see [Granting the permissions](../dashboards/#granting-the-permissions).
+- **[Inspector](../inspector/) 0.2.1:** in Docker mode, `node strut add inspector` and the start-up log say why local mode doesn't open from your browser, and what to do: bind a gate and sign in. See [The page in the admin](../inspector/#the-page-in-the-admin).
+- **[Observability](../observability/) 0.1.3:** traces report the installed package version (it stayed at 0.1.0 before).
+- **[Health checks](../packages/catalogue/#pkg-health) 0.2.1 and [Social login](../packages/catalogue/#pkg-social-login) 0.3.1:** both accept framework 0.5, so `node strut add` works in a 0.5 app. No code changes.
+- **Social login 0.3.2:** running `node strut add social-login --providers github` after a first install adds GitHub's settings to `config/social-login.ts` while the file is still as the installer wrote it; a file you edited is kept, and the installer prints the block to paste. The start-up warning about a missing account binding now says what to do next.
+- **[`npx strutvane`](../packages/catalogue/#pkg-strutvane) 0.2.1:** finds your project inside a Strutvane Docker container on Windows and macOS.
 
 ## What's new in Strutvane 0.4
 
