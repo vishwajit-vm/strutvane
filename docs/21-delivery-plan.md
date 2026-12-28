@@ -17,10 +17,49 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-05 — the 0.3 train is live on npm; 0.4 in progress)
+## 0. Live status dashboard (updated 2026-12-21 — framework 0.5.7 live and 0.5.8 merged, auth 0.5.6 live; Strata started)
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
 
+> **2026-12-21 ~03:45 IST (stopped by the lead at 57% weekly):** auth **0.5.6** is live (Release v0.5.6). Framework **0.5.8** is merged and its release run was staging at the stop. **Strata**, the new official design from the lead's portfolio (decision #150), is started: repo created, spec + plan (≈84 agent-hours ±30%) + RFC-0028 + ADR-0024 on draft hub#67, and the package (phase B) built on design-strata#1 (gate 3× 220 tests, CI 10/10), held for the lead's visual look. Next: 0.5.8 approval, Strata release, framework#65.
+> **2026-12-20 ~23:30 IST (run to the lead's 60% weekly cap):** the acceptance fixes from the 15 Dec runs are **all live on npm** (each checked with `npm view` gitHead = merge commit, each with a GitHub Release):
+> - framework **0.5.5, 0.5.6, 0.5.7** (migration error messages, interrupted MySQL migrations, teams-aware generators, GRANT hints, permissions columns);
+> - auth **0.5.3, 0.5.4, 0.5.5** (teams and API tokens end to end, the role map reads the framework's resource catalog, a passkey removal always leaves a way to sign in);
+> - create-strutvane **0.5.3, 0.5.4, 0.5.5** (several projects on one computer in Docker mode, the 15 Dec acceptance fixes, framework `^0.5.6` / auth `^0.5.3`);
+> - dashboards **0.2.1** (19 Dec) and charts **0.1.2** (15 Dec).
+> - Skeleton: skeleton#19 and #21 merged (setup in a fresh clone on release day; API comment per stack). Docs: the 0.5.x pages for these versions are live (hub#65, strutvane-docs#24).
+> - **Checked by the coordinator:** framework 0.5.7 7,335 passed (3 clean runs of 4; one load-related 503); auth 0.5.4 1,289 ×3 + 125 integration; auth 0.5.5 1,357 ×3 + 162 integration; create-strutvane 0.5.5 789 ×3 with Docker e2e; skeleton#21 183 ×3 + 21 integration; docs 181/181.
+> - **In flight (not done):** framework 0.5.8 (CLI error codes, #59/#60/#62), auth 0.5.6 (MySQL/MariaDB deadlock retry, #38), docs#25 and create-strutvane#26 fixes.
+> - **Waiting for you:** RFC-0027 (hub#64, revised), RFC-0025/0026 (hub#60), files (npm support), the add-on RFC drafts.
+>
+> **2026-12-14 ~00:30 (overnight, cap 65% weekly):** your Docker + MySQL app failed at `auth:migration`: fixed and live as framework **0.5.2** and launcher **0.2.1**. Two full acceptance runs (with and without Docker) then found 2 blockers and ~35 smaller defects.
+> - **Staged, waiting for your approval:** framework **0.5.3**, auth **0.5.1** (MySQL/MariaDB sign-in, `.env` DB password), log-viewer **0.1.1**, charts **0.1.1**. Each passed the gate 3× and CI.
+> - **Held until proven in a real app:** create-strutvane **0.5.1** (PR #18) and the skeleton Docker fixes (agent working).
+>
+> **2026-12-13 (stopped by the lead at 54% weekly):** **the 0.5 core train is live on npm**: framework **0.5.0 → 0.5.1**, auth, ui, design-crisp, design-vivid **0.5.0** (RFC-0011 many-to-many in the admin, RFC-0014 query aggregates, RFC-0016 admin screens, query cancel, CSRF Origin check). Also live today: inspector and dashboards **0.2.0**; the first releases of search, charts, import-export, log-viewer and queue-dashboard **0.1.0**; observability 0.1.2, health 0.2.1, redis 0.2.1, social-login 0.3.1 (all add-ons accept framework 0.4 or 0.5). Every package README was brought up to date; the framework README went from 119 KB (cut off by npm) to 23 KB.
+> - **Staged, waiting for your approval:** create-strutvane **0.5.0** (skeleton and installer on the 0.5 core).
+> - **Blocked:** files 0.1.0: npm answers 403 to the stage request; settings checked identical to the packages that work; npm support ticket sent 2026-12-13.
+> - **Built and gated 3×, not released yet:** agent-tools, activity-log, settings, comments, tags, privacy, api-explorer, backup (each needs a PR, its RFC in the hub, and your npm setup).
+>
+> **2026-12-08 (stopped at 84% weekly, cap 88%):** **framework 0.4.1 is live** (approved, GitHub Release v0.4.1): it closes six acceptance issues (H-01, H-03, H-04, H-05, H-06, H-08), was reviewed on GitHub and fixed, and passed the gate 3x with real Postgres, MySQL and MariaDB (6,100 tests each). Next: the installer 0.4.1, then H-02 (RFC-0011).
+>
+> **2026-12-07 (stopped at 80% weekly, cap 85%):** **@strutvane/redis 0.2.0 is live** (works with framework 0.3 and 0.4). WIP, pushed, not yet gated or reviewed: framework 0.4.1 (H-01, H-03, H-04, H-05, H-08), H-06 `queue:work --max-time`, H-02 manifest (RFC-0011 reviewed, waits for acceptance), installer 0.4.1 (H-07, catalogue). Every review is now posted on GitHub and every defect has an issue.
+>
+> **2026-12-06 evening (stopped by the lead at 57% weekly):** **the 0.4 core train is live on npm**: framework, auth, ui, design-crisp, design-vivid and create-strutvane **0.4.0**, plus social-login **0.3.0** and health **0.2.0** (now `^0.3.0 || ^0.4.0`). Earlier today: framework 0.3.2–0.3.4 and auth/ui/installer 0.3.1. Every one has a GitHub Release.
+> - **0.4 acceptance from npm:** 0 blockers; 55/0 CRUD, includes and CSRF; the pivot rules pass. Defects:
+>   - H-01 (M): `migrate` writes only `belongsTo`;
+>   - H-02 (M): the admin can't manage many-to-many;
+>   - H-03..H-08 (low).
+> - **In progress (WIP, pushed, gate not run):**
+>   - framework `fix/0.4.1-acceptance` (H-01, H-03, H-05);
+>   - framework `feat/manifest-belongs-to-many` (H-02);
+>   - hub draft RFC-0011 (hub#22).
+> - **Held:**
+>   - redis#8: integration tests on a real Redis server (Docker hung);
+>   - the six add-on releases (the lead's npm setup);
+>   - RFC-0010;
+>   - the installer catalogue rebuild.
+>
 > **2026-12-05 evening:** **the 0.3 train is live on npm** (approved by the lead): framework **0.3.0** then **0.3.1** (the dev server serves only the UI, per-user `Cache-Control: no-store`, slow-request limits, https `APP_URL`, `make:controller`), auth, ui, design-crisp, design-vivid and create-strutvane **0.3.0** (the installer carries skeleton `main` efc35f3, API under `/api`). GitHub Releases exist for each, except framework 0.3.0 (no tag yet). The road to 1.0 (0.4 → 0.5 → 1.0) and decisions #139–#142 are merged (hub#15); RFC-0009 relations is a draft (hub#16), and framework#18 (relations, CI green) waits for its acceptance. The **0.3 acceptance run from npm** found no blockers: 35 pass / 4 fail in the CRUD suite, 12 new non-blocking defects (G-01…G-12: relations on the parent model, the landing page after sign-in, queue commands in a fresh app, `--max-time`, typecheck and help-text items) and 8 open items from 0.2. Fixes are in progress (agent-run, not verified): framework 0.3.2 on `fix/0.3.2-acceptance`, and `fix/0.3.x-acceptance` in auth, ui, skeleton and create-strutvane. queue-dashboard#1 and the five add-on release PRs (all CI green) wait for the lead's npm trusted publishers + `RELEASE_ENABLED`. Weekly usage ~35% (cap for this run: 50%).
 >
 > **2026-12-02:** **0.2 works end to end from npm**: a fresh `npm create strutvane@latest` app, `node strut auth:user:password`, two migrations with a relation, `node strut migrate` (models filled automatically), admin sign-in, create/include/422/409 and CSRF 419 all pass with no hand edits. Live: framework **0.2.0-next.6**, auth **0.2.0-next.5**, ui **0.2.0-next.3**, create-strutvane **0.2.0-next.6**. Decided: **plain 0.x versioning** from now on (framework 0.3 = **0.3.0**). Framework 0.3.0 (queues, mail, notifications, scheduler, cache): version set, gate runs 1–2 green (5,742 tests, agent-reported), run 3 cut off by an app restart; uncommitted in `packages/_work/fw-03`. A professional-practices audit (~50 findings) is tracked in hub issue #10.
@@ -44,64 +83,65 @@ This section is updated at every milestone and before every stop, together with 
 - **Docs:** the docs site describes it.
 - **100% done** means all six are ✅.
 
-### 0.1 Overall progress
+### 0.1 Overall progress (2026-12-20)
 | Measure | Value |
 |---|---|
-| Release 0.2 (full flow) | **100% — works end to end from npm** (fresh app, no hand edits) |
-| Release 0.3 (queues, mail, notifications, scheduler, cache, queue-dashboard) | **Released 2026-12-05** for the core train: framework 0.3.1, auth/ui/design-crisp/design-vivid/create-strutvane 0.3.0. Left: the 0.3.2 / 0.3.x acceptance patches (in progress); queue-dashboard 0.1.0 waits for the npm setup (moved to 0.4-6) |
-| Add-ons (log-viewer, files, search, import-export, charts, queue-dashboard) | **~75%.** Release PRs open with CI green (files#5, search#1, charts#2, import-export#2, log-viewer#4, queue-dashboard#1); each waits for the lead's npm trusted publisher + `RELEASE_ENABLED` (#141) |
-| Released on npm (v2) | **10 packages live as `latest`** (framework 0.3.1; auth, ui, design-crisp, design-vivid, create-strutvane 0.3.0; social-login 0.2.0; redis, health 0.2.0-next.1; strutvane 0.2.0-next.0) |
-| Not started | dashboards, activity-log, settings, inspector |
-| Road to 1.0 (0.4 → 0.5 → 1.0) | **0.4 in progress.** Steps decided 2026-12-05 (#139, hub#15), scope in §3 "The road to 1.0". Started: acceptance fixes (0.3.2 / 0.3.x branches, agent-run), F-11 relations (framework#18, held for RFC-0009, hub#16) |
+| Whole plan (~546 agent-hours, 47 packages + 2 designs) | **about 50% (≈275 h done, estimate of 2026-12-13; not re-estimated on 20 Dec)**, day 35 of the plan (started 16 Nov 2026). 15–20 Dec went into acceptance fixes, not new packages |
+| Release 0.2 (full flow) | ✅ **100%**: works end to end from npm (done 2026-12-02) |
+| Release 0.3 (queues, mail, notifications, scheduler, cache) | ✅ **100%**: released 2026-12-05, patches 0.3.1–0.3.4 |
+| Release 0.4 (road to 1.0, step 1) | ✅ **100%**: core train 0.4.0 (2026-12-06), framework 0.4.1/0.4.2, H-02 many-to-many shipped in 0.5 |
+| Release 0.5 (road to 1.0, step 2) | ✅ **100%** of the planned train: framework 0.5.0 → **0.5.7**, auth 0.5.0 → **0.5.5**, ui and both designs 0.5.0, create-strutvane 0.5.0 → **0.5.5**; 0.5.8 / auth 0.5.6 in flight |
+| Release 1.0 (~82 h + external audit) | 🟡 **about 60%** (unchanged): dashboards, inspector, observability, search, charts, import-export, log-viewer, queue-dashboard live; files blocked by npm; R1–R9 evidence and the external audit not started |
+| Released on npm (v2, checked with `npm view` on 2026-12-20) | **18 packages live as `latest`**: framework 0.5.7; auth 0.5.5; ui, design-crisp, design-vivid 0.5.0; create-strutvane 0.5.5; inspector 0.2.1; dashboards 0.2.1; observability 0.1.2; search 0.1.1; charts 0.1.2; import-export, queue-dashboard 0.1.0; log-viewer 0.1.1; health, redis 0.2.1; social-login 0.3.2; strutvane (npx) 0.2.1. (The 13 Dec count said 19; the same list counts 18.) |
+| Built, not released | agent-tools, activity-log, settings, comments, tags, privacy, api-explorer, backup; files (npm 403) |
 
-### 0.2 Package status (2026-12-05)
-✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Test numbers are *(agent-reported)* unless marked (coordinator).
+### 0.2 Package status (2026-12-20)
+✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Hours are agent-hour estimates (±30%).
 
-| Package | Branch (head) | Tests | Pushed | Released | Overall | |
-|---|---|---|---|---|---|---|
-| framework 0.2 core | main (framework#12, #15) | 4,446 + CI 3× all OS | ✅ | ✅ 0.2.0-next.6 | 100% | ✅ |
-| framework demo fixes | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
-| framework #132 env / databases | merged (framework#8) | in the 4,354 | ✅ | ✅ 0.2.0-next.4 | 100% | ✅ |
-| framework 0.3 (queues, mail, notifications, scheduler, cache) | main (framework#14, #17) | PR CI 9/9 green | ✅ | ✅ 0.3.1 | 100% | ✅ |
-| framework 0.3.2 (acceptance fixes) | `fix/0.3.2-acceptance` | not verified (agent-run) | 🟡 | ⬜ | in progress | 🔧 |
-| framework relations (F-11, RFC-0009) | `feat/relations-0.4` · framework#18 | PR CI 9/9 green | ✅ | ⬜ | held for RFC-0009 | 🟡 |
-| auth | main (auth#12, #13); `fix/0.3.x-acceptance` in progress | auth#13 CI 9/9 green | ✅ | ✅ 0.3.0 | 100% (0.3.x patch in progress) | ✅ |
-| ui | main (ui#8); `fix/0.3.x-acceptance` in progress | ui#8 CI 9/9 green | ✅ | ✅ 0.3.0 | 100% (0.3.x patch in progress) | ✅ |
-| design-crisp, design-vivid | main (crisp#7, vivid#8) | PR CI 9/9 green | ✅ | ✅ 0.3.0 | 100% | ✅ |
-| redis | main | 80 + 154 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
-| health | main | 190 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.1 | 100% | ✅ |
-| strutvane (npx) | main | 116 ×3 (coordinator) | ✅ | ✅ 0.2.0-next.0 | 100% | ✅ |
-| social-login | main | 3× | ✅ | ✅ 0.2.0 | 100% | ✅ |
-| create-strutvane (installer) | main (create-strutvane#8); `fix/0.3.x-acceptance` in progress | #8 CI 9/9 green | ✅ | ✅ 0.3.0 | 100% (0.3.x patch in progress) | ✅ |
-| skeleton | main efc35f3 (skeleton#6, #7); `fix/0.3.x-acceptance` in progress | #6/#7 CI 8/8 green | ✅ | n/a (in create-strutvane 0.3.0) | 100% | ✅ |
-| tooling | `feat/release-hygiene` ecdd069 (private) | 212 ×3 (coordinator) | 🔒 private | n/a | 90% | 🟡 |
-| docs site | `docs/framework-0.2` | build not checked | ✅ | live (Pages) | 60% | 🟡 |
-| log-viewer | `release/0.1.0` · log-viewer#4 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
-| files | `release/0.1.0` · files#5 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
-| search | `release/0.1.0` · search#1 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
-| import-export | `release/0.1.0` · import-export#2 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
-| charts | `release/0.1.0` · charts#2 (0.1.0) | PR CI green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
-| queue-dashboard (new) | `release/0.1.0` · queue-dashboard#1 (0.1.0) | PR CI 9/9 green | ✅ | ⬜ waits for npm setup (#141) | 85% | 🟡 |
-| dashboards, activity-log, settings, inspector | — | — | — | — | 0% | ⬜ |
+| Package | Live on npm | % done | Hours left | What's left |
+|---|---|---|---|---|
+| framework | **0.5.7** (2026-12-20, Release v0.5.7) | 98% | ~3 | 0.5.8 CLI error codes (#59, #60, #62, in flight); RFC-0027 for the 0.5.5–0.5.7 surface; #56; 0.6: #55, #61 |
+| auth | **0.5.5** (2026-12-20, Release v0.5.5) | 98% | ~2 | 0.5.6 deadlock retry (#38, in flight); #29, #32 |
+| ui | 0.5.0 | 98% | ~1 | design-contract §7 many-to-many hooks; use the framework's screen types |
+| design-crisp, design-vivid | 0.5.0 | 100% | — | — |
+| create-strutvane (installer) | **0.5.5** (2026-12-20, Release v0.5.5) | 98% | ~1 | #26 e2e stack cleanup (in flight), #25 failure-message fixtures; catalogue (hub#59) |
+| skeleton | inside the installer (main 6ce501a) | 100% | — | test-cleanup PR skeleton#17 |
+| inspector | 0.2.1 | 100% | — | access token after RFC-0026 |
+| dashboards | **0.2.1** (2026-12-19) | 100% | — | — |
+| observability | 0.1.2 | 95% | ~1 | RFC-0015 (hub#40) acceptance; tracing seams (framework#43) |
+| search, import-export, queue-dashboard | 0.1.1, 0.1.0, 0.1.0 | 100% | — | — |
+| charts | **0.1.2** (2026-12-15) | 100% | — | — |
+| log-viewer | 0.1.1 | 100% | — | access token after RFC-0026 |
+| files | — (npm 403) | 95% | ~0.2 | npm support |
+| health, redis, social-login | 0.2.1, 0.2.1, 0.3.2 | 100% | — | social accounts binding after RFC-0025 |
+| strutvane (npx launcher) | 0.2.1 | 100% | — | — |
+| agent-tools, activity-log, settings, comments, tags, privacy, api-explorer | — | 85% | ~1 each | RFCs (hub#49, hub#50) reviewed; PR; your npm setup |
+| backup | — | 85% | ~1 | PR, RFC to the hub, tooling target, your npm setup |
+| tooling | — | 95% | ~1 | release-hygiene branch (private) |
+| docs site | live, 0.5.x line up to framework 0.5.7 / auth 0.5.4 / installer 0.5.4 | 80% | ~3 | docs#25 (sync keeps the repo's NEXT.md); pages for auth 0.5.5, installer 0.5.5 and the next patches |
 
 ### 0.3 ⏭ Next (in order)
 | Order | Item |
 |---|---|
-| 1 | Finish and verify the acceptance fixes: framework **0.3.2** (`fix/0.3.2-acceptance`), then auth/ui/skeleton/create-strutvane `fix/0.3.x-acceptance`; coordinator gate 3×, PR + CI, merge in train order, your approval; then re-run the acceptance from npm |
-| 2 | Your npm setup: trusted publishers + `RELEASE_ENABLED` for queue-dashboard, files, search, charts, import-export, log-viewer → merge their release PRs → your approval (0.4-6, #141) |
-| 3 | Accept (or change) RFC-0009 (hub#16) → merge framework#18 (relations, F-11) |
-| 4 | Release practices: `v0.3.0` tag + GitHub Release for framework 0.3.0; remove the stale `next` tags on ui, design-crisp, design-vivid (your 2FA); hub issue #10 |
-| 5 | The rest of 0.4 (§3 "The road to 1.0"): 0.4-1 … 0.4-8, including the common-password check by default (#142) |
+| 1 | framework 0.5.8 (#59, #60, #62): coordinator gate 3× alone on the machine → PR → stage → you approve → Release |
+| 2 | auth 0.5.6 (#38): gate 3× + MySQL/MariaDB integration → stage → you approve → Release |
+| 3 | create-strutvane#26 and docs#25 fixes; installer and docs follow the new patches |
+| 4 | Your review: RFC-0027 (hub#64), RFC-0025/0026 (hub#60), hub#59, the add-on RFC drafts (hub#40, #49, #50) |
+| 5 | Test-cleanup PRs (7 repos) and Dependabot triage |
+| 6 | files 0.1.0 once npm support answers |
+| 7 | 0.6 items (framework#55, #61); R1–R9 evidence per package and external audit prep (1.0) |
 
 ### 0.4 Release timeline
 | Release | Expected | Note |
 |---|---|---|
 | 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
-| 0.3.0 | ✅ **done 2026-12-05** (`latest`, checked) | framework 0.3.0 → 0.3.1 (framework#14, #17); auth, ui, design-crisp, design-vivid, create-strutvane 0.3.0 |
-| 0.3.2 / 0.3.x | in progress | acceptance fixes from the 2026-12-05 run (G-01…G-12 and open F-items) |
-| 0.4.0 | in progress, not dated yet | road to 1.0, step 1 (#139): acceptance items F-11, F-13 to F-27; the add-on releases (#141); common-password check on by default (#142); the rest of 0.3; doc 20 check; #138 API versions RFC. Scope: §3 "The road to 1.0" |
-| 0.5.0 | not dated yet | road to 1.0, step 2 (#139): dashboards, inspector, observability; R1–R9 evidence; audit prep |
-| 1.0 | Feb 2027 | add-ons + external audit |
+| 0.3.0 | ✅ **done 2026-12-05** | patches 0.3.1–0.3.4 done 2026-12-06 |
+| 0.4.0 | ✅ **done 2026-12-06** | framework, auth, ui, designs, installer; 0.4.1/0.4.2 2026-12-08/09 |
+| 0.5.0 | ✅ **core train live 2026-12-13** | patches to framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5 by 2026-12-20 |
+| 0.5.x | December 2026 | framework 0.5.8, auth 0.5.6 (in flight); the built add-ons (after their RFCs), files, backup |
+| 0.6 | not scheduled yet | framework#55 (drizzle-kit optional peer), #61 (https `APP_URL` in production) |
+| 1.0 | **Feb 2027** | add-ons + R1–R9 evidence + external audit |
+| Everything (47 packages) | **Mar 2027** | at ~35 agent-hours a week |
 
 ---
 

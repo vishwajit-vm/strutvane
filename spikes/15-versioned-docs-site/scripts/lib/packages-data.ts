@@ -38,8 +38,6 @@ export interface PackageEntry {
   readonly note?: string | undefined
   /** Menu label and page heading in words: "Auth", "Crisp (default)", "Registry compiler". */
   readonly title: string
-  /** The Laravel equivalent, in words, or `null`. */
-  readonly laravel: string | null
   /** What using it will look like (a proposal for anything not built), or `null`. */
   readonly example: PackageExample | null
 }
@@ -166,7 +164,6 @@ export function parsePackagesData(json: unknown, where: string): PackagesData {
     if (docs !== null && !SLUG.test(docs)) problems.push(`${label}: "docs" must be a page slug like "packages/auth" (no slashes at the ends, no #).`)
     const title = raw['title']
     if (typeof title !== 'string' || title.trim() === '') problems.push(`${label}: "title" is required (the menu label).`)
-    const laravel = nullableString(raw, 'laravel', label, problems)
     const exampleRaw = raw['example']
     let example: PackageExample | null = null
     if (exampleRaw !== null) {
@@ -197,7 +194,6 @@ export function parsePackagesData(json: unknown, where: string): PackagesData {
       checklist: typeof checklist === 'number' ? checklist : null,
       note: typeof note === 'string' ? note : undefined,
       title: String(title),
-      laravel,
       example,
     }]
   })
@@ -254,7 +250,7 @@ export type BannerTone = 'available' | 'progress' | 'proposed' | 'shelved' | 're
  *
  * @example
  * ```ts
- * statusBanner(redis) // { tone: 'proposed', text: 'Proposed: planned for 0.3' }
+ * statusBanner(redis) // { tone: 'proposed', text: 'Proposed: planned before 1.0' }
  * statusBanner(core)  // { tone: 'retired', text: 'Retired: use @strutvane/framework/core instead' }
  * ```
  */
@@ -265,13 +261,13 @@ export function statusBanner(entry: PackageEntry): { readonly tone: BannerTone; 
     case 'preview':
       return { tone: 'progress', text: 'Preview: published for trying out; it may still change' }
     case 'in-development':
-      return { tone: 'progress', text: 'In development for 0.2' }
+      return { tone: 'progress', text: 'In development' }
     case 'shelved':
       return { tone: 'shelved', text: 'Shelved' }
     case 'retired':
       return { tone: 'retired', text: `Retired: use ${entry.replacement ?? 'its replacement'} instead` }
     case 'planned':
-      if (entry.phase === 2) return { tone: 'proposed', text: 'Proposed: planned for 0.3' }
+      if (entry.phase === 2) return { tone: 'proposed', text: 'Proposed: planned before 1.0' }
       if (entry.phase === 3) return { tone: 'proposed', text: 'Proposed: planned for 1.0' }
       return { tone: 'proposed', text: `Proposed: planned for a later release (phase ${entry.phase ?? '?'})` }
   }
@@ -285,12 +281,13 @@ export interface PackageMenuGroup {
 
 /**
  * The Packages part of the menu, grouped by status in the order readers look for things:
- * Overview, Core, Designs, Coming in 0.3, Planned for 1.0, one "Later" group per phase, Retired.
+ * Overview, Core, Designs, released Add-ons, Next up, Planned for 1.0, one "Later" group per phase,
+ * Retired.
  * Empty groups are left out, and every entry lands in exactly one group.
  *
  * @example
  * ```ts
- * packageMenuGroups(data).map((group) => group.label) // ['Overview', 'Core', 'Designs', 'Coming in 0.3 (proposed)', …]
+ * packageMenuGroups(data).map((group) => group.label) // ['Overview', 'Core', 'Designs', 'Add-ons', 'Next up (proposed)', …]
  * ```
  */
 export function packageMenuGroups(data: PackagesData): PackageMenuGroup[] {
@@ -299,13 +296,17 @@ export function packageMenuGroups(data: PackagesData): PackageMenuGroup[] {
   const active = (entry: PackageEntry): boolean => entry.status !== 'retired' && entry.status !== 'shelved'
   const designs = data.packages.filter((entry) => entry.kind === 'design')
   const core = data.packages.filter((entry) => entry.kind !== 'design' && active(entry) && entry.phase === 1)
-  const planned = (phase: number): PackageEntry[] => data.packages.filter((entry) => entry.kind !== 'design' && active(entry) && entry.phase === phase).sort(byPhaseThenTitle)
+  // Released add-ons come right after the designs, so what you can install today is listed first.
+  const addOns = data.packages.filter((entry) => entry.kind !== 'design' && entry.status === 'available' && entry.phase !== 1).sort(byPhaseThenTitle)
+  const planned = (phase: number): PackageEntry[] =>
+    data.packages.filter((entry) => entry.kind !== 'design' && active(entry) && entry.status !== 'available' && entry.phase === phase).sort(byPhaseThenTitle)
   const later = [4, 5, 6, 7, 8].map((phase) => ({ label: `Later (proposed): phase ${phase}`, items: planned(phase).map(item) }))
   const groups: PackageMenuGroup[] = [
     { label: 'Overview', items: [{ slug: 'packages/catalogue', label: 'Package Catalogue' }] },
-    { label: 'Core (in development for 0.2)', items: core.map(item) },
+    { label: 'Core', items: core.map(item) },
     { label: 'Designs', items: designs.sort((a, b) => Number(a.status === 'shelved') - Number(b.status === 'shelved')).map(item) },
-    { label: 'Coming in 0.3 (proposed)', items: planned(2).map(item) },
+    { label: 'Add-ons', items: addOns.map(item) },
+    { label: 'Next up (proposed)', items: planned(2).map(item) },
     { label: 'Planned for 1.0 (proposed)', items: planned(3).map(item) },
     ...later,
     { label: 'Retired', items: data.packages.filter((entry) => entry.status === 'retired').map(item) },
@@ -326,11 +327,10 @@ export function packagePageMarkdown(entry: PackageEntry, docsUrl: (slug: string)
   if (entry.replacement !== null) lines.push(`**Use instead:** ${entry.replacement}`, '')
   if (entry.note !== undefined) lines.push(entry.note, '')
   if (entry.example !== null) {
-    lines.push(entry.status === 'retired' ? '**Before and after:**' : entry.status === 'in-development' ? '**What using it looks like** (names may still change before 0.2):' : '**What using it will look like** (a proposal; names may change):', '', `\`\`\`${entry.example.lang}`, entry.example.code, '\`\`\`', '')
+    lines.push(entry.status === 'retired' ? '**Before and after:**' : entry.status === 'available' ? '**What using it looks like:**' : entry.status === 'in-development' ? '**What using it looks like** (names may still change):' : '**What using it will look like** (a proposal; names may change):', '', `\`\`\`${entry.example.lang}`, entry.example.code, '\`\`\`', '')
   }
   const facts = [
     entry.npm === null ? '' : `- **npm:** \`${entry.npm}\``,
-    entry.laravel === null ? '' : `- **Laravel equivalent:** ${entry.laravel}`,
     entry.phase === null ? '' : `- **Phase:** ${entry.phase}`,
     entry.repo === null ? '' : `- **Repository:** ${entry.repo}`,
     entry.docs === null ? '' : `- **Docs:** ${docsUrl(entry.docs)}`,

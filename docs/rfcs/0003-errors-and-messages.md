@@ -2,7 +2,7 @@
 
 - **Status:** **Accepted** on 2026-11-14 by the project lead (standing approval).
 - **Created:** 2026-11-13
-- **Amended:** 2026-11-18: every code is lowercase `snake_case`, and every issue carries a required `field` member (framework 0.2; see the [changelog](#changelog))
+- **Amended:** 2026-11-18: every code is lowercase `snake_case`, and every issue carries a required `field` member (framework 0.2); 2026-12-08: `unique_combination` for composite unique indexes (framework 0.4.1). See the [changelog](#changelog)
 - **Affects:** `@strutvane/contracts` (`Problem` gains structured `issues`), `@strutvane/core` (error classes and message catalog), `@strutvane/framework` (error handler, validation), `@strutvane/ui` (form error handling), every future package (registers its error codes and messages)
 
 ## Summary
@@ -76,6 +76,7 @@ export default defineMessages('en', {
   required: '{attribute} is required.',
   too_small: '{attribute} must be at least {min}.',
   unique: 'This {attribute} is already taken.',
+  unique_combination: 'This combination of {attributes} is already taken.',
   file_too_large: '{attribute} is larger than {max}.',
 })
 ```
@@ -110,7 +111,7 @@ throw new ConflictError('stale_record', { currentVersion })               // →
 | 1 | Field validation | 422 `validation_failed` | All issues returned at once, not just the first | Message under each field, the first invalid field focused, `aria-describedby` for screen readers, a summary at the top for long forms |
 | 2 | Cross-field rule (end after start) | 422 | Issue on the most relevant field. `path: []` means form-level | Shown on that field, or in the form banner |
 | 3 | Business rule ("invoice already paid") | 409/422 domain code | Rendered from the catalog | Banner with the message. The form stays editable. |
-| 4 | Duplicate (unique) | 422 `unique` | DB unique violations are caught and translated, never leaked as SQL errors | Under the field |
+| 4 | Duplicate (unique) | 422 `unique`; `unique_combination` for a composite unique index | DB unique violations are caught and translated, never leaked as SQL errors. A unique index on one column (a tenant column is ignored) gives `unique` under that field. An index on several columns gives **one** issue `unique_combination` with `path: []` and `params.fields` / `params.attributes`, because no single field is at fault | `unique`: under the field. `unique_combination`: in the form banner (row 2) |
 | 5 | File problems | 413/422 file codes ([RFC-0002](0002-file-storage-and-uploads.md)) | Per-file issues (`path: ['attachments', 1]`) | On the specific file in the dropzone, with retry/remove |
 | 6 | Not signed in / session expired | 401 `unauthenticated` | — | **The draft is kept**: re-login in a modal, then resubmit. The user loses nothing. |
 | 7 | Not allowed | 403 `forbidden` | Reason logged, not exposed | Message, no retry button. Fields the user can't edit are already hidden or read-only via the manifest. |
@@ -163,3 +164,4 @@ Successes use the same catalog mechanism (`lang/en/messages.ts`): "Invoice creat
 - 2026-11-13: created.
 - 2026-11-14: accepted.
 - 2026-11-18: amended for framework 0.2. Every code is lowercase `snake_case`, with the old uppercase names accepted with a deprecation warning until 0.3 ([decision #123](../../spikes/CONSISTENCY-2026-11-15.md), after #68). `ValidationIssue` gains a required `field` member, the dotted form of `path` ([decision #69](../../spikes/CONSISTENCY-2026-11-15.md)); clients read `path` first (#118). Examples, the failure table and the contracts list now use the lowercase codes.
+- 2026-12-08: amended for framework 0.4.1 (acceptance H-04, framework#31). A conflict on a composite unique index (for example a pivot's `(product_id, tag_id)`) gave two per-column `unique` issues, although neither column is unique on its own. It now gives one issue `unique_combination` with `path: []` (form-level, shown in the banner by `@strutvane/ui`'s existing `formErrors` fallback) and `params.fields` / `params.attributes`. A single-column index, also when scoped by the tenant column, still gives `unique` under its field. Additive: a client that doesn't know the code shows the catalog message in the banner.

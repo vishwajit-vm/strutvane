@@ -77,6 +77,185 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-23 ~03:30 IST: account A — overnight run to the lead's 04:00 deadline; framework 0.5.8 + redis 0.2.2 live; many PRs waiting on macOS runners
+- Did: architecture docs (hub#69); fixes found by the doc writers (search#9, redis#18, observability#13); docs#27 CodeQL (hub#72 + docs#34); Strata polish pass (design-strata#1); ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18; eight add-ons moved to framework 0.5.8; framework#67, auth#41, hub#73 + docs#35; Releases v0.5.8 (framework) and v0.2.2 (redis).
+- Verified by re-running: every gate listed as "coordinator" in STATE (top entry). | Agent-reported: the add-on gates, auth#41, framework#67 run 1, the docs notes.
+- Lessons: (1) GitHub macOS runners were unavailable for hours ("capacity constraints"): a protected `main` can't merge, and release runs are skipped. Re-run with `gh run rerun --failed`, and check that the re-run really started (`attempt` goes up); my first loops "re-ran" during gh timeouts and did nothing. (2) identity-check fails on gh keyring/TLS timeouts: retry after 40 s, never push on a failing run. (3) Ten parallel agents overload the laptop: local gates time out and Docker answers 500. Keep at most two heavy gates at once.
+- Next session should start with: §1; re-run the cancelled macOS jobs, then merge ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18 (each stages a release except tooling/crisp) and the search/observability release runs; the mysql2 advisory fix PRs (framework, auth) before framework#67; the lead's look at Strata; quiet-machine gates for auth#41, framework#67, hub#73/docs#35.
+
+### 2026-12-20 ~23:30 IST: account A — run to the lead's 60% weekly cap; the 15 Dec acceptance fixes are live (framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5)
+- Did (15–20 Dec; no HANDOFF entry was written for 15 Dec, STATE's 15 Dec update covers it):
+  - released, each checked with `npm view` gitHead = merge and a GitHub Release: framework 0.5.5 / 0.5.6 / 0.5.7 (framework#54, #57, #58), auth 0.5.3 / 0.5.4 / 0.5.5 (auth#31, #33, #37), create-strutvane 0.5.3 / 0.5.4 / 0.5.5 (#22, #23, #24), dashboards 0.2.1 (#12), charts 0.1.2 (#8);
+  - merged skeleton#16, #18, #19 (6e60400), #21 (6ce501a); docs hub#63 + strutvane-docs#23, hub#65 + strutvane-docs#24;
+  - RFC-0027 drafted and revised (hub#64); filed framework #55, #56, #59–#62, auth #29, #32, #35, #36, #38, create-strutvane #25, #26, strutvane-docs #25, skeleton #20.
+- Commits / branches (pushed? yes, except as noted): every merge above is on its `main`; framework `fix/0.5.8-cli-errors` 11a5599 and auth `fix/0.5.6-mysql-retry` 16c590b pushed; create-strutvane `fix/e2e-stack-cleanup` was local only at the time of writing; strutvane-docs `fix/sync-keeps-repo-files` has no commits yet; hub `docs/state-1220` (this PR).
+- Verified by re-running (coordinator): framework 0.5.7 7,335 passed / 39 skipped (3 clean of 4 runs; one load-related 503); auth 0.5.4 1,289 ×3 + integration 125; auth 0.5.5 1,357 ×3 + integration 162; create-strutvane 0.5.5 789 ×3 (Docker e2e included); skeleton#21 183 ×3 + integration 21; docs verify 181/181. | Agent-reported only: gate numbers of framework 0.5.5/0.5.6, auth 0.5.3, create-strutvane 0.5.3/0.5.4, dashboards 0.2.1, charts 0.1.2; anything on the in-flight branches.
+- Left half-done: framework 0.5.8 (#59, #60, #62), auth 0.5.6 (#38), the strutvane-docs#25 and create-strutvane#26 fixes (see each branch's NEXT.md, where one exists).
+- Next session should start with: §1; push create-strutvane `fix/e2e-stack-cleanup` if still local; then STATE §4 (0.5.8 → auth 0.5.6 → installer/docs follow-ups); the lead's RFC-0027 (hub#64) and RFC-0025/0026 (hub#60).
+
+### 2026-12-14 ~15:30 IST: account A — stopped by the lead; installer 0.5.1 live, 0.5.2 staged, multi-project WIP
+- Did: create-strutvane 0.5.1 live + Release; the lead's real run exposed stale-volume / lockfile / trusted-step bugs → 0.5.2 built, proven, merged, staged; my-app repaired; disk cleanup; create-strutvane#20 filed and started (WIP).
+- Lessons: (1) test apps must reuse names and run side by side — unique-name, one-at-a-time runs hid the lead's failures; (2) charts groupBy accepts only date / enum / relation columns — check docs before giving the lead code.
+- Next session should start with: §1; the lead approves 0.5.2 → `npm view` + Release; then create-strutvane#20 from the WIP branches (STATE top).
+
+### 2026-12-14 ~14:00 IST: account A — day run to the lead's 70% cap; nine releases live, installer 0.5.1 proven and staging
+- Did: the lead approved framework 0.5.3/0.5.4, auth 0.5.1/0.5.2, log-viewer, charts, inspector, social-login, search (Releases done); skeleton#15 merged; installer 0.5.1 proven in three real apps and merged; skeleton#16 open; framework#53 filed.
+- Verified by re-running: every merged gate 3x (framework 0.5.4: 2 full runs + the cancel-timing file 3x alone, run 3 failed under load; installer: 2 full runs + e2e alone). | Agent-reported only: acceptance results, skeleton#16 numbers.
+- Lessons: (1) TruffleHog flags a fake `user:pass@` URL even in a test: put it in its own constant with `// trufflehog:ignore` (the formatter moves a trailing marker), and rebuild the PR as one commit. (2) identity-check can fail on a GitHub API timeout: re-run it, never push on a failing run. (3) cancel-timing and installer e2e tests fail when Docker apps run alongside: re-run them alone before judging.
+- Next session should start with: §1; the lead approves create-strutvane 0.5.1 → `npm view` + Release v0.5.1; then STATE "Still open", skeleton#16 → installer 0.5.2.
+
+### 2026-12-14 ~00:30 IST: account A — overnight fix run after the lead's Docker bug; four releases staged
+- Did: framework 0.5.2 + launcher 0.2.1 live (Docker Desktop bind mounts look root-owned; plugin commands never loaded). Two acceptance runs (no-Docker, Docker) found 2 blockers and ~35 more defects; four fix agents; coordinator gates 3x; staged framework 0.5.3, auth 0.5.1, log-viewer 0.1.1, charts 0.1.1 (ids in STATE). create-strutvane#18 held until proven in a real Docker + MySQL app. Skeleton follow-up agent started.
+- Verified by re-running: every staged package's gate 3x (numbers in STATE); auth integration on real PostgreSQL/MySQL/MariaDB. | Agent-reported only: acceptance findings; installer gate 624; skeleton work.
+- Lessons: (1) a POSIX-only test is skipped by the Windows gate: read the CI repeat job before trusting "3x green" (it found a real `schedule:work` signal race). (2) Never assert that random ids lack a short string ("bcc"); assert the header/structure. (3) Docker Desktop on Windows shows bind mounts as uid 0: any ownership check must allow it inside the container.
+- Next session should start with: §1; the lead approves the four staged releases → `npm view` + GitHub Releases; finish the skeleton PR → re-vendor into create-strutvane#18 → fresh Docker + MySQL app end to end on the published builds → merge/stage installer 0.5.1; then the "Still open" list in STATE.
+
+### 2026-12-13 ~03:30 IST: account A — checkpoint of the 12–13 Dec run (cap 56% weekly, deadline Sun 23:59; at 26%)
+- **Did:** see STATE.md top entry: 0.1.1 ×3 + inspector 0.1.2 merged; RFCs accepted; framework `release/0.5.0` assembled with two security reviews; ui screens; 6 add-ons upgraded; tooling, docs.
+- **Interruption:** a 5-hour usage limit at ~03:00. All agents were stopped and resumed after the reset with their context. Uncommitted work in `_work/fw-cancel2`, `_work/agent-tools-01` and `_work/settings-01` was kept on disk.
+- **Lessons:**
+  1. Agents must commit and push in steps so a usage pause loses nothing.
+  2. Timing tests (abort/cancel) fail when two framework gates run at once: verify them alone.
+  3. `npm pack` needs the build first (`npx tsdown`).
+- **Next:** see STATE.md. Framework 0.5.0 last fixes → coordinator 3x → stage. Then ui / inspector / dashboards 0.2 on 0.5.0. The lead's npm setup for the 6 add-ons.
+
+### 2026-12-13 ~17:30 IST: account A — stopped by the lead; framework 0.5.1 live, create-strutvane 0.5.0 staged
+- Did: framework 0.5.1 approved and live (+ Release); skeleton and installer moved to core 0.5 (skeleton#14, create-strutvane#17 merged); npm support ticket for files filled in by me and submitted by the lead.
+- Commits / branches (pushed? yes): skeleton main 96006e8; create-strutvane main 59e2f5c; hub `docs/state-1213d` (this PR). All worktrees clean and pushed.
+- Verified by re-running: skeleton 3x 115, installer 3x 603. | Agent-reported only: the agent's catalogue rebuild details.
+- Left half-done: create-strutvane 0.5.0 approval; files (npm); backup 0.1 PR; installer catalogue decisions (STATE).
+- Next session should start with: §1; check create-strutvane 0.5.0 is live → GitHub Release v0.5.0; files after npm replies; backup PR.
+
+### 2026-12-13 ~14:50 IST: account A — checkpoint at 54% weekly (the lead then raised the cap to 60%); 0.5 train live, framework 0.5.1 staged, files blocked by npm 403
+- Did: released (the lead approved) auth/ui/design-crisp/design-vivid 0.5.0, inspector/dashboards 0.2.0, five add-ons 0.1.0 (search, charts, import-export, log-viewer, queue-dashboard), four add-on patches; GitHub Releases for all; framework 0.5.1 merged and staged; backup 0.1 built and reviewed.
+- Commits / branches (pushed? yes): every merge above on `main`; framework main eefe4b2; backup `feat/backup-0.1` 221303e; hub `docs/state-1213c` (this PR).
+- Verified by re-running: every gate in STATE (3x each). | Agent-reported only: backup Docker suite 3/3; the agents' review findings.
+- Lessons: (1) a test that asserts message text must be run before pushing a message change (I pushed one red, fixed it next commit); (2) the framework gate fails under load (EPERM rename, worker crash 0xC0000005, timeouts): run it alone; (3) the new add-on release steps after npm Trusted Publisher setup worked for five packages; files gets 403 from npm for reasons not visible to us.
+- Left half-done: files 0.1.0 (npm side); backup PR; skeleton + create-strutvane 0.5.
+- Next session should start with: §1; check framework 0.5.1 is live (then GitHub Release v0.5.1); skeleton + create-strutvane 0.5; files once npm allows it.
+
+### 2026-12-21 ~03:45 IST: account A — stopped by the lead ("please stop everything") at 57% weekly
+- Did: auth 0.5.6 released (the lead approved; Release v0.5.6); framework 0.5.8 merged (framework#66, replaces #63 so the secrets scan reads one clean commit); create-strutvane#27 merged (test-only); **Strata** started (decision #150): repo created, spec/plan/RFC-0028/ADR-0024 on draft hub#67, package on design-strata#1 (gate 3× 220, CI 10/10, held for the lead's visual look).
+- Commits / branches (pushed? yes): framework main d4cbe72; auth main 077a441; create-strutvane main 60b08dc; design-strata `feat/strata-0.1` c6991bc; hub `design/strata` 600a37d, `docs/state-1221` (this PR).
+- Verified by re-running: every gate above 3× (numbers in STATE §6). | Agent-reported only: the Strata spec deviations (its NEXT.md).
+- Incident: earlier on 20 Dec the framework 0.5.8 agent committed and pushed once after identity-check failed, because it chained with `;`. Author was the personal email and gh was `vishwajitvm`, so no wrong identity was used. Agents were told again: `&&` only.
+- Left half-done: framework 0.5.8 release run was still running at the stop (no staging id yet).
+- Next session should start with: §1; framework 0.5.8 staging id → the lead approves → Release; show the lead Strata in a real browser; then framework#65.
+
+### 2026-12-09 ~05:20 IST: account A — stopped by the lead; dashboards + observability 0.1.0 live
+- Did:
+  - the lead approved dashboards and observability 0.1.0: both live, with GitHub Releases v0.1.0 at the npm gitHeads;
+  - merged inspector#7 (test fix), so its release run will stage inspector 0.1.0.
+- Next session should start with: §1; check the inspector release run and `npm stage list`; the lead approves; then GitHub Release v0.1.0. Then the tooling fix (refuse 0.0.0), `sync.mjs` for the three new repos, and the aggregates gate after RFC-0014.
+
+### 2026-12-09 ~04:40 IST: account A — add-ons merged and versioned, release runs queued; final save (the lead: work till 05:00; weekly 96%)
+- **Did:**
+  - after the lead's npm trusted-publisher setup, merged inspector#2, dashboards#2 and observability#2 (which replaces #1);
+  - set `RELEASE_ENABLED`, then merged the 0.1.0 version PRs inspector#6 and dashboards#4; observability#6 waits for CI;
+  - merged tooling#8; RFC-0015 is draft hub#40; decision #144 recorded;
+  - an agent built query aggregates on framework `feat/query-aggregates` 9b78a69.
+- **Verified by re-running:** gates on each version commit (223 / 188 / 129), tooling 149. | **Agent-reported only:** the aggregates test counts.
+- **Lessons:**
+  1. With `RELEASE_ENABLED=true`, merging a never-versioned add-on would stage `0.0.0`. Always merge the feature, then set the variable, then the version PR (and fix the script in tooling).
+  2. `jq` is not installed here: use `gh --jq` in monitors.
+  3. Separate clones in `packages/<name>` may lack `node_modules`: run `npm ci` before the gate.
+- **Left half-done:**
+  - dashboards 0.1.0 staged (the lead approves);
+  - observability release run in progress at 04:44;
+  - inspector#7 (a test-only fix for a property-test coincidence) in CI; merge it to stage inspector 0.1.0;
+  - aggregates: no full gate, server-side cancel not done (see its NEXT.md).
+- **Next session should start with:** §1, then:
+  - merge inspector#7; check the release runs, `npm stage list` and the lead's approvals, then GitHub Releases;
+  - the tooling fix for `0.0.0`;
+  - `sync.mjs` for the new repos;
+  - the aggregates full gate after the lead accepts RFC-0014.
+
+### 2026-12-09 ~01:25 IST: account A — final save of the overnight run at 95% weekly (saved early, before the 99% cap)
+- Did:
+  - observability 0.1: built by an agent, security-reviewed, every finding fixed, coordinator gate 3x (129 passed); opened observability#1, held for the lead;
+  - filed framework#43 (tracing seams);
+  - reviewed and revised RFC-0014 (hub#35);
+  - deleted the heartbeat and hard-stop crons.
+- Commits / branches (pushed? yes):
+  - observability `feat/observability-0.1` 53727ac;
+  - hub `docs/state-1209` (this PR).
+  - Every worktree was clean and pushed at the stop.
+- Verified by re-running: observability gate 3x. | Agent-reported only: nothing new.
+- Left half-done: nothing in code. Still to do for observability: port RFC.md to the hub as RFC-0015, a tooling manifest target, a soak test.
+- After the save: the lead approved framework 0.4.2 (live, Release v0.4.2 at 3d50dd1).
+- Next session should start with: §1; then the lead's reviews (inspector#2, dashboards#2, observability#1, hub#34, hub#35, hub#22) and npm setup for the three new add-ons.
+
+### 2026-12-09 ~01:00 IST: account A — overnight run (the lead asleep from ~22:00): auth 0.4.1 + npx 0.2.0 live, framework 0.4.2 merged, inspector + dashboards 0.1 built; checkpoint at 93% weekly
+- Did: auth lazy passkey loading (auth#20, live 0.4.1 + Release); npx 0.2.0 live + Release; framework boot deps lazy (framework#39 merged 3d50dd1, 0.4.2 staging); inspector 0.1 (inspector#2) and dashboards 0.1 (dashboards#2) built by agents, security-reviewed, all findings fixed, coordinator gate 3x; RFC-0012/0013 (hub#34), RFC-0014 (hub#35, agent-written); tooling#7 merged (sync targets); framework issues #40–#42 filed.
+- Commits / branches (pushed? yes): auth main ade4d89; framework main 3d50dd1; tooling main 2a5fbda; inspector `feat/inspector-0.1` f28f80f; dashboards `feat/dashboards-0.1` 00ed9f9; hub `rfc/inspector-dashboards`, `rfc/query-aggregates`, `docs/state-1208e` (this PR).
+- Verified by re-running: auth gate 3x (1,102 each); framework gate 3x with real DBs (6,114 each); inspector 3x (223); dashboards 3x (188); tooling 3x (149). | Agent-reported only: RFC-0014 content; boot timings.
+- Lessons: (1) GitHub macOS runners were short tonight ("not acquired by Runner of type hosted"): a cancelled job with 0 steps is not a failure; re-run it, sometimes 2–3 times, and the protected `main` waits for it. (2) Two new-package security reviews found real high findings in both; run the security-reviewer on every new package before its PR. (3) Unfixed findings stay in the private file; PR text describes the fix neutrally only after it is fixed.
+- Left half-done: none of the code is half-done; waiting on the lead (approve framework 0.4.2 once staged; review inspector#2, dashboards#2, hub#34, hub#35, hub#22; npm setup for the new add-ons).
+- Next session should start with: §1; if framework 0.4.2 is live → GitHub Release v0.4.2 from the CHANGELOG; then the inspector/dashboards UI decision, H-02 after RFC-0011, framework#40–#42 after their RFCs.
+
+### 2026-12-08 ~12:30 IST: account A — framework 0.4.1 reviewed, gated and staged; stopped at 84% weekly (cap 88%)
+- Did: folded H-06 into the 0.4.1 branch; independent review posted on framework#36; an agent fixed every finding (8 commits, each with a test); RFC-0003 amended (hub#28); coordinator gate 3x with real servers; versioned 0.4.1; CI 9/9; merged; staged `80130139-6d70-4a74-a688-0bd3f227c0f8`. Issues #35 and #37 opened.
+- Commits / branches (pushed? yes): framework main d48abb5; hub main (hub#28, this PR).
+- Verified by re-running: framework gate 3x (6,100 passed each). | Agent-reported only: none new.
+- Left half-done: create-strutvane `fix/0.4.1-installer` 053bb91; framework `feat/manifest-belongs-to-many` 312883f (needs RFC-0011 accepted).
+- Next session should start with: §1; if the lead approved 0.4.1, check npm and create GitHub Release v0.4.1 from the CHANGELOG; then the installer 0.4.1 (one gate at a time).
+
+### 2026-12-07 ~20:20 IST: account A — redis 0.2.0 released; 0.4.1/H-02/H-06/installer WIP; stopped at 80% weekly (cap 85%)
+- Did: redis#8 reviewed (posted on GitHub), integration 158/158 + gate 3x, versioned 0.2.0, merged, staged, the lead approved, Release v0.2.0. skeleton#10 and hub#24 merged. RFC-0011 architecture review posted on hub#22; draft revised. 11 GitHub issues for the acceptance defects (the lead wants reviews and issues on GitHub, real work only).
+- Commits / branches (pushed? yes): framework `fix/0.4.1-acceptance` d1d779d, `feat/manifest-belongs-to-many` 7dd194a, `fix/queue-max-time` 038105a; create-strutvane `fix/0.4.1-installer` 053bb91; hub `rfc/manifest-belongs-to-many` 4fdef8d.
+- Verified by re-running: redis gate 3x + integration; skeleton gate 3x. | Agent-reported only: fw-041 pre-review gate 6,073 passed.
+- Lessons: (1) four framework-size gates at once overload this laptop (a queue-signal test ran 94 min; 17 timeouts) — run at most two heavy gates at once; (2) identity-check fails intermittently (gh API timeout): re-run it, never push on a failing run; (3) agents waiting on gates still burn weekly usage (~4%/30 min with four).
+- Left half-done: the four WIP branches above (each NEXT.md has a STOP note); none has a PR yet except the RFC (hub#22).
+- Next session should start with: §1, then review + gate (max two at once) + PR + merge for framework 0.4.1 (fold in H-06), stage; installer 0.4.1 after; H-02 after the lead accepts RFC-0011.
+
+### 2026-12-06 ~21:45 IST: account A — stopped by the lead; the whole 0.4 core train is live; 0.4.1 fixes WIP
+- **Did:**
+  - create-strutvane 0.4.0 released (the lead approved) with its GitHub Release;
+  - an acceptance run from npm on 0.4: 0 blockers, H-01..H-08;
+  - started 0.4.1 (H-01 + lows) and H-02 (manifest + ui) with two agents, stopped on the lead's "stop now".
+- **Commits / branches (pushed: yes):**
+  - framework `fix/0.4.1-acceptance` 122bcd8 (WIP);
+  - framework `feat/manifest-belongs-to-many` a4fda68 (WIP);
+  - hub `rfc/manifest-belongs-to-many` (draft hub#22, RFC-0011).
+- **Verified by re-running:** nothing new after the 19:30 entry. **Agent-reported only:** the acceptance numbers; anything on the two WIP branches.
+- **Left half-done:**
+  - H-04, H-08, the include 422 hint, the changeset and the gate on `fix/0.4.1-acceptance`;
+  - H-02 tests/changeset/gate, and the whole ui part.
+  - Details in each branch's NEXT.md.
+- **Next session should start with:** §1, then:
+  1. review and finish `fix/0.4.1-acceptance`, gate 3×, PR, release 0.4.1;
+  2. the lead reviews RFC-0011 (hub#22), then finish H-02 in framework + ui.
+  Also open: redis (Docker), catalogue rebuild, add-on npm setup, RFC-0010.
+
+### 2026-12-06 ~19:30 IST: account A — the 0.4 core train is released; add-ons accept framework 0.3/0.4
+- **Released (the lead approved), each with a GitHub Release:**
+  - framework 0.4.0 (RFC-0009 relations);
+  - ui, auth, design-crisp, design-vivid and create-strutvane 0.4.0 (skeleton#9 vendored);
+  - social-login 0.3.0, health 0.2.0;
+  - earlier today: framework 0.3.3/0.3.4.
+- **Verified by re-running:**
+  - the coordinator gate 3× for every package above (numbers in STATE);
+  - the skeleton integration suite 113/113 against the npm-published framework and auth 0.4.0.
+  - Framework#18 was merged on CI's real-server evidence by the lead's decision: local Docker Desktop hung (npipe timeout, VM healthy), and nobody restarted it, because other containers run there.
+- **Lessons:**
+  1. A 0.x minor bump must also move the framework's own `strutvane.compat`; the compat test caught it.
+  2. The skeleton's integration suite only runs with `STRUT_FRAMEWORK_TARBALL` / `STRUT_AUTH_TARBALL`. Point them at `npm pack @strutvane/framework@<v>` of the published version before merging, because CI skips it.
+  3. redis/health with `.changeset/pre.json` in exit mode version to x.y.0 of their own line (health 0.2.0), not the framework's number.
+- **Held / next:**
+  - redis#8: integration tests need a real Redis server;
+  - the 0.4 acceptance run from npm (agent; report `packages/_work/_acceptance/ACCEPTANCE-2026-12-06-0.4.md`);
+  - the installer catalogue rebuild;
+  - a docs/17 row for redis's cache driver;
+  - the six add-on releases (the lead's npm setup);
+  - RFC-0010;
+  - restarting Docker (the lead's OK).
+
+### 2026-12-06 ~08:00 IST: account A — 0.3.x patch train released (framework 0.3.2, auth/ui/installer 0.3.1); framework 0.3.3 staged
+- Did: merged framework#21, auth#16/#17, ui#10/#11, skeleton#8, create-strutvane#9 (re-vendored at skeleton 4fd8990), framework#22/#23/#24 via release PR #25, framework#26; the lead approved the four 0.3.x releases; GitHub Releases created; docs 0.3.x line merged (hub#19, docs#14).
+- Verified by re-running: framework 0.3.3 gate 3× (5,933 passed) + CI; npm `latest` for all four. | Agent-reported only: the per-branch gate counts of #22/#23/#24 and the docs gate.
+- Found: a changeset-only merge into a release-enabled `main` stages nothing (needs `changeset version`); a random Message-ID can contain a test's email string (fixed, #26). One medium internal-tables item: fixed in 0.3.3 (details in the private findings file only).
+- Next session should start with: the lead approves framework 0.3.3 (`7f872724-ef1f-4a64-9e2f-cc1c8f1f805a`) → GitHub Release v0.3.3; then RFC-0009/G-01, remaining acceptance items, docs review, 0.4 add-on releases.
+
 ### 2026-12-05 evening: account A — 0.3 train released; acceptance from npm; 0.3.x fixes in progress
 - Did: the lead approved the 0.3 train: framework 0.3.0 (framework#14) then 0.3.1 (framework#17), auth 0.3.0 (auth#13, includes auth#12 `/api`), ui 0.3.0 (ui#8), design-crisp 0.3.0 (#7), design-vivid 0.3.0 (#8), create-strutvane 0.3.0 (#8, skeleton re-vendored from skeleton `main` efc35f3 after skeleton#6 and #7). Hub#15 merged (road to 1.0, decisions #139–#142). RFC-0009 relations drafted (hub#16); framework#18 (relations, CI green) held for the lead's RFC acceptance. 0.3 acceptance run from npm (`packages/_work/_acceptance/ACCEPTANCE-2026-12-05-0.3.md`, local): no blockers, CRUD suite 35 pass / 4 fail, new non-blocking defects G-01…G-12, 8 items from 0.2 still open.
 - Commits / branches (pushed? yes): this hub update on `docs/state-1205` (PR, not merged). Fix branches (agent-run, in progress): framework `fix/0.3.2-acceptance`; `fix/0.3.x-acceptance` in auth, ui, skeleton, create-strutvane.
