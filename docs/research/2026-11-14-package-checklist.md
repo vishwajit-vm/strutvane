@@ -68,7 +68,7 @@
 
 ### Phase 7: content, AI and automation
 - [ ] 40. `@strutvane/ai`: LLM calls, structured output, embeddings, policy-bound agent tools, phase 7, status: planned
-- [ ] 41. `@strutvane/workflows`: durable workflows, approvals, timers and state machines, phase 7, status: planned
+- [ ] 41. `@strutvane/workflows`: durable workflows, approvals, timers and state machines, phase 7, status: in progress, 0.1 built (RFC-0041 accepted 2026-12-29; strutvane-workflows#1; durable runner `@experimental`)
 - [ ] 42. `@strutvane/translations`: DB-backed UI strings and translatable model content, phase 7, status: in progress, 0.1 built (RFC-0039 accepted 2026-12-29; strutvane-translations#1)
 - [ ] 43. `@strutvane/form-builder`: admin-designed forms and tenant custom fields, phase 7, status: in progress, 0.1 built (forms only; RFC-0040 accepted 2026-12-29; strutvane-form-builder#1)
 - [ ] 44. `@strutvane/cms`: pages, blocks, menus, redirects, SEO and sitemap, phase 7, status: planned
