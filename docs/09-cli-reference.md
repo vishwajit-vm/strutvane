@@ -41,7 +41,7 @@ The CLI is the "artisan" of Strutvane: one entry point for creating projects, ad
 | `--dry-run` | Show what would happen; write nothing (**every generator and installer supports it**) |
 | `--diff` | With `--dry-run`: unified diff per file; without: show diff before confirming |
 | `--force` | Overwrite non-owned generated files (owned / edited files are never overwritten; use `eject`/`upgrade` merges) |
-| `--json` | Machine-readable output (stable schema per command) for CI and tooling |
+| `--json` | Machine-readable output (stable schema per command) for CI and tooling. Fields may be **added** in a patch; renaming or removing one needs a minor release and an RFC ([RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.7.5) |
 | `--cwd <path>` | Run as if in another directory |
 | `--env <name>` | Load `.env.<name>` over `.env` (e.g. `--env test`). The name must be a plain name. Variables already set to a non-empty value in the process environment win. |
 | `--verbose`, `-v` / `--quiet`, `-q` | Log level |
@@ -54,7 +54,7 @@ The CLI is the "artisan" of Strutvane: one entry point for creating projects, ad
 | 0 | Success |
 | 1 | Generic failure |
 | 2 | Invalid usage (unknown command/flag, bad argument) |
-| 3 | Validation failed (model definition, config, env) |
+| 3 | Validation failed (model definition, config, env, or a migration file whose own code fails while its schema is replayed: `migration_error`, before any SQL runs) |
 | 4 | Conflict: merge conflicts written, or the target exists and is owned |
 | 5 | The database refused the rights a command needs (`database_permission_denied`, with the GRANT to run in its hint). A migration that fails against the database (`migration_*`) exits 1, and so, today, do an unreachable database and a refused login ([framework#60](https://github.com/vishwajit-vm/strutvane-framework/issues/60)); see [RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.4 |
 | 6 | Pending action required (e.g. unapplied migrations with `--check`) |
@@ -72,7 +72,7 @@ The CLI is the "artisan" of Strutvane: one entry point for creating projects, ad
 | `sv build` (`pnpm build`) | Compile registry, typecheck, build server bundle + static UI | `--analyze`, `--sourcemap` |
 | `sv start` (`pnpm start`) | Run the production build | `--role api\|worker\|scheduler\|all` |
 | `sv up` / `sv down` | Start/stop **local** Docker services from `docker/compose.yaml` (git-ignored); waits for health, then migrates + seeds on first run | `--fresh`, `--no-seed`, `sv down --volumes` |
-| `sv doctor` | Diagnose Node/pm versions, env completeness, DB connectivity, pending migrations, plugin compatibility, RLS status, unsafe flags, permission orphans | `--fix`, `--global`, `--json` |
+| `sv doctor` | Diagnose Node/pm versions, env completeness, DB connectivity, pending migrations, plugin compatibility, RLS status, unsafe flags, permission orphans, a non-https `APP_URL` in production (check id `app-url-https`, framework 0.5.7) | `--fix`, `--global`, `--json` |
 | `sv about` | Versions of every Strutvane package, drivers, config summary | `--json` |
 | `sv upgrade` | Bump Strutvane packages; run codemods; three-way merge ejected files | `--to <version>`, `--channel next\|canary`, `--dry-run` |
 | `sv key:generate` | Generate `APP_KEY` into `.env`. Replacing a non-empty key needs `--force` and is guarded like a destructive command (§4); every `APP_KEY` line is replaced. | `--show`, `--force` |
@@ -93,9 +93,9 @@ All generators:
 |---------|---------|-----------|
 | `make:model <Name> [fields…]` | `app/models/<name>.model.ts` (+ policy, factory, seeder, test, permissions; API + UI auto-registered) | Field syntax `name:type[:modifier…]`; `--all` (resource + policy + factory + seeder + test), `--no-api`, `--no-ui`, `--tenant`, `--no-tenant`, `--audit`, `--soft-deletes`, `--timestamps`, `--seed <n>`, `--from-table <table>` |
 | `make:resource <Model>` | `app/resources/<name>.resource.ts` (L1/L2 API + UI behaviour) | `--actions approve,send`, `--hooks beforeCreate,afterUpdate` |
-| `make:policy <Model>` | `app/policies/<name>.policy.ts` (deny-by-default; role names from `config/auth.ts`, see below) | `--template default\|owner\|tenant-admin\|readonly` |
+| `make:policy <Model>` | `app/policies/<name>.policy.ts` (deny-by-default; role names from `config/auth.ts`, see below) | `--template default\|owner\|tenant-admin\|readonly\|team` (`team` is the default when the table's create migration has `t.tenant()`, framework 0.5.6) |
 | `make:action <Model> <action>` | Adds an action to the resource (route + permission + UI button) | `--input`, `--bulk`, `--confirm` |
-| `make:migration <name>` | Hand-written migration with schema builder (data migrations, special DDL) | `--sql` (raw SQL file), `--table <t>` |
+| `make:migration <name>` | Hand-written migration with schema builder (data migrations, special DDL) | `--sql` (raw SQL file), `--table <t>`, `--global` (in a teams app, `create_*_table` adds `t.tenant()` by default; `--global` writes `{ global: true }` instead, framework 0.5.6) |
 | `make:seeder <Name>` | `database/seeders/<name>.seeder.ts` | `--model <Model>`, `--count` |
 | `make:factory <Model>` | `database/factories/<name>.factory.ts` (field-type-aware fake data) | — |
 | `make:service <Name>` | `app/services/<name>.service.ts` (+ unit test) | `--model` |
@@ -147,7 +147,8 @@ Types and modifiers mirror the `field.*` builder catalogue in [05 §4.3](05-deve
 | `sv migrate:reset` | Roll back everything | `--force --i-understand` outside local/test/development (production guard below) |
 | `sv migrate:fresh` | Drop all tables, migrate from scratch | `--seed`; production guard below |
 | `sv migrate:squash` | Squash applied migrations into a baseline | `--before <date>` |
-| `sv db:seed` | Run `database.seeder.ts` or a named seeder | `--class <Seeder>`, `--count` |
+| `sv db:seed` | Run `database.seeder.ts` or a named seeder | `--class <Seeder>`, `--count`, `--tenant <team id>` (runs the seeder inside that team, framework 0.5.6) |
+| `sv permissions` | Per role, what each policy-less generated resource gives (`generatedResources`), and each resource's tenant and owner column; `--json` carries `access`, `rolesFound`, `exposure`, `columns` ([RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.7.5) | `--json` |
 | `sv db:pull` | **Introspect an existing DB** into `app/models/*.model.ts` (brownfield) | `--tables`, `--schema`, `--overwrite` |
 | `sv db:wipe` | Drop all tables, views and types | production guard below |
 | `sv db:shell` | Open `psql` / `mysql` / `sqlite3` with current credentials | — |

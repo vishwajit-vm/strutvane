@@ -1,12 +1,12 @@
 # RFC-0027: New public surface in framework 0.5.5, 0.5.6 and 0.5.7 (migration errors, `ResourceCatalog`, generated-resource access, teams generators, the https rule, browser 404s)
 
-- **Status:** Draft (a retroactive record: everything below has shipped; see §10 question 6)
+- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #157). A retroactive record: everything below has shipped (§10 Q6)
 - **Created:** 2026-12-20
 - **Revised:** 2026-12-20, after the review on [hub#64](https://github.com/vishwajit-vm/strutvane/pull/64): rewritten against the published code
 - **Affects:** `@strutvane/framework` (contracts, core tokens, migrations, schema builder, ORM model options, console generators and reports, the generated CRUD resource's access, related checks, the HTTP error renderer, start checks), `@strutvane/auth` 0.5.4 (consumer of the new token, §3.3.3), the skeleton (`.env.example`, §5), create-strutvane (the installer half of B-14, not changed here)
 - **Amends:**
-  - [RFC-0003](0003-errors-and-messages.md): new codes (§4.1) and a second rendering of a 404 for browsers (§4.2);
-  - [docs/17 §3](../17-integration-map.md#3-container-tokens-who-provides-what-who-uses-it-and-what-happens-if-its-missing): one container-token row, and one read of the app's `config/auth.ts` by the framework that the map did not list (§3.3.4; open question §10 Q2);
+  - [RFC-0003](0003-errors-and-messages.md): new codes registered with a catalog title while developer-facing CLI messages and hints stay in code (§4.1), and a second rendering of a 404 for browsers (§4.2);
+  - [docs/17 §3](../17-integration-map.md#3-container-tokens-who-provides-what-who-uses-it-and-what-happens-if-its-missing): one container-token row, and one read of the app's `config/auth.ts` by the framework that the map did not list, recorded as a time-boxed exception that moves in 0.6 (§3.3.4; §10 Q2, [framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84));
   - [docs/09 §1.4](../09-cli-reference.md#14-exit-codes): what exit code 5 covers (§3.4).
 - **Source:** acceptance runs 2026-12-13 (D-19) and 2026-12-15 teams (B-01, B-02, B-03, B-04, B-10, B-11, B-14, B-18, B-26); [strutvane-framework#53](https://github.com/vishwajit-vm/strutvane-framework/issues/53) (interrupted MySQL migrations); the security review of 0.5.6 (H-1, related checks)
 - **Read against (the published code is the truth):**
@@ -177,7 +177,7 @@ Two read-only reads, both from the `auth` config tree or the imported `config/au
 1. `generatedResources` at boot (`readGeneratedResources`, §3.3.1);
 2. the **names** of `roles` (admin roles left out) for the `node strut permissions` report (`roleNames`, §3.7.5).
 
-Role *decisions* still reach the framework only through `PermissionProvider`. But docs/17 said "the framework never reads role names", and D23 allows only listed connections. This revision lists the read in docs/17 §3 as shipped and flags it; whether it stays (and the map gains a "shared app config, read-only" kind of connection) or moves (the setting to a framework config file, role names from the provider) is §10 Q2.
+Role *decisions* still reach the framework only through `PermissionProvider`. But docs/17 said "the framework never reads role names", and D23 allows only listed connections. docs/17 §3 lists the read as a **time-boxed exception**, not a pattern to copy: it moves in 0.6 (the setting to a framework config file, role names from an optional `PermissionProvider` member; 0.6 still reads the old key with a deprecation warning, 0.7 stops), so D23's list of connections does not grow (§10 Q2, [framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84)).
 
 #### 3.3.5 Related checks use the related model's served policy (0.5.6)
 
@@ -194,7 +194,7 @@ A related check is never looser than the related model's own API. This can narro
 | Code | Thrown as | Where | CLI exit | HTTP |
 |---|---|---|---|---|
 | `migration_*` (every `MigrationErrorCode`, including the new `migration_interrupted`, `migration_statements_changed` and the resume-column `migration_locked`) | `MigrationError` | `migrate`, `migrate:*` | **1** | — |
-| `SchemaError` codes (including the new `unknown_method`, `migration_error`) | `SchemaError` | migration replay, `make:migration`, `migrate` | **3** | — |
+| `SchemaError` codes (including the new `unknown_method`, `migration_error`) | `SchemaError` | migration replay, `make:migration`, `migrate` | **3** (also `migration_error`: the replay runs the migration's code to build the schema before any SQL, so its failure is a problem in the app's migration file, the same class as an invalid model definition; a migration that fails against the database is `MigrationError`, exit 1) | — |
 | `tenant_column_missing` | issue code inside `ValidationError` (CLI code `validation_failed`), one issue per table, `path: [table]` | `migrate`, `migrate:fresh`, `migrate:refresh` in a teams app, before any SQL (§3.6) | **3** | — |
 | `invalid_generated_resources` | `BootError` | boot, any command that loads the app | **3** | — |
 | `insecure_configuration` (existing code, new cause: `APP_REQUIRE_HTTPS`, §3.7.1) | `BootError` | `start`, `dev`, before the port opens | **3** | — |
@@ -202,7 +202,7 @@ A related check is never looser than the related model's own API. This can narro
 
 The CLI maps these by error name (`src/console/framework/errors.ts`): `DatabaseAccessError` → 5; `MigrationError` and `SeederError` (a run that failed against the database) → 1; every other hinted error (`BootError`, `SchemaError`, `SandboxError`) → 3; `ValidationError` → 3.
 
-**Exit code 5, decided:** docs/09 §1.4 said 5 covers "connection, migration failure", but the shipped CLI exits 1 for `MigrationError`, and 1 (`internal_error`) for an unreachable database or a refused login ([framework#60](https://github.com/vishwajit-vm/strutvane-framework/issues/60)). Exit codes never change meaning once released, and CI scripts already branch on the shipped behaviour, so **the documentation follows the code**: this PR changes docs/09 §1.4 to "5 = the database refused the rights a command needs (`database_permission_denied`)", and lists a failed migration under 1. framework#60 may later give connection failures their own codes and exit code. The framework's own `exit-codes.ts` TSDoc still says "migration failure" and needs the same fix (follow-up).
+**Exit code 5, decided:** docs/09 §1.4 said 5 covers "connection, migration failure", but the shipped CLI exits 1 for `MigrationError`, and 1 (`internal_error`) for an unreachable database or a refused login ([framework#60](https://github.com/vishwajit-vm/strutvane-framework/issues/60)). Exit codes never change meaning once released, and CI scripts already branch on the shipped behaviour, so **the documentation follows the code**: this PR changes docs/09 §1.4 to "5 = the database refused the rights a command needs (`database_permission_denied`)", and lists a failed migration under 1. framework#60 may later give connection failures their own codes and exit code. The framework's own `exit-codes.ts` TSDoc was corrected the same way ([framework#62](https://github.com/vishwajit-vm/strutvane-framework/issues/62), closed).
 
 A wrong password (`28P01`, 1045) is deliberately not `database_permission_denied`: it's a login problem (framework#60). SQLite has no roles.
 
@@ -249,7 +249,7 @@ Rollback is never checked: a refused table can always be undone.
 - **On:** `node strut start` and `dev` with `APP_ENV=production` and a non-https `APP_URL` stop with `BootError` `insecure_configuration` before the port opens (exit 3).
 - **Off (the 0.5.x default):** the same situation logs one error line (the finding and its fix) and the app starts.
 - Other environments are not checked. Only the URL's origin is ever printed.
-- **0.6** is announced to refuse by default ([framework#61](https://github.com/vishwajit-vm/strutvane-framework/issues/61); §10 Q1). The skeleton's `.env.example` needs the key with a comment (follow-up in the skeleton).
+- **0.6** is announced to refuse by default ([framework#61](https://github.com/vishwajit-vm/strutvane-framework/issues/61); §10 Q1). The skeleton's `.env.example` lists the key, commented out with its explanation (on skeleton `main`).
 
 #### 3.7.2 One https rule (`isHttpsAppUrl`)
 
@@ -274,7 +274,7 @@ The optional third argument is the reason of the `runWithoutTenant(reason, …)`
 
 The `data` envelope gained, in 0.5.6, `exposure` (`{ role, where: 'platform' | 'team', model, abilities: string[] }`, what `'role-map'` gives or would give each non-admin role; abilities read `viewAny`, `create`, or `view|update|delete (all rows|some rows)`), `access` (`'admin-only' | 'role-map'`) and `rolesFound` (`false` when no non-admin role was found, which is why `exposure` is then empty); and in 0.5.7 `columns` (`{ model, table, described, tenantColumn, ownerColumn }` per policy-less generated resource; `null` when absent).
 
-**Contract:** docs/09 §1.2 already makes `--json` a stable schema per command, so these fields are part of it. Proposal: fields may be **added** in a patch; renaming or removing one needs a minor release and an RFC. The `abilities` strings are display text and may be reworded; tools should read `access`, `described` and the column fields.
+**Contract:** docs/09 §1.2 already makes `--json` a stable schema per command, so these fields are part of it. Decided at acceptance: fields may be **added** in a patch; renaming or removing one needs a minor release and an RFC (docs/09 §1.3 says so). The `abilities` strings are display text and may be reworded; tools should read `access`, `described` and the column fields.
 
 #### 3.7.6 HTTP: browser 404s, `Vary`, `wantsJson()`
 
@@ -284,7 +284,7 @@ The `data` envelope gained, in 0.5.6, `exposure` (`{ role, where: 'platform' | '
 
 #### 3.7.7 HTTP: `OPTIONS`
 
-`OPTIONS` on a path that has routes answers **204** with `Allow: <methods>, OPTIONS` (RFC 9110 §9.3.7), and no CORS headers, so a cross-origin call is still blocked while CORS is off. Before, it was 405. `OPTIONS` on an unknown path is a 404.
+`OPTIONS` on a path that has routes answers **204** with `Allow: <methods>, OPTIONS` (RFC 9110 §9.3.7), and no CORS headers, so a cross-origin call is still blocked while CORS is off. Before, it was 405. `OPTIONS` on an unknown path is a 404. When CORS is **on**, the CORS middleware runs first and answers a preflight from an allowed origin itself (with its CORS headers); the 204 fallback only answers what CORS did not.
 
 #### 3.7.8 Other 0.5.7 output changes (no new surface)
 
@@ -296,7 +296,7 @@ The `data` envelope gained, in 0.5.6, `exposure` (`{ role, where: 'platform' | '
 
 None of these codes reaches an API client. Their message and hint are written in code, because they carry file names, SQL and role names; `MigrationError` has no catalog at all.
 
-**Proposal:** register every code below in the error registry (RFC-0003 §3), so the docs site's error reference lists it, with a catalog title `errors.<code>.title`. The full message and hint stay in code: they are developer output with live details, not translated UI text. Whether CLI output should also come from catalogs is §10 Q5.
+**Decided at acceptance (§10 Q5):** every code below is registered in the error registry (RFC-0003 §3), so the docs site's error reference lists it, with a catalog title `errors.<code>.title`. The full message and hint stay in code: they are developer output with live details, not translated UI text. RFC-0003's changelog records this as an amendment.
 
 | Code | Proposed title (`errors.<code>.title`) | Message (as shipped, shortened) | Hint (as shipped, shortened) |
 |---|---|---|---|
@@ -328,7 +328,7 @@ What clients must know: a client that sends `text/html` in `Accept` **without** 
 
 ## 5. Compatibility
 
-**Widened unions.** Adding members to `MigrationErrorCode`, `SchemaErrorCode` and `MigrationEvent` breaks only code that switches over them exhaustively (a `never` check fails to compile). Proposal: document these unions as open in their TSDoc ("new codes may arrive in any release; keep a default branch"), as RFC-0003 already says for clients reading `code`.
+**Widened unions.** Adding members to `MigrationErrorCode`, `SchemaErrorCode` and `MigrationEvent` breaks only code that switches over them exhaustively (a `never` check fails to compile). Decided: document these unions as open in their TSDoc ("new codes may arrive in any release; keep a default branch"), as RFC-0003 already says for clients reading `code`.
 
 **`migrations` table (MySQL/MariaDB, 0.5.5).** Two nullable columns, added automatically; older versions ignore them. A downgrade keeps working.
 
@@ -356,7 +356,7 @@ What clients must know: a client that sends `text/html` in `Accept` **without** 
 
 ## 6. Process note
 
-0.5.5 to 0.5.7 widened public unions, the `migrations` table, a contract, a token, a config key, CLI JSON and HTTP behaviour without an RFC. Proposal: the framework's PR template asks "does this add an export, a code, a contract, a token, a config or env key, CLI JSON fields or an HTTP behaviour?", and a yes needs an RFC PR on the hub before the version PR merges. A short RFC like this one is enough for patch-sized surface (§10 Q6).
+0.5.5 to 0.5.7 widened public unions, the `migrations` table, a contract, a token, a config key, CLI JSON and HTTP behaviour without an RFC. Adopted at acceptance (§10 Q6, framework#86): the framework's PR template asks "does this add an export, a code, a contract, a token, a config or env key, CLI JSON fields or an HTTP behaviour?", and a yes needs an RFC PR on the hub before the version PR merges. A short RFC like this one is enough for patch-sized surface. A CI step that diffs the public exports against the last release backs the question.
 
 ## 7. Alternatives
 
@@ -372,7 +372,7 @@ What clients must know: a client that sends `text/html` in `Accept` **without** 
 
 - **Nothing opens by default.** `generatedResources` defaults to `'admin-only'`; a typo stops the boot; auth wires the catalog only with the opt-in, so `can()` from other callers is unchanged.
 - **Fail closed everywhere:** an unknown or ambiguous type returns `undefined`; an absent `tenantColumn` means platform-wide, which keeps tenant wildcards away; a provider filter the framework can't express exactly lists nothing; every row is checked with `view`.
-- **The list guarantee is narrow-only, not equivalence.** The role-map list path renders a provider filter into list conditions itself (`scopeFromFilter` in `role-map-policy.ts`), a second SQL renderer outside auth's ADR-0008 property suite, and text under MySQL/MariaDB's default case-insensitive collations does not compare the same in SQL and in memory. What the shipped code guarantees: the filter is only ever narrowed, every listed row is re-checked with `view` in memory, and the page's `total` is omitted whenever a row was dropped, so a list never shows or counts a row `view` refuses. Extending auth's property suite to this path is a follow-up, not a condition of this RFC.
+- **The list guarantee is narrow-only, not equivalence.** The role-map list path renders a provider filter into list conditions itself (`scopeFromFilter` in `role-map-policy.ts`), a second SQL renderer outside auth's ADR-0008 property suite, and text under MySQL/MariaDB's default case-insensitive collations does not compare the same in SQL and in memory. What the shipped code guarantees: the filter is only ever narrowed, every listed row is re-checked with `view` in memory, and the page's `total` is omitted whenever a row was dropped, so a list never shows or counts a row `view` refuses. This is a recorded exception to ADR-0008's "each renderer gets its own property run" (decision #157): the property suite for this path is [framework#85](https://github.com/vishwajit-vm/strutvane-framework/issues/85), and **any change that makes `'role-map'` the default is gated on it** (§10 Q1).
 - **Replaceable binding.** Any provider can bind its own `ResourceCatalog` before the default. Auth 0.5.4 checks every description (§3.3.3): a wrong `tenantColumn` can only narrow; a wrong but well-typed `ownerColumn` could widen `{ own: true }` grants, which is why the owner column is printed by `node strut permissions` for the developer to check. Code that rebinds the token has the same trust as code that binds `PermissionProvider`.
 - **Integer width.** The catalog's `integer` covers 32-bit and 64-bit columns; auth compares as `int4`, and a value past 2^31−1 compares as unknown (never matches).
 - **Related checks** are never looser than the related model's own API (§3.3.5).
@@ -386,20 +386,29 @@ What clients must know: a client that sends `text/html` in `Accept` **without** 
 
 1. **How auth consumes the token:** option (a), a lazy `catalog` option, only with the opt-in (§3.3.3).
 2. **Default access:** opt-in `generatedResources: 'role-map'`, default `'admin-only'` (§3.3.1). Options A/B/C are withdrawn.
-3. **B-01 on existing apps:** refuse only for pending migrations; already-migrated tables and unmodelled tables warn (§3.6).
+3. **B-01 on existing apps:** on `migrate`, refuse only for pending migrations; already-migrated tables and unmodelled tables warn; `migrate:fresh` / `migrate:refresh` refuse already-migrated modelled tables too, because they run every migration again (§3.6).
 4. **Type-name collisions:** neither table is described; boot warns; no new code (§3.3.2).
 5. **Exit code 5:** only `database_permission_denied`; docs/09 follows the code (§3.4).
 
-## 10. Questions for the lead (still open)
+## 10. Questions for the lead (answered 2026-12-28)
+
+All six were answered on 2026-12-28 by the coordinator on the project lead's delegation ("wherever you need my permission … I approve"), taking the most conservative option consistent with D1–D24, ADR-0007/0008 and docs/17 (decision #157).
 
 1. **0.6 defaults:** does `generatedResources` default to `'role-map'` in 0.6, or stay opt-in? Does 0.6 refuse a non-https production `APP_URL` by default ([framework#61](https://github.com/vishwajit-vm/strutvane-framework/issues/61))?
-2. **The framework reading `config/auth.ts` (§3.3.4):** keep it, and add "shared app config, read-only" to the integration map's kinds of connection (a docs/17 §2 change, so D23's list grows by an ADR); or move `generatedResources` to a framework config file and get role names for the report from the provider (for example an optional `PermissionProvider` member) in 0.6? Until decided, docs/17 lists the read as shipped and flagged.
-3. **Other announced 0.6 changes:** confirm `invalid_model_options` for unknown `Model()` option keys; should the ambiguous-type warning (§3.3.2) also become a boot error?
-4. **`schema.table(name, fn, { global: true })`:** allow it, so an existing table can be marked global without a rollback?
-5. **Catalogs for CLI errors:** should developer-facing CLI messages and hints move into catalogs (translatable), or stay in code with only a registered title (§4.1 proposal)?
-6. **Retroactive record:** accept this RFC as the record of surface that already shipped, and adopt §6's PR-template rule for the framework?
+   - **Decision:** `generatedResources` **stays opt-in** (`'admin-only'` default) in 0.6; a later flip needs its own RFC and the property suite of [framework#85](https://github.com/vishwajit-vm/strutvane-framework/issues/85). `APP_REQUIRE_HTTPS` **refuses by default in 0.6** (framework#61), and `.env.example` documents the opt-out. Why: a flip would silently give `*` roles every policy-less resource; refusing plaintext production URLs is secure by default.
+2. **The framework reading `config/auth.ts` (§3.3.4):** keep it and add a kind of connection, or move it?
+   - **Decision: move it** in 0.6: `generatedResources` to a framework-owned config file, role names from an optional `PermissionProvider` member (a contract change, so a short RFC first); 0.6 reads the old key with a deprecation warning, 0.7 stops ([framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84)). Until then docs/17 §3 records it as a time-boxed exception. Why: D23's six connections stay six, and no ADR has to widen docs/17 §2.
+3. **Other announced 0.6 changes:** `invalid_model_options` for unknown `Model()` keys; should the ambiguous-type warning become a boot error?
+   - **Decision:** yes to `invalid_model_options` in 0.6. The ambiguous type becomes a boot error **only** when `generatedResources` is `'role-map'` and the type has no policy file; otherwise it stays a warning ([framework#86](https://github.com/vishwajit-vm/strutvane-framework/issues/86)). Why: the warning case already fails closed (admins only); stopping boot there would break apps for no security gain.
+4. **`schema.table(name, fn, { global: true })`:** allow it?
+   - **Decision:** allow it, and make `node strut permissions` and `doctor` list every global table (framework#86). Why: it is an explicit change in a reviewed migration, and the rollback-only path pushes people to riskier manual SQL; listing global tables keeps the widening visible.
+5. **Catalogs for CLI errors:** move CLI messages and hints into catalogs, or keep them in code with a registered title?
+   - **Decision:** keep them in code with a registered catalog title (§4.1), recorded as an RFC-0003 amendment. Why: they carry live file names, SQL and role names for developers; translating them adds risk and no user value.
+6. **Retroactive record:** accept this RFC as the record of shipped surface, and adopt §6's PR-template rule?
+   - **Decision:** accept it, and adopt §6's rule, backed by a CI step that diffs the public exports against the last release so it is enforced rather than only asked (framework#86). Why: 0.5.5–0.5.7 showed that a question alone was skipped.
 
 ## Changelog
 
 - 2026-12-20: created (Draft), against framework 0.5.5 and the open framework#57.
 - 2026-12-20: revised after the review on hub#64. Read against the published framework 0.5.7 and auth 0.5.4: the 0.5.6 default-access change is recorded as the shipped opt-in (`generatedResources`, `invalid_generated_resources`); the B-01 refusal as shipped (pending migrations only); same-type tables as shipped (neither described); auth's option (a) as decided; the 0.5.7 surface added (§3.7); an exit code per code, with docs/09 §1.4 corrected; the `database_permission_denied` hint as shipped (never `CREATE` for the runtime role); the ADR-0008 claim narrowed to what holds; the HTML 404 recorded as an RFC-0003 amendment (§4.2); the framework's reads of `config/auth.ts` listed in docs/17 and flagged (§10 Q2). Renamed from `0027-framework-0.5.5-0.5.6-surface.md`.
+- 2026-12-28: **accepted** on the project lead's delegation (decision #157) after an architecture review. §10 answered; the `config/auth.ts` read recorded as a time-boxed exception that moves in 0.6 (framework#84); the second list renderer recorded as an ADR-0008 exception gated by framework#85; why `migration_error` exits 3; `OPTIONS` with CORS on; the `migrate:fresh` case in §9; follow-ups linked (framework#62 done, skeleton `.env.example` done, framework#84–#86); docs/09 and RFC-0003 updated.
