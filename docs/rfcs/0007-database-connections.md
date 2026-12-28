@@ -122,7 +122,7 @@ created with `runWithConnections`.
 
 ## Amendment 1 (2026-12-27): MySQL sign-in without TLS (`DB_SERVER_PUBLIC_KEY`, `DB_ALLOW_PUBLIC_KEY_RETRIEVAL`)
 
-- Status: Draft (framework#69, framework#70)
+- Status: Accepted (by the project lead on 2026-12-28; decision #152). Implementation: framework#69, framework#70
 - Source: mysql2 v3.26.0 release notes, 2026-11-30 ("require opt-in to retrieve the server RSA public
   key without TLS", commit cdf1b82), checked 2026-12-27 at
   <https://github.com/sidorares/node-mysql2/releases/tag/v3.26.0>.
