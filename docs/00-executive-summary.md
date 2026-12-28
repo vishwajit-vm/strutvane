@@ -22,7 +22,7 @@ cd acme && pnpm install               # dependencies (the starter can also insta
 pnpm services:up                      # local PostgreSQL and services (Docker, git-ignored)
 pnpm sv make:model Product            # add fields: name:string price:decimal status:enum(draft,active)
 pnpm sv migrate                       # migration generated from the model and applied, plus auth's identity tables
-pnpm dev                              # API + docs + UI live: /api/v1/products, /docs, /products
+pnpm dev                              # API + docs + UI live: /api/products, /docs, /products
 ```
 
 ## 2. Ecosystem shape (Laravel model, TypeScript-native)

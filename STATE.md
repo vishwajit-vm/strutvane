@@ -7,6 +7,56 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
+_Last updated: 2026-12-28 ~23:10 IST — **run continues overnight; the lead set a strict stop at 70% weekly (stop protocol from 67%) and delegated pending decisions at ~22:00** ("wherever you need my permission … I approve"). Weekly ~41% at this save. Checked by the coordinator with `npm view` / `gh`._
+- **Live on npm 28 Dec (the lead approved; each `npm view` gitHead = merge commit, GitHub Release created):**
+  - auth **0.5.7** (2ca1122)
+  - comments **0.1.0** (4bd7880)
+  - backup **0.1.0** (b3e4f38)
+  - agent-tools **0.1.0** (17b9884)
+  - api-explorer **0.1.0** (0499e56)
+  - plus ui 0.5.2 and create-strutvane 0.5.6/0.5.7 (below)
+- **Merged, release runs waiting for macOS runners:**
+  - design-strata **0.5.0** (161dc0e)
+  - activity-log **0.1.0** (7208827)
+  - files **0.1.0** (re-run 52239856507; the npm step shows whether the earlier 403 is gone)
+- **Version PRs waiting on CI:** privacy#2, tags#2, oauth-server#2.
+- **settings:** settings#7 merged (eb147ad); 0.1.0 follows once settings#4 passes CI.
+- **framework 0.5.9:**
+  - merged: #67, #68, #69, #72, #73 (f6b42e0), #75
+  - in CI: #78, #80 (v2 hooks, #44), #82 (#79 flaky test + #56 secret path segments), #88 (#35 command start about 2× faster)
+  - then the version PR
+- **framework 0.6.0 decided** (the lead, 28 Dec, delegation):
+  - contents: #76 (RFC-0029 extension points) + #81 (#61 production refuses a non-https `APP_URL`, opt-out `APP_REQUIRE_HTTPS=false`)
+  - order: 0.5.9 first, then 0.6.0, then add-on peer ranges `^0.5.8 || ^0.6.0` and skeleton/installer to 0.6
+- **RFCs accepted on the lead's delegation (28 Dec), decisions #156–#162, merging in order:**
+  - hub#67 Strata (RFC-0028 + ADR-0024)
+  - hub#64 RFC-0027
+  - hub#60 RFC-0025/0026
+  - hub#50 RFC-0020
+  - hub#40 RFC-0015
+  - hub#18 RFC-0010
+  - hub#98 RFC-0019 questions
+- **tooling:** #15 (macOS CI only on Node 24) and #16 (action pins) merged (c4e3243, 17e5c34); sync PRs to every repo are being opened.
+- **New add-ons in progress** (draft RFC hub PR + `feat/<name>-0.1` package PR each; npm trusted publishers set by the lead for the first seven):
+  - pdf (RFC-0032)
+  - media-library (0033)
+  - feature-flags (0034)
+  - webhooks (0035)
+  - mail-templates (0036)
+  - resource-views (0037)
+  - notification-channels (0038)
+  - translations (0039)
+  - form-builder (0040)
+  - workflows (0041)
+- **Other open work:**
+  - create-strutvane#34 (auth kits; coordinator gate running)
+  - auth#41 (deadlock retry, #40)
+  - docs for auth 0.5.7 + comments 0.1.0
+  - framework `perf/lazy-commands` (stacked on #88)
+  - hub `feat/release-train-skill` (release scripts → hub `scripts/release` + skill)
+- **Incident:** the laptop slept 18:20–21:10 (lid closed); watchers died and were restarted, and they now retry after a sleep. Keep-awake is on.
+*(Agent-reported until re-run by the coordinator: gate numbers on the in-flight branches above.)*
+
 _Last updated: 2026-12-28 ~12:30 IST — **27–29 Dec run, mid-run save** (the lead extended the run to 29 Dec 04:00 IST / 68% weekly; weekly ~32% at this save). Checked by the coordinator with `gh` / `npm view` unless marked *(agent-reported)*._
 - **Live on npm (the lead approved 28 Dec):** ui **0.5.2** (gitHead 7b60074), create-strutvane **0.5.6** (088a2a1) and **0.5.7** (fab0f08), each with a GitHub Release.
 - **Decided / accepted 28 Dec (the lead):** RFC-0030 auth kits + `auth:recover` (decision #150, hub#78); RFC-0007 amendment (MySQL public key), RFC-0029 framework extension points, RFC-0031 OAuth server, RFC-0017–0019 and 0021–0024 add-ons (hub#76, #77, #79, #49; decisions #151–#155 in hub#81). **Decision #151:** GitHub CI on all 3 OS plus the `repeat` job counts as the framework merge evidence (local full framework gates overheat the laptop). Strata is now **decision #156** (it was first recorded as #150 on 2026-12-21; #150 is RFC-0030).
