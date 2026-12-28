@@ -77,6 +77,24 @@ Template:
 - Next session should start with: …
 ```
 
+### 2026-12-28 ~23:10 IST: account A — save before the lead slept; run continues to a strict 70% weekly stop
+- **Did:**
+  - five releases live, each with a GitHub Release: auth 0.5.7, comments, backup, agent-tools, api-explorer 0.1.0
+  - merged: framework #67, #73; tooling #15, #16; settings#7; the agent-tools and Strata version PRs
+  - the lead delegated pending decisions: framework 0.6.0 = #76 + #81; six RFC PRs accepted (#156–#162)
+  - ten new add-ons started (RFC-0032 to RFC-0041)
+- **Verified by re-running:** `npm view` gitHead for every release above; tooling#16 gate 3× (171). | **Agent-reported:** every in-flight branch's gate numbers.
+- **Lessons:**
+  1. A closed lid sleeps the laptop even with keep-awake. Watchers must treat an empty `gh` answer as "retry", never as "head moved".
+  2. A release-run canceller must check that the version is already on npm, not only that it is unchanged; a never-published version (files' 403) is still a real release.
+  3. Unfixed gaps never go into public issues: auto mode caught one. Use the private findings file.
+- **Next session should start with:**
+  - §1, then the STATE top entry
+  - the lead approves the staged versions
+  - framework 0.5.9 → 0.6.0 train
+  - merge the remaining RFC PRs
+  - review and accept the ten new add-on RFCs and their package PRs
+
 ### 2026-12-23 ~03:30 IST: account A — overnight run to the lead's 04:00 deadline; framework 0.5.8 + redis 0.2.2 live; many PRs waiting on macOS runners
 - Did: architecture docs (hub#69); fixes found by the doc writers (search#9, redis#18, observability#13); docs#27 CodeQL (hub#72 + docs#34); Strata polish pass (design-strata#1); ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18; eight add-ons moved to framework 0.5.8; framework#67, auth#41, hub#73 + docs#35; Releases v0.5.8 (framework) and v0.2.2 (redis).
 - Verified by re-running: every gate listed as "coordinator" in STATE (top entry). | Agent-reported: the add-on gates, auth#41, framework#67 run 1, the docs notes.
