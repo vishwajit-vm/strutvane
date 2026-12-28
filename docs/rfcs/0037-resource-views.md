@@ -37,10 +37,11 @@ The add-on also ships `@strutvane/resource-views/client`: a small framework-free
 - `defineBoard`: a board over one model, with one lane per value of an `enum` column (all values, or a chosen subset in a chosen order). Cards are ordered by an optional numeric `position` column, else by a declared sort. Dragging a card to another lane changes the enum column, and dragging within or across lanes changes `position`. Each lane pages on its own.
 - `defineCalendar`: a month and a week calendar over a `date` or `timestamp` column, with an optional end column of the same kind. Dragging an event moves it by whole days (month view) or by slots (week view), keeping its duration.
 - Boot-time checks against the model, with an invalid view switched off and reported, not a failed boot (as dashboards does for widgets, RFC-0013).
-- One screen per view, deny by default; `node strut install:resource-views` / uninstall; `make:board` and `make:calendar` generators.
+- One screen per view, deny by default; `node strut install:resource-views` / uninstall.
 - The `client` reference module and its English message catalog.
 
 **Not in 0.1 (later or never):**
+- `make:board` / `make:calendar` generators. A view is a few lines in `app/views/index.ts`, whose installed comment shows how; generators come once the framework has a public generator seam for add-ons.
 - A view switcher on the resource's own list page (`views: ['table','board','calendar']` in `*.ui.ts`, catalogue U5): ui has no view-mode registry yet (§10, gap U5).
 - Agenda and day views, recurring events, resource/timeline calendars, swimlanes, WIP limits, a lane for empty (`NULL`) values, grouping by a relation or a boolean.
 - Bulk moves and atomic re-numbering of a whole lane (needs framework F1, §10).
@@ -123,12 +124,14 @@ Facts come from `Model.metadata()`, the same metadata the CRUD API enforces. So 
 
 | Column | Must be |
 |---|---|
-| `groupBy` | present, not hidden, kind `enum` with at least one value, filterable with `eq`, fillable. Not the primary key or the tenant column |
+| `groupBy` | present, not hidden, kind `enum` with at least one value, filterable with `eq`, fillable. Not the primary key or the tenant column. Every value must be inert text of at most 64 characters (it is served as a lane value) |
 | `lanes` | each one of the enum's values, no repeats, at most 20 (an enum with more than 20 values needs an explicit `lanes`) |
 | `position` | present, not hidden, kind `integer` or `double`, sortable, fillable. `decimal` and `bigInteger` are refused in 0.1, because the API sends them as strings |
 | `sort` | each present, not hidden, sortable; at most 3 |
 | `start` / `end` | present, not hidden, kind `date` or `timestamp` (both the same kind), filterable with `gte` and `lt`, sortable. `end` may be nullable |
 | `title`, `fields` | present, not hidden; not the tenant column |
+
+**Fillable through the API** is the framework's verdict, not only the model's `fillable` list: a column named like a privilege (`*_at`, `*_by`, `is_*`, `owner_id`, `user_id`) is also needed in `allowSensitive`. So a calendar over `starts_at` is movable only when the model lists it in both. The "not fillable" report says so.
 
 **Movability** is decided here once: a board is `movable` when `groupBy` (and `position`, when set) are fillable, and a calendar when `start` (and `end`) are. Because `groupBy` must be fillable, a board is always movable. A calendar over a read-only column is allowed and simply can't be dragged. Per actor, the UI also needs the manifest's `capabilities.update` for the resource. The server still decides each row (§5.3).
 
@@ -136,7 +139,7 @@ Facts come from `Model.metadata()`, the same metadata the CRUD API enforces. So 
 
 ### 4.3 Screens (RFC-0016 registry, decided)
 
-One registration per usable view, in the provider's `boot()`, while `config('resource-views').enabled` is true:
+One registration per usable view, in the provider's `boot()`, while `config('resourceViews').enabled` is true:
 
 ```ts
 { audience: 'any', permission: view.permission,
@@ -165,14 +168,16 @@ One registration per usable view, in the provider's `boot()`, while `config('res
 | `positionKind` | `'integer' \| 'double'`? | With `position` |
 | `movable` | boolean | The boot-time verdict above |
 
-**`resource-calendar` v1 members:** `resource`, `start`, `end?`, `allDay` (true for `date` columns), `titleField`, `cardFields`, `views`, `weekStartsOn`, `slotMinutes`, `pageSize`, `maxEvents`, `movable`.
+Both types also carry `primaryKey` (the resource's key field, for `PATCH {api}/{path}/{id}`).
+
+**`resource-calendar` v1 members:** `resource`, `start`, `end?`, `endNullable?` (with `end`: whether events without an end exist, §5.1), `allDay` (true for `date` columns), `titleField`, `cardFields`, `views`, `weekStartsOn`, `slotMinutes`, `pageSize`, `maxEvents`, `movable`.
 
 The framework validates unknown screen types as plain JSON with inert strings (`screen-validation.ts`: no `scheme:` or `//` start, no backslash or control character). That is why the add-on checks lane labels for the same things in `defineBoard`, so a label can't fail the boot later.
 
 ### 4.4 Storage, migrations, HTTP API, problems
 
 - **No table, no migration, no route, no problem codes of its own.** Every request the screens cause is answered by the resource's API, with the framework's problems (RFC-0003). The add-on's catalog holds its screen labels, its boot/report texts and the client's messages (§5.4).
-- **Config:** `config/resource-views.ts` (key `resource-views`):
+- **Config:** `config/resource-views.ts` (key `resourceViews` in `config/index.ts`, an identifier like every skeleton config key):
   ```ts
   enabled: true,            // register the screens at all
   uiPath: '/views',         // screens at <uiPath>/<name>
@@ -184,14 +189,13 @@ The framework validates unknown screen types as plain JSON with inert strings (`
 ### 4.5 `node strut install:resource-views` (and uninstall)
 
 Like dashboards: one devkit transaction (`--dry-run --diff` works), idempotent, never guesses at a file that doesn't look like the skeleton's.
-1. `config/resource-views.ts` (kept if it exists); `config/index.ts` lists it under `resource-views`.
+1. `config/resource-views.ts` (kept if it exists); `config/index.ts` lists it under `resourceViews`.
 2. `app/views/index.ts`: an empty `views` list with a commented example on one of the app's own models (kept if it exists). Nothing is registered on `User`, because the skeleton's `UserPolicy` lets nobody list users.
 3. `app/providers/resource-views.provider.ts` and its line in `bootstrap/providers.ts`.
 4. Prints the permission a view needs (`<model>.viewAny`) and that the model's own policy decides every card.
 
 Uninstall reverses the patches and deletes the files while they are unchanged. A changed file is kept, and the uninstaller names it when it still imports the package.
 
-`node strut make:board <name> --model Deal --group-by stage [--position position]` and `make:calendar <name> --model Visit --start starts_at [--end ends_at]` write `app/views/<name>.ts` and add it to the list. They validate the names, refuse to overwrite, and print the next step.
 
 ## 5. The screen types' behaviour (normative for any renderer; reference: `/client`)
 
@@ -275,7 +279,7 @@ No hook, no event, no import of another add-on. It depends on `@strutvane/framew
 
 ## 9. Test plan
 
-- **Unit:** definitions (every shape rule, hostile labels, caps); model checks on real schemas (every row of §4.2, switch-off reporting with file and line); screen entries (built entries pass the framework's own registry validation); config parsing; installer and uninstaller on skeleton files (idempotence, kept files); generators.
+- **Unit:** definitions (every shape rule, hostile labels, caps); model checks on real schemas (every row of §4.2, switch-off reporting with file and line); screen entries (built entries pass the framework's own registry validation); config parsing; installer and uninstaller on skeleton files (idempotence, kept files).
 - **Client:** query builders (every calendar variant), position planning (property-based with fast-check: the planned order always matches the intended order, at most 100 updates, never touches other lanes), optimistic reducer (apply, confirm, rollback for each status class), keyboard model (every key in every state), calendar arithmetic (month grids for every month of a 400-year cycle, DST shifts in two zones, date-only arithmetic).
 - **Integration (real engines, SQLite and PGlite in process):** a booted v2 `Application` with a `deals` resource, its policy and tenancy. The manifest serves the screens per permission. Lane queries built by the client return the right cards through the real list API. Calendar queries work for `date` and `timestamp`. A move body built by the client is accepted by the real `PATCH`. Attack-style requests are refused by the resource: a forged wider body, a row of another tenant, a hidden row, a read-only actor, a value outside the enum.
 - **Type-level:** `defineBoard` and `defineCalendar` refuse wrong option shapes; `ResourceView` is a closed union.
@@ -292,6 +296,7 @@ No hook, no event, no import of another add-on. It depends on `@strutvane/framew
 | G5 | Members of unknown screen types are not resolved per request locale (only the common `title`/`description`/`nav.group` are) | Lane labels are in the app's default locale | RFC-0016 open question 7 extended to type members |
 | G6 (U8) | No semantic status colour tokens in the designs | Lanes have no accent colours | U8 |
 | G7 | The CRUD list API has no OR filter | A nullable `end` needs two range queries | `filter[or]` or a range-overlap operator |
+| G8 | The CRUD permission type (`camelCase(singularize(table))`) comes from an internal inflector | The default permission is derived from `metadata().label.singular`; a parity test against `ResourceCatalogToken` guards it | Export the resource type (in `metadata()` or the catalog) |
 
 ## 11. Open questions (with the recommended default)
 
@@ -307,7 +312,7 @@ No hook, no event, no import of another add-on. It depends on `@strutvane/framew
 
 | # | Repo | Work | Size |
 |---|---|---|---|
-| 1 | resource-views | 0.1 as above (definitions, checks, screens, installer, generators, `/client`, tests, docs) | 2–3 days |
+| 1 | resource-views | 0.1 as above (definitions, checks, screens, installer, `/client`, tests, docs) | 2–3 days |
 | 2 | ui | Renderers for `resource-board` and `resource-calendar` v1 with the behaviour of §5, design tokens only, keyboard and screen-reader tests; `parseManifest` keeps the two types | 3–4 days |
 | 3 | hub | This RFC; package checklist item 38 status; integration map row when accepted | 1 h |
 | 4 | framework (later) | G1 (ETag, bulk reorder), G7 (range overlap filter) | separate RFCs |
