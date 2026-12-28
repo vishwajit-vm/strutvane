@@ -53,7 +53,7 @@ You need one for any change to:
 | [0029](0029-framework-extension-points.md) | Framework extension points for add-ons: tenancy reads, one tenant error, redaction profiles, model catalog, database settings, process trees, private disks, tenant directory, package-table models | Accepted (2026-12-28) |
 | [0030](0030-auth-kits-optional-auth-and-recovery.md) | Auth kits (`none`/`api`/`headless`/`basic`/`full`), optional auth at install, and `node strut auth:recover` | Accepted |
 | [0031](0031-oauth-server.md) | OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`) | Accepted (2026-12-28) |
-| [0033](0033-media-library.md) | `@strutvane/media-library` 0.1: media attached to any record (collections, conversions, responsive images, signed links) | Draft |
+| [0033](0033-media-library.md) | `@strutvane/media-library` 0.1: media attached to any record (collections, conversions, responsive images, signed links) | Accepted (2026-12-28) |
 | [0034](0034-feature-flags.md) | `@strutvane/feature-flags` 0.1: typed flags per user, tenant or plan, deterministic rollouts, overrides and an admin API | Accepted (2026-12-28) |
 | [0037](0037-resource-views.md) | `@strutvane/resource-views` 0.1: Kanban boards and calendars over any resource, moves through the resource's own CRUD API | Accepted (2026-12-28) |
 

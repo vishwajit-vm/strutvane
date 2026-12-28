@@ -1,8 +1,8 @@
 # RFC-0033: `@strutvane/media-library` 0.1, media attached to any record
 
-- **Status:** Draft
+- **Status:** Accepted (2026-12-28, delegated by the project lead). Accepted with the amendments of the architecture review folded in (decision #165, which also resolves catalogue conflict C7 and amends D21); the implementation changes they need are listed in §17.
 - **Created:** 2026-12-28
-- **Affects:** new add-on `@strutvane/media-library` only. No framework change; the framework gaps it found are listed in §11.
+- **Affects:** new add-on `@strutvane/media-library`; D21 in `docs/00-executive-summary.md` (amended). No framework change; the framework gaps it found are listed in §11 (framework#90, #91, #92 filed).
 - **Blueprint:** hub package checklist item 20 ("attachments, conversions, responsive images, media manager", phase 4); `docs/research/2026-11-14-package-catalogue-v2.md` §20, conflict **C7** (`files` = disk drivers + upload pipeline + scan + quotas; `media-library` = model attachments, conversions and the media manager), extension points F5, F6, F12 and U4.
 - **Related:** RFC-0002 (file storage and uploads), RFC-0003 (problem codes), RFC-0006 (queues), RFC-0029 (framework extension points: private disks, tenant directory, model catalog), ADR-0007 (tenancy and RLS), ADR-0008 (policy semantics), ADR-0022 (logging), RFC-0022 (tags: the add-on this one is shaped after), integration map §2–6.
 - **Implementation:** vishwajit-vm/strutvane-media-library, branch `feat/media-library-0.1`.
@@ -41,7 +41,7 @@ DELETE /api/_media/items/<uuid>                       → delete (update)
 GET    /api/_media?model=products&collection=gallery  → the media manager list (Media viewAny)
 ```
 
-Defaults that keep it safe: **deny by default** (no policy, no access); the file type comes **from the bytes**, never the name or the browser, and `image/*` never matches SVG; **image metadata (EXIF, GPS, XMP, comments) is stripped** before anything is stored; image **dimensions are checked from the header before a pixel is decoded** (decompression bombs); storage keys are **server-made UUIDs** under the tenant's prefix, never the client's name; every row is **tenant-scoped** (ORM scope, PostgreSQL row-level security); everything but raster images is served **as an attachment** with `nosniff` and a sandboxing CSP.
+Defaults that keep it safe: **deny by default** (no policy, no access); the file type comes **from the bytes**, never the name or the browser, and `image/*` never matches SVG; **metadata of JPEG, PNG, GIF and WebP images (EXIF, GPS, XMP, comments) is stripped** before storage, while every other accepted type (PDF, video, office files) is stored with its metadata as uploaded; image **dimensions are checked from the header before a pixel is decoded** (decompression bombs); storage keys are **server-made UUIDs** under the tenant's prefix, never the client's name; every row is **tenant-scoped** (ORM scope, PostgreSQL row-level security); everything but raster images is served **as an attachment** with `nosniff` and a sandboxing CSP.
 
 ## 2. Goals and non-goals
 
@@ -68,7 +68,7 @@ Defaults that keep it safe: **deny by default** (no policy, no access); the file
 - **Automatic cleanup when a record is deleted:** the framework has no model-deleted event an add-on can listen to (gap 2, §11). 0.1 offers `media().clear(record)` and an orphan sweep in `media:clean`.
 - **Tenant-wide sweeps without naming the tenant:** `media:clean` takes `--tenant` in a tenancy app (gap 5).
 
-## 3. Relation to `@strutvane/files` and the framework (overlap, decided)
+## 3. Relation to `@strutvane/files` and the framework (overlap, decided by decision #165)
 
 RFC-0002 put attachments, image variants, EXIF stripping and signed download URLs in `@strutvane/files`, and files 0.1.0 shipped them: a `files` table with `(tenant, resource, record, field)` commits, `createVariantJob`/`runVariantJob` with sharp, a quota guard, ClamAV and cloud disks. The catalogue's later conflict **C7** split the two the Laravel way (Flysystem vs spatie/laravel-medialibrary). The overlap is real, so this RFC draws the line explicitly:
 
@@ -82,12 +82,15 @@ RFC-0002 put attachments, image variants, EXIF stripping and signed download URL
 | a policy-checked file route and a media manager list | | `temporaryUrl` per file id | ✅ (owner record's policy) |
 
 - **media-library never imports files** (add-ons never import each other). They meet only through the framework's `StorageManager`: a disk files registers is a disk media-library can name in `config/media.ts`.
-- **What is duplicated in spirit:** both packages strip image metadata and bound image dimensions before decoding. Each needs it for its own write path, and the code can't be shared without a framework seam (gap 6: an image-safety helper in the framework would let both delete their copies).
+- **What is duplicated:** both packages strip image metadata and bound image dimensions before decoding. Each needs it for its own write path, and the code can't be shared without a framework seam. This is a **time-boxed exception** to the no-duplication rule (decision #165): the framework gets a shared image probe and strip in `/storage` (gap 6, framework#92), and files and media-library delete their copies in the release that adopts it.
+- **Serving rules come from the framework:** the inline/attachment decision uses the framework's `servedType()` / `isActiveContent()` and then narrows inline to the four raster types; no separate list is kept.
 - **Recommendation (open question 1):** files keeps field-bound uploads; its attachment and variant API stays as is in 0.1.x and is pointed at media-library in its docs for galleries and conversions. Neither package's 0.1 is changed by this RFC.
 
 ## 4. Storage: one polymorphic `media` table (decided)
 
 Tags chose one pure pivot per taggable model, because a tag links to many records and a pivot gets real foreign keys (RFC-0022 §3). Media is different: **each media row belongs to exactly one record**, and its **files** live outside the database, so a database cascade can't remove them anyway (deleting the record must also delete bytes on a disk). A per-model foreign-key column would buy referential integrity for the row and still leave the files behind. 0.1 therefore uses one polymorphic table, like spatie's `media`, keyed by the **table name** (a stable alias from `config/media.ts`, never a class name), and makes the lifecycle (§9) responsible for files and orphans.
+
+**Which class and policy guard a record (decided).** With `ModelCatalogToken` bound (framework 0.6+), the record is loaded with `forTable(table).model` and authorized with that class's policy only (RFC-0029 §6.3). If `forTable` answers `undefined` (unknown, ambiguous or admin-only table), the table is refused: a boot warning, `404 media_not_found` on every route and `MediaError('media_invalid_collection')` in app code. `models.<table>.model` is then only checked against the catalog, and a mismatch stops the boot. On framework 0.5.8 the app either registers its class (`media().register(Product)`, deprecated on arrival and removed once the catalog ships, as RFC-0029 §6.4 does for tags) or sets `models.<table>.plainRows: true` (the class's global scopes then don't apply); without either, the boot fails naming the table. A record decided only by auth's role map (no policy file) can't have media in 0.1: every route denies.
 
 **`media`** (migration `create_media_table`, written by the installer, `{ internal: true }`):
 
@@ -97,7 +100,7 @@ Tags chose one pure pivot per taggable model, because a tag links to many record
 | `tenant_id` | `t.tenant('<column>')` when the app has tenancy |
 | `uuid` | `t.uuid('uuid')`, unique: the public id (random v4, 122 bits) |
 | `model_type` | string(64): the table name of the owning record, as listed in `config/media.ts` |
-| `model_id` | string(64): the owning record's key as text (integer or UUID keys) |
+| `model_id` | string(64): the **loaded record's** primary key in canonical text form (integers in base 10 without leading zeros, UUIDs in lower case), never the URL segment, so `/products/01` and `/products/1` are one gallery |
 | `collection` | string(64) |
 | `name` | string(255): display name (sanitised client name unless the caller gives one) |
 | `file_name` | string(255): sanitised client file name, for `Content-Disposition` only |
@@ -113,7 +116,7 @@ Tags chose one pure pivot per taggable model, because a tag links to many record
 | `status` | string(16): `pending`, `ready` or `deleting` (§9) |
 | `created_at`, `updated_at` | `t.timestamps()` |
 | unique | `(uuid)` (the schema builder adds the tenant) |
-| index | `(model_type, model_id, collection, order_column)`; `(status, updated_at)` for the sweep |
+| index | `(model_type, model_id, collection, order_column)`; `(status, updated_at)` for the sweep; `(model_type, collection, created_at, id)` for the manager list |
 
 - `custom_properties` and `conversions` are `text` holding JSON, not `t.json()`: the JSON column type differs per engine (and is typed `never` in the schema builder), and the package parses and validates both on every read anyway, so a hand-edited row can't inject keys.
 - `{ internal: true }`: the generated CRUD API never serves or writes `media`, so the package is the only writer: every row passed its type, size and metadata checks.
@@ -137,8 +140,8 @@ A collection is only ever one of the listed names, per table: `add()` to an unli
 
 ### 5.2 Checks on every file (`add`, upload)
 
-1. **Size while reading:** bytes are read up to the collection's `maxSize` + 1; one byte more stops the read (`file_too_large`); an empty file is `file_empty`. HTTP uploads are also bounded by `parseMultipart` limits while streaming (one file, field `file`, the collection's `maxSize`).
-2. **Type from the bytes** (`detectMime`), then `accept` (`file_type_not_allowed`). The browser's type and the file extension are ignored. With stripping on, an image type the stripper can't clean (TIFF, BMP, …) is accepted only when the collection names it exactly, never through `image/*` or `*/*`, so it can't bring its GPS data in unnoticed.
+1. **Size while reading:** raster images are buffered (they are probed and stripped); every other type is streamed to the disk while hashing, with sniffing on the first bytes only. Bytes are read up to the collection's `maxSize` + 1; one byte more stops the read (`file_too_large`); an empty file is `file_empty`. HTTP uploads are also bounded by `parseMultipart` limits while streaming (one file, field `file`, the collection's `maxSize`).
+2. **Type from the bytes** (`detectMime`), then `accept` (`file_type_not_allowed`). The browser's type and the file extension are ignored. With stripping on, an image type the stripper can't clean (TIFF, BMP, …) is accepted only when the collection names it exactly, never through `image/*` or `*/*`, so it can't bring its GPS data in unnoticed. The same rule applies to every ISO-BMFF (`ftyp`) file, which the framework's `detectMime` reports as `video/mp4` even for HEIC/AVIF photos (gap 11, framework#90): it is accepted only when the collection names `video/mp4` exactly.
 3. **Raster images** (`image/jpeg|png|gif|webp`): the header is parsed by the package's own pure-JS probe (no decoding): width × height over `images.maxPixels` (40 MP) or either side over `images.maxDimension` (12,000) is `image_too_large`; so is an animation whose frames together hold more than 1,000,000,000 pixels; more frames than `images.maxFrames` (300; GIF frames counted, APNG as declared in `acTL`, WebP `ANMF` chunks) is `too_many_frames`, because animations are served inline and every viewer's browser decodes all of them. A header that doesn't parse is `file_corrupt`. Only then may a decoder see the file.
 4. **Metadata stripping** (default `images.stripMetadata: true`), always by the package's own pure-TS stripper, whichever driver is installed: the file is rewritten from its parsed structure **without re-encoding** (lossless, animation kept), keeping only image data. JPEG: an allowlist of markers (frame headers, Huffman/quantisation/arithmetic tables, restart interval, scan headers and scan data), the JFIF APP0 and Adobe APP14 **rebuilt from their fixed fields only** (their tails can hold a thumbnail or any payload), and ICC profiles (APP2); every other marker (APPn with EXIF, XMP, IPTC, JFXX thumbnails, COM, JPGn, reserved) is dropped, and a non-default EXIF **orientation is re-inserted as a minimal EXIF block holding only that tag**, so photos still display upright. PNG: critical, colour and animation chunks only, no `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME`. WebP: image, alpha, animation and ICC chunks only, each animation frame rebuilt with its image and alpha sub-chunks only, the VP8X EXIF/XMP flags cleared. GIF: frames, graphic control and plain-text blocks and the looping extension only, no comments or foreign application extensions. Trailing bytes after the image end are dropped, which also breaks image/archive and image/script polyglots. The result is probed again and must have the same format and size, or the upload is `file_corrupt`.
 5. **Name:** the display name and file name go through `sanitizeFileName` (NFC, path parts, control and bidi characters removed, ≤ 255 characters); a caller-given `name` with control or bidi characters is the issue `invalid_characters`, not silently changed.
@@ -165,7 +168,7 @@ interface ImageDriver {
 
 Stripping is not part of the driver (§5.2 step 4): it is the same pure-TS code for every driver, so an app's own driver can't weaken it.
 
-- **`sharpDriver()`** (the default when `sharp` resolves): `sharp` is an **optional peer dependency**. sharp 0.35 has **no install script**: it ships prebuilt binaries as optional platform packages (`@img/sharp-<platform>`) and a WebAssembly fallback, so it installs under the synced `strict-allow-scripts=true` without an `allowScripts` entry (checked on 2026-12-28 with `npm view sharp@0.35.6 scripts`, and by `@strutvane/files`, which installs it the same way). Every call sets `limitInputPixels` to `maxPixels`, `animated: false` (first frame), `failOn: 'error'`, `sequentialRead`, a 30 s timeout, auto-rotates by the EXIF orientation (the output has no metadata, so it is stored upright) and never enlarges.
+- **`sharpDriver()`** (the default when `sharp` resolves): `sharp` is an **optional peer dependency** (`"sharp": "^0.35.0"`, `peerDependenciesMeta.sharp.optional: true`; sharp's 0.x minors can break). sharp 0.35 has **no install script**: it ships prebuilt binaries as optional platform packages (`@img/sharp-<platform>`), so it installs under the synced `strict-allow-scripts=true` without an `allowScripts` entry (checked on 2026-12-28 with `npm view sharp@0.35.6 scripts`, and by `@strutvane/files`, which installs it the same way). Its WebAssembly build is not picked automatically (it needs an explicit `--cpu=wasm32` install) *(unverified)*. The prebuilt libvips binaries are LGPL-3.0-or-later *(unverified)*: an app that installs the optional peer takes that licence on, not this MIT package. The driver loads sharp with a dynamic `import('sharp')`; a binary that fails to load gives the boot warning, never a silent fallback. Workers run one media job at a time per process with `sharp.cache(false)`, since one 40 MP decode can take hundreds of MB. Every call sets `limitInputPixels` to `maxPixels`, `animated: false` (first frame), `failOn: 'error'`, `sequentialRead`, a 30 s timeout, auto-rotates by the EXIF orientation (the output has no metadata, so it is stored upright) and never enlarges.
 - **`pureDriver`** (when sharp is missing or `images.driver: 'pure'`): **does not resize**: conversions are recorded as `skipped` with the reason `no_image_driver`, the original is still stored and served. Probing and stripping work the same as with sharp. One warning at boot says how to enable conversions (`npm install sharp`), only when a collection has conversions or responsive widths.
 - An app may bind its own driver (`MediaImageDriverToken`), for example one that calls an image service.
 
@@ -196,7 +199,8 @@ export default defineConfig((env) => ({
   disk: env.string('MEDIA_DISK', 'local'),     // a disk configured in config/filesystems.ts
   path: '/api/_media',                          // last segment starts with _ (catalogue F12)
   maxFileSize: '10MB',                          // per-collection default, ≤ 50 MB
-  urlTtlSeconds: 300,                           // signed links: 30 s – 7 days
+  urlTtlSeconds: 300,                           // signed links: 30 s – urlTtlMaxSeconds
+  urlTtlMaxSeconds: 86_400,                     // the longest link app code may ask for (≤ 7 days)
   queue: { queue: env.string('MEDIA_QUEUE', 'default') },   // or false
   images: { driver: 'auto', stripMetadata: true, maxPixels: 40_000_000, maxDimension: 12_000, maxFrames: 300 },
   conversions: { thumb: { width: 200, height: 200, fit: 'cover' } },
@@ -213,8 +217,8 @@ export default defineConfig((env) => ({
 
 Both go into `.env` and `.env.example` through the installer. No secrets: signing uses the app's keyring (`APP_KEY`).
 
-- `models` keys are table names (`^[a-z][a-z0-9_]{0,62}$`); framework and identity tables (`users`, `sessions`, `teams`, queue tables…) and `media` itself are refused. `model` is the policy (model class) name, default the singular PascalCase of the table.
-- `disk` must name a configured disk at boot (`media_invalid_config` otherwise). A **public** disk is refused in 0.1 (`visibility: 'public'` in `config/filesystems.ts`): media is served only after a policy check or a signed link, and a public disk would publish every file by URL (gap 4: `StorageManager.isPrivate()` from RFC-0029 §5.3 would replace the config read).
+- `models` keys are table names (`^[a-z][a-z0-9_]{0,62}$`); framework and identity tables (`users`, `sessions`, `teams`, queue tables…) and `media` itself are refused. `users` is refused because it is auth's internal table and its access goes through auth's user directory (RFC-0020); avatars come in a later release through that directory. `model` is the policy (model class) name, default the singular PascalCase of the table.
+- `disk` must name a configured disk at boot (`media_invalid_config` otherwise). A **public** disk is refused in 0.1: media is served only after a policy check or a signed link, and a public disk would publish every file by URL. Until `StorageManager.isPrivate()` ships (gap 4, RFC-0029 §5.3), the check copies RFC-0029 §5.3's rules exactly: a `url`, `visibility: 'public'` or a `/storage` mount means public, and a disk not declared in `config/filesystems.ts` (for example one added with `extend()`) is refused, never assumed private.
 
 ## 8. HTTP API (deny by default)
 
@@ -233,9 +237,9 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_media', group: 'api' 
 | `GET /items/{uuid}/file?conversion=` | record `view`, else 404; a conversion that isn't `done` is 404 |
 | `GET /items/{uuid}/url?conversion=` | record `view`, else 404; answers `{ url, expires_at }` |
 | `GET /signed/{uuid}/{variant}?tenant=&expires=&signature=` | a valid signature (403 `media_link_invalid`), no session needed |
-| `GET /?model=&collection=&cursor=&limit=` | `viewAny` on the policy target `Media` (403); newest first, keyset cursor, limit 1–100 |
+| `GET /?model=&collection=&cursor=&limit=` | `viewAny` on the policy target `Media` (403); newest first, keyset cursor, limit 1–100. Each row carries `uuid`, `model_type`, `model_id`, `collection`, `mime_type`, `size`, `status`, `created_at`; `name`, `file_name`, `custom_properties` and links only for items whose record `view` passes |
 
-- **Policies:** a record's abilities come from its own model policy (`view`, `update`), exactly as tags does: whoever may change the product may change its photos. The media manager list needs `viewAny` on `{ name: 'Media' }` (`app/policies/media.policy.ts`, written by the installer, denying everything until edited): it shows metadata of media on records the reader might not be allowed to open, so it is an admin capability (documented in the stub). Only a literal `true` allows; a policy that throws denies.
+- **Policies:** a record's abilities come from its own model policy (`view`, `update`), exactly as tags does: whoever may change the product may change its photos. The media manager list needs `viewAny` on `{ name: 'Media' }` (`app/policies/media.policy.ts`, written by the installer, denying everything until edited): it shows that media exists on records the reader might not be allowed to open (names and properties only where the record's `view` passes), so it is an admin capability (documented in the stub). Only a literal `true` allows; a policy that throws denies.
 - **Same 404, no enumeration:** an unlisted table or collection, a malformed id, a missing, trashed or foreign record, a record the caller may not `view`, a missing or foreign media uuid, and a media row that isn't `ready` all answer `404 media_not_found`.
 - **Mass assignment:** exact key lists; `tenant_id`, `uuid`, `disk`, `storage_key`, `mime_type`, `size`, `model_*` are never accepted from a client.
 - **Tenancy:** without a current tenant in a tenancy app every route but `/signed` answers `403 media_tenant_required` before anything else.
@@ -243,11 +247,11 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_media', group: 'api' 
 
 ### 8.2 Serving bytes
 
-`/items/{uuid}/file` and `/signed/…` stream from the disk with: the stored (detected) `content-type`; `content-disposition: inline` **only** for `image/jpeg|png|gif|webp`, `attachment` with the sanitised file name (RFC 6266 `filename*`) for everything else, SVG and PDF included; `x-content-type-options: nosniff`; `content-security-policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox`; `cross-origin-resource-policy: same-origin`; `cache-control: private, no-store` (policy-checked) or `private, max-age=<remaining link lifetime>` (signed). The `HEAD` method and `Range` requests are not supported in 0.1.
+`/items/{uuid}/file` and `/signed/…` stream from the disk with: the stored (detected) `content-type`; `content-disposition: inline` **only** for `image/jpeg|png|gif|webp`, `attachment` with the sanitised file name (RFC 6266 `filename*`) for everything else, SVG and PDF included; `x-content-type-options: nosniff`; `content-security-policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox`; `cross-origin-resource-policy: same-origin` (a separate SPA origin can't embed signed `<img src>`/`srcset` links; e-mail image proxies fetch server-side and are unaffected); `cache-control: private, no-store` (policy-checked) or `private, max-age=<remaining link lifetime>` (signed). The `HEAD` method and `Range` requests are not supported in 0.1.
 
 ### 8.3 Signed links
 
-`media().temporaryUrl(item, { conversion?, expiresIn? })` signs `<path>/signed/<uuid>/<variant>?tenant=<id>` with the framework's `UrlSigner` (purpose `media:serve`, the app's keyring, so a rotated `APP_KEY` with the old key in `APP_PREVIOUS_KEYS` keeps links working until they expire). Expiry 30 s – 7 days, default `urlTtlSeconds`.
+`media().temporaryUrl(item, { conversion?, expiresIn? })` signs `<path>/signed/<uuid>/<variant>?tenant=<id>` with the framework's `UrlSigner` (purpose `media:serve`, the app's keyring, so a rotated `APP_KEY` with the old key in `APP_PREVIOUS_KEYS` keeps links working until they expire). Expiry 30 s – `urlTtlMaxSeconds` (default 24 h, at most 7 days), default `urlTtlSeconds`.
 
 - The **tenant is inside the signed URL**: the route loads the row inside that tenant only (`runWithTenant`), whatever the session's tenant, so a link serves only the file it was signed for and can't be replayed against another tenant (a changed tenant breaks the signature). Unknown or repeated query parameters are refused like a bad signature.
 - A link is a **bearer token for one file and variant until it expires**: whoever has it can download (that is its purpose: `<img src>` and e-mail links). It doesn't survive the media row (deleted media → 404) and can't be widened (variant and uuid are signed).
@@ -261,7 +265,7 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_media', group: 'api' 
 | `media_not_installed` | 500 | `media()` without the provider |
 | `media_invalid_collection` | 500 | app code names a table or collection not in `config/media.ts` |
 | `media_invalid_query` | 400 | a query parameter outside its documented shape |
-| `media_validation_failed` | 422 | issues: `file_required`, `file_empty`, `file_too_large`, `file_type_not_allowed`, `file_corrupt`, `image_too_large`, `too_many_files`, `invalid_order`, `unknown_key`, `invalid_type`, `too_long`, `invalid_characters`, `too_many`, `too_deep`, `invalid_json`, `nothing_to_change` |
+| `media_validation_failed` | 422 | issues: `file_required`, `file_empty`, `file_too_large`, `file_type_not_allowed`, `file_corrupt`, `image_too_large`, `too_many_frames`, `too_many_files`, `invalid_order`, `unknown_key`, `invalid_type`, `too_long`, `invalid_characters`, `too_many`, `too_deep`, `invalid_json`, `nothing_to_change` |
 | `media_unauthenticated` | 401 | no signed-in user |
 | `media_forbidden` | 403 | the policy said no to a visible record or to the manager list |
 | `media_tenant_required` | 403 | tenancy on, no current tenant |
@@ -271,6 +275,18 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_media', group: 'api' 
 
 Request-level errors the framework raises (413 while streaming, 415, malformed JSON) keep the framework's own problems. Titles, hints and issue messages come from one catalog (`src/errors.ts`) and never echo input.
 
+### 8.5 Connections used (integration map §2; no new mechanism)
+
+| # | Mechanism | Use |
+|---|---|---|
+| 1 | Contracts | `Actor`, `Problem`, `ValidationIssue`, `StorageDisk` |
+| 2 | Container tokens | consumed: `StorageManagerToken`, `QueueManagerToken`, `UrlSignerToken`, `PolicyRegistryToken`, `LoggerToken`, `ClockToken`; `ModelCatalogToken` and `TenantDirectoryToken` when bound. Provided: `MediaServiceToken` (the `media()` service; app code only, no add-on may consume it until catalogue F9 `MediaUrlGenerator` is a framework capability) and `MediaImageDriverToken` (bound to `sharpDriver()` or `pureDriver`; the app may rebind it; no other add-on binds or consumes it) |
+| 4 | Domain events | none emitted or consumed in 0.1 |
+| 5 | package.json contributions | `strutvane.installer` (`install:media-library`) and `strutvane.commands` (`media:clean`, which prints through the command output). The migration is copied by the installer, not shipped through `strutvane.migrations` |
+| 6 | HTTP | `app.addRoutes` under `/api/_media` in the `api` group; no screens in 0.1 |
+
+docs/17 rows added with this RFC's acceptance: §3 (`StorageManager`, `Queue`, `ModelCatalog`, `TenantDirectory` users; new `UrlSigner`, `PolicyRegistry`, `MediaServiceToken`, `MediaImageDriverToken` rows), §6 (installer rows) and §7 (a scenario row).
+
 ## 9. Lifecycle and cleanup
 
 ```
@@ -278,14 +294,14 @@ add():   insert row (status pending) ─► put file(s) on the disk ─► statu
 delete:  status deleting ─► delete every file (original + conversions) ─► delete the row
 ```
 
-- **The row comes first**, so a file on the disk always has a row that knows its key: a crash between the two leaves a `pending` (or `deleting`) row, never an untracked file.
+- **The row comes first**, so a file on the disk always has a row that knows its key: a crash between the two leaves a `pending` (or `deleting`) row, never an untracked file. `add()` writes the pending row in its **own short transaction** (never the caller's), so the row is committed before any byte is written; if the caller's transaction later rolls back, the item is a normal row whose record doesn't exist, and the orphan sweep removes it.
 - `media().delete(item)` and the `DELETE` route mark the row `deleting`, delete every file of the item (the derived original, every derivable conversion key, and whatever the disk lists under `media/<uuid>/`, rebuilt under that folder; idempotent: a missing file is fine), then delete the row. A disk failure leaves the row `deleting` (hidden from every list and route) for `media:clean` to retry.
 - `media().clear(record, collection?)` deletes a record's media; apps call it where they delete the record (gap 2).
 - **Single-file collections:** the previous item is deleted only after the new one is `ready`, so a failed replacement keeps the old file.
 - **`node strut media:clean [--tenant=<uuid>] [--dry-run] [--older-than=60]`**:
   1. `pending` rows older than `--older-than` minutes (an upload that never finished): files and row removed;
   2. `deleting` rows: deletion retried;
-  3. **orphans:** media whose record no longer exists (checked per listed table, in batches of 500, on the raw table: trashed records and records an app's global scopes hide count as existing); removed like a delete. With tenancy on, the command refuses to run (and the app refuses to boot) when the media table has no tenant column, so one tenant's sweep can never see another's media.
+  3. **orphans:** media whose record no longer exists (checked per listed table, in batches of 500, with the keys parsed to the owner table's key type so its primary-key index is used, on the raw table: trashed records and records an app's global scopes hide count as existing); removed like a delete. With tenancy on, the command refuses to run (and the app refuses to boot) when the media table has no tenant column, so one tenant's sweep can never see another's media.
   In a tenancy app `--tenant` is required (the framework has no tenant directory yet, gap 5); schedule it per tenant, or run it from a script that loops over the app's own tenant list. Every step is idempotent and safe to run on two workers at once (each row is claimed by a status change before its files are touched).
 
 ## 10. Installer
@@ -306,16 +322,18 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 | # | Gap | Effect on 0.1 | Proposed seam |
 |---|---|---|---|
 | 1 | No morph relations (catalogue F6) and no way to add a relation to an app's model (F5 behaviours) | a polymorphic table keyed by table name, read through the package's service; no `Product.query().with('media')` | morph relations with a morph map; model behaviours (`hasMedia()`) |
-| 2 | No model-deleted event an add-on can listen to on the v2 ORM | no automatic cleanup when a record is deleted: `media().clear(record)` and the orphan sweep in `media:clean` | `<model>.deleted` domain events after commit (shared with tags gap 6, activity-log) |
+| 2 | No model-deleted event an add-on can listen to on the v2 ORM | no automatic cleanup when a record is deleted: `media().clear(record)` and the orphan sweep in `media:clean` | `<model>.deleted` domain events after commit (shared with tags gap 6, activity-log), framework#91 |
 | 3 | No table → model class registry (RFC-0029 §9 `ModelCatalog`, accepted, not implemented) | records are loaded through a generic class over the table unless the app calls `media().register(Product)` | `ModelCatalogToken` |
 | 4 | No public "is this disk private" answer (RFC-0029 §5.3 `StorageManager.isPrivate()`, accepted, not implemented) | the package reads `config/filesystems.ts` `visibility` itself to refuse public disks | `StorageManager.isPrivate(name)` |
 | 5 | No tenant directory (RFC-0029 §8 `TenantDirectory`, accepted, not implemented) | `media:clean` needs `--tenant` in a tenancy app | `TenantDirectoryToken` |
-| 6 | No shared image-safety helper (header probe, pixel bound, metadata strip) | media-library and files each carry one | an `/storage` image probe and strip in the framework (or `/core`), used by both |
+| 6 | No shared image-safety helper (header probe, pixel bound, metadata strip) | media-library and files each carry one (time-boxed exception, decision #165) | an `/storage` image probe and strip in the framework, used by both, framework#92 |
 | 7 | No row lock (`lockForUpdate`) in the query builder | `maxFiles` and the next `order_column` are soft under concurrent uploads | `Builder.lockForUpdate()` (tags gap 11) |
 | 8 | `isInternalTable` and `relationSingular` are not exported; two `TenantRequiredError` classes; tenancy read per add-on (RFC-0029 §2, §3) | copied / matched by name, as tags does | the RFC-0029 items |
 | 9 | Range requests are not part of `StorageDisk` (RFC-0029 §5 "ranged reads: not proposed") | no `Range` / resumable downloads of large media | ranged `get(key, { start, end })` |
 | 10 | The v2 `Application` doesn't mount the disks' own signed-link routes (`storageFromConfig` returns `signedFiles`, the application ignores them) | `disk.temporaryUrl()` links don't resolve in a v2 app; the package signs and serves its own links (§8.3) | mount `signedFiles` in the application, or drop `temporaryUrl` from disks that aren't served |
-| 11 | `detectMime` reports HEIC/AVIF (`ftyp` boxes) as `video/mp4` | a collection accepting `video/*` or `*/*` stores phone photos unstripped | brand-aware `ftyp` detection (`image/heic`, `image/avif`) |
+| 11 | `detectMime` reports HEIC/AVIF (`ftyp` boxes) as `video/mp4` | `ftyp` files are accepted only when a collection names `video/mp4` exactly (§5.2) | brand-aware `ftyp` detection (`image/heic`, `image/avif`), framework#90 |
+| 12 | The installer reads `config/tenancy.ts` as text (RFC-0018 gap 3) | turning tenancy on after install: the boot refuses until a migration adds the tenant column | an `InstallContext.app` view |
+| 13 | Catalogue F9 `MediaUrlGenerator` is not a framework capability | `MediaServiceToken` is for app code only (§8.5) | F9 in `/contracts` + `/core` |
 
 ## 12. Threat model
 
@@ -338,7 +356,7 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 | **Information in errors and logs** | messages from the catalog; failures logged by error name and code only; never file names, bytes or keys at info level | `test/http.test.ts`, `test/units.test.ts` |
 | **Policy errors** | a throwing policy denies; only `true` allows | `test/units.test.ts` |
 
-**Residual risks (documented):** a signed link is a bearer token until it expires; ICC profiles and GIF plain-text blocks are kept (dropping them changes the picture) and can carry free-form text; an image type the framework's `detectMime` reports as something else (HEIC/AVIF report `video/mp4`, gap 11) isn't stripped when a collection accepts that type; each conversion decodes the original again (a job saves progress after every conversion and stops at a time budget, marking the rest `failed`); the media manager list (`Media viewAny`) reveals metadata of media on records the reader may not open (an admin capability); `maxFiles` is soft under concurrency (gap 7); SVGs accepted on purpose are stored unsanitised (served as downloads only).
+**Residual risks (documented):** metadata of accepted types other than JPEG, PNG, GIF and WebP (PDF, video, office files) is stored as uploaded; a signed link is a bearer token until it expires; ICC profiles and GIF plain-text blocks are kept (dropping them changes the picture) and can carry free-form text; an `ftyp` file accepted through an exact `video/mp4` rule may be a HEIC/AVIF photo with its metadata until framework#90 lands (gap 11); each conversion decodes the original again (a job saves progress after every conversion and stops at a time budget, marking the rest `failed`); the media manager list (`Media viewAny`) reveals that media exists on records the reader may not open, without names or properties (an admin capability); `maxFiles` is soft under concurrency (gap 7); SVGs accepted on purpose are stored unsanitised (served as downloads only).
 
 ## 13. Failure scenarios
 
@@ -367,16 +385,45 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 - **Type-level:** closed unions for codes and issues; `add()` refuses a non-record; `ConversionSpec` refuses an unknown `fit`.
 - **Coverage:** 90/90/85/90.
 
-## 15. Open questions (with the recommended default)
+## 15. Open questions (decided at acceptance, 2026-12-28)
 
 1. **files overlap:** should files' attachments and variants be deprecated in favour of media-library? *Recommended:* no change in 0.1; files' docs point to media-library for galleries and conversions; decide at files 0.2 once the framework image-safety helper (gap 6) exists.
+   - **Decision:** no change to files in 0.1; files' docs say "variants for field-bound files; use media-library for galleries and conversions"; revisit at files 0.2 after framework#92. **Why:** decision #165 splits them the Laravel way (C7), and neither package imports the other.
 2. **Polymorphic table vs per-model foreign keys:** *Recommended:* the polymorphic table (§4); revisit when morph relations land (gap 1).
+   - **Decision:** the polymorphic table, with canonical `model_id` from the loaded record and a column shape kept compatible with a future morph map. **Why:** each row belongs to one record and its files live outside the database, so a foreign key can't clean them up anyway.
 3. **Public disks:** allow them for `responsive` images on a CDN? *Recommended:* refused in 0.1; a per-collection `public: true` with a separate public disk later.
+   - **Decision:** refused in 0.1, with RFC-0029 §5.3's exact rules. **Why:** a public disk would publish every file by URL, bypassing the policy check.
 4. **Default conversion format:** *Recommended:* WebP (every supported browser shows it; sharp writes it without extra libraries).
+   - **Decision:** WebP. **Why:** every supported browser shows it, and sharp writes it without extra libraries.
 5. **`maxFiles` when full:** refuse (`too_many_files`) or drop the oldest (spatie's `onlyKeepLatest`)? *Recommended:* refuse: silent deletion of someone's file is a worse surprise.
+   - **Decision:** refuse (soft under concurrency until `lockForUpdate`, gap 7). **Why:** silently deleting someone's file is a worse surprise.
 6. **Media manager authorization:** `Media viewAny` only, or also per-item record `view`? *Recommended:* `viewAny` only, documented as an admin capability (a per-item check would cost one policy call per row and still leak counts).
+   - **Decision:** `Media viewAny` for the list, with names, file names, custom properties and links shown only for items whose record `view` passes (§8.1). **Why:** a file name can be sensitive (an HR or legal document); the listing stays an admin capability without exposing it.
 7. **sharp as optional peer vs dependency:** *Recommended:* optional peer (API-only apps without images skip ~10 MB of binaries; catalogue C7).
+   - **Decision:** optional peer `^0.35.0`, the default driver when it resolves, with the pure-JS driver as the fallback; stripping is always the package's own pure-TS code. **Why:** sharp 0.35 has no install script, so it installs under `strict-allow-scripts`; API-only apps skip its binaries; and a custom driver can't weaken stripping.
 
 ## 16. Later
 
 UI widgets (U4); morph relations and `hasMedia()` behaviour once F5/F6 exist; automatic cleanup on model-deleted events; video/PDF previews; ranged downloads; per-collection public disks for CDNs; watermarks; AVIF output; importing from URLs through `safeFetch` with an allow-list.
+
+## 17. Follow-ups
+
+**Package (strutvane-media-library#1, before 0.1.0 is released).** The acceptance amended this RFC; the implementation adopts each amendment with its tests:
+
+1. Class and policy from `ModelCatalogToken.forTable(table)` only. `undefined` means the table is refused. On framework 0.5.8, an explicit `register()` (deprecated) or a `plainRows: true` opt-in, or the boot fails (§4).
+2. `model_id` is the loaded record's canonical primary key, never the URL segment. Test: `/01` and `/1` are one collection (§4).
+3. The pending row is written in its own committed transaction (§9). An optional `media:clean --files` prefix walk.
+4. `ftyp` files are accepted only through an exact `video/mp4` rule while stripping is on (§5.2).
+5. The manager list shows names, file names, custom properties and links only for items whose record `view` passes (§8.1).
+6. The public-disk check uses RFC-0029 §5.3's exact rules, and undeclared disks are refused (§7). Serving uses the framework's `servedType()` / `isActiveContent()` (§3).
+7. Non-raster uploads are streamed. Workers handle one media job at a time with `sharp.cache(false)` (§5.2, §6.1).
+8. sharp as an optional peer `^0.35.0` with `peerDependenciesMeta`, loaded through a dynamic `import()` with a boot warning on a failed load (§6.1).
+9. `urlTtlMaxSeconds` (default 24 h); `too_many_frames` in the issue catalog; the manager-list index; key-typed orphan batches (§7, §8, §4, §9).
+
+**Framework:**
+- framework#90: brand-aware `ftyp` detection;
+- framework#91: a model-deleted seam;
+- framework#92: a shared image probe and strip. files and media-library delete their copies in the release that adopts it.
+- The other gaps in §11 (morph relations, `isPrivate()`, `TenantDirectory`, `lockForUpdate`, ranged reads, mounting disk signed-link routes, the RFC-0029 helpers) follow RFC-0029 or need their own issue.
+
+**files:** its docs point galleries and conversions to media-library (§15 Q1).

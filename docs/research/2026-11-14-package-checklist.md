@@ -41,7 +41,7 @@
 ### Phase 4: back-office essentials (1.x)
 - [ ] 18. `@strutvane/activity-log`: per-record change history, activity feed, audit explorer, phase 4, status: planned
 - [ ] 19. `@strutvane/settings`: typed, DB-backed app/tenant/user settings with generated pages, phase 4, status: planned
-- [ ] 20. `@strutvane/media-library`: attachments, conversions, responsive images, media manager, phase 4, status: planned
+- [ ] 20. `@strutvane/media-library`: attachments, conversions, responsive images, media manager, phase 4, status: in progress, 0.1 built (RFC-0033 accepted 2026-12-28; strutvane-media-library#1)
 - [ ] 21. `@strutvane/tags`: tenant-scoped typed tags on any model, phase 4, status: planned
 - [ ] 22. `@strutvane/comments`: threaded comments, mentions and reactions on any record, phase 4, status: planned
 - [ ] 23. `@strutvane/pdf`: PDFs (invoices, reports) from React templates, phase 4, status: planned
