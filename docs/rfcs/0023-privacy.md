@@ -1,6 +1,6 @@
 # RFC-0023: `@strutvane/privacy` 0.1, personal-data export, erasure, consent and retention
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-privacy branch `feat/privacy-0.1`).
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Written with the 0.1 implementation (vishwajit-vm/strutvane-privacy branch `feat/privacy-0.1`).
 - **Created:** 2026-12-13
 - **Affects:** new add-on `@strutvane/privacy` only. No framework change; the framework gaps it found are listed in §11.
 - **Blueprint:** hub package checklist item 24 ("GDPR data export, erasure, consent and retention"), `docs/research/2026-11-14-package-catalogue-v2.md` §24 (purpose, security bullets) and §2.2 (F2, F3, F10, F18, F19), open question 8 (activity-log erasure), `docs/12-security-model.md` §9 (privacy: erasure that keeps audit integrity).

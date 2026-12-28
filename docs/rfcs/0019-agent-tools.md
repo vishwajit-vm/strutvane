@@ -1,6 +1,6 @@
 # RFC-0019: `@strutvane/agent-tools` 0.1, help for AI coding assistants
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-agent-tools branch `feat/agent-tools-0.1`).
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Written with the 0.1 implementation (vishwajit-vm/strutvane-agent-tools branch `feat/agent-tools-0.1`).
 - **Created:** 2026-12-13
 - **Affects:** new add-on `@strutvane/agent-tools` only. No framework change; the framework gaps it found are in §9.
 - **Blueprint:** hub `docs/21-delivery-plan.md` §4.2 (order 3: "AGENTS.md, skills, local MCP docs server", 6 h), package catalogue v2 item 15, `docs/research/2026-11-14-package-catalogue.md` §4.14, `docs/research/2026-11-14-beyond-laravel.md` §4.8 (P1: "a minimal dev-only MCP server"), doc 20 (Laravel Boost parity).
@@ -134,6 +134,8 @@ It registers no provider, no route, no migration and no env key, and imports no 
 - **Skills (`ai/skills/*/SKILL.md` from every package):** no package ships them yet; `search_docs` already indexes `ai/**/*.md` so they are searchable the day one ships. Copying them into `.claude/skills/` is open question 3.
 
 ## 8. Open questions
+
+The RFC was accepted on 2026-12-28 (decision #155) without answers to these questions; they stay open.
 
 1. Support MCP `2026-07-28` (new lifecycle) once clients use it.
 2. A read-only database query tool (rolled-back transaction, RLS tenant session, row and column limits, redaction): needs a framework seam (§9) and a decision on personal data in agent context.

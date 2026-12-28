@@ -1,6 +1,6 @@
 # RFC-0017: `@strutvane/activity-log` 0.1, per-record change history
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-activity-log branch `feat/activity-log-0.1`). Framework gaps filed as framework#45.
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Written with the 0.1 implementation (vishwajit-vm/strutvane-activity-log branch `feat/activity-log-0.1`). Framework gaps filed as framework#45.
 - **Created:** 2026-12-13
 - **Affects:** new add-on `@strutvane/activity-log` only. No framework change; the framework gaps it found are listed in §9.
 - **Blueprint:** hub package checklist item 18 ("per-record change history, activity feed, audit explorer"), `docs/research/2026-11-14-package-catalogue-v2.md` §18 and C9, `docs/07-package-auth.md` §7 (audit logging), `docs/18-v2-blueprint.md` row 27.

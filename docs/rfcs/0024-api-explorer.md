@@ -1,6 +1,6 @@
 # RFC-0024: `@strutvane/api-explorer` 0.1, an interactive API explorer
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-api-explorer branch `feat/api-explorer-0.1`).
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Written with the 0.1 implementation (vishwajit-vm/strutvane-api-explorer branch `feat/api-explorer-0.1`).
 - **Created:** 2026-12-13
 - **Affects:** new add-on `@strutvane/api-explorer` only. No framework change; the framework gaps it found are in §9.
 - **Blueprint:** hub `docs/research/2026-11-14-package-checklist.md` #26 ("interactive OpenAPI explorer with try-it-out"); catalogue `docs/research/2026-11-14-package-catalogue-v2.md` §26 (security line: "off in production unless enabled; try-it-out uses the viewer's own credentials, same-origin only; no server-side proxy (SSRF)").

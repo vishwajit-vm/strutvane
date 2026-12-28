@@ -1,5 +1,5 @@
 # RFC-0018: `@strutvane/settings`: typed, database-backed app, tenant and user settings
-- Status: Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-settings branch `feat/settings-0.1`)
+- Status: Accepted (by the project lead on 2026-12-28; decision #155), with the answers under "Open questions". Written with the 0.1 implementation (vishwajit-vm/strutvane-settings branch `feat/settings-0.1`)
 - Created: 2026-12-13
 - Affects: new add-on `@strutvane/settings`; integration map (docs/17) rows for its token and hook; `@strutvane/ui` (a settings screen through RFC-0016 screens, later)
 - Source: package checklist item 19 ("typed, DB-backed app/tenant/user settings with generated pages", phase 4), catalogue v2 #19 (spatie/laravel-settings), framework extension points F9 (`SettingsStore`), F12 (`/api/_settings`), F16 (tenant-prefixed cache), ui U6 (settings-section registry)
@@ -161,3 +161,12 @@ Generated screens (RFC-0016), per-tenant overrides of app groups (a tenant value
 2. Should user groups be per tenant when tenancy is on (a user's preferences differing per workspace)? 0.1: per user, across tenants.
 3. Should app groups have an opt-in "tenants may override" mode now, or wait for demand?
 4. Table names: `settings` and `tenant_settings` follow Laravel/spatie, but collide with an app that already has a `settings` table. Make them configurable in the installer?
+
+### Answered on acceptance (2026-12-28)
+
+Accepted with these answers (decision #155):
+
+1. **Class policy for a `Settings` target:** no, not in 0.1. The `PermissionProvider` stays the only check. Why: one deny-by-default decision path; the `PolicyRegistry` decides on models, and the right home for string abilities is a framework gate (framework gap 7), not a settings-only path.
+2. **User groups per tenant:** no. 0.1 keeps user groups per user, across tenants, as proposed. Why: the simplest model; a per-tenant variant can wait for demand.
+3. **"Tenants may override" for app groups:** wait for demand (it stays under "Later"). Why: a fallback from tenant value to app value adds a second source to every tenant read and to the cache keys.
+4. **Table names:** keep the fixed names `settings` and `tenant_settings`, with no installer option. If the app already declares a table with either name, the installer refuses with a message naming the clash; it never shares or overwrites that table (fail closed). Why: configurable names would spread into the migration, the row-level security policy, cache keys and docs for a rare case.

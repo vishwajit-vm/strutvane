@@ -1,6 +1,6 @@
 # RFC-0021: `@strutvane/comments` 0.1, threaded comments, mentions and reactions on any record
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-comments branch `feat/comments-0.1`).
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Written with the 0.1 implementation (vishwajit-vm/strutvane-comments branch `feat/comments-0.1`).
 - **Created:** 2026-12-13
 - **Affects:** new add-on `@strutvane/comments` only. No framework change; the framework gaps it found are listed in §10.
 - **Blueprint:** hub package checklist item 22 ("threaded comments, mentions and reactions on any record"), `docs/research/2026-11-14-package-catalogue-v2.md` §22 (security bullets) and §2.2 (F5, F6, F12, F19, F20), `docs/18-v2-blueprint.md` phase 4.
