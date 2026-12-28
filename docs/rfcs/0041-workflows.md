@@ -133,11 +133,14 @@ defineStateMachine<const TStates extends readonly string[], TRecord>(config: {
 A transition `submit` needs, in this order:
 
 1. `view` on the record under the model's policy (else `404 workflows_not_found`, the same as a missing or foreign record);
-2. `transitionSubmit` on the record (PascalCase of the transition name; else `403 workflows_forbidden`): only a literal `true` allows, a missing policy or method denies, a throw denies (ADR-0008's spirit, as in tags);
+2. `transitionSubmit` on the record (PascalCase of the transition name; else `403 workflows_forbidden`): only a literal `true` allows, a missing policy or method denies, a throw denies (ADR-0008's spirit, as in tags). A name the machine doesn't define has no ability and gets the same 403, so callers can't list transition names;
 3. the current state is in `from` (else `409 workflows_invalid_transition`);
-4. `guard` returns a literal `true` (else `409 workflows_transition_blocked`; a throw counts as `false` and is logged by name).
+4. a required `reason` is present and clean (else `422 workflows_validation_failed`; checked only after 1–3);
+5. `guard` returns a literal `true` (else `409 workflows_transition_blocked`; a throw counts as `false` and is logged by name).
 
-The HTTP API always checks 1–4 for the signed-in actor. App code calling `workflows().transition()` is trusted like the ORM: pass `{ actor }` to run the policy check (recommended, and what the HTTP API does), or `{ actor: null, trusted: true }` for system transitions (recorded with `actor_id` NULL). Guards always run. **The state column must not be writable through any other path:** the installer's notes and the README say to mark it `readOnly` in the app's resource (the generated CRUD API would otherwise accept `{"status":"paid"}` and bypass every rule). A boot warning names a machine whose column the app's resource manifest marks writable when that can be detected (it can't be in every app, see §11 gap 6).
+The HTTP API always checks 1–5 for the signed-in actor. App code calling `workflows().transition()` is trusted like the ORM: pass `{ actor }` to run the policy check (recommended, and what the HTTP API does), or `{ actor: null, trusted: true }` for system transitions (recorded with `actor_id` NULL). Guards always run. **The state column must not be writable through any other path:** the generated CRUD API would otherwise accept `{"status":"paid"}` and bypass every rule. `register()` (and, if the schema wasn't loaded yet, the first transition) reads the model's resource metadata and **refuses** a machine whose state column is `fillable`, whose table isn't keyed by `id`, or whose model uses another database connection than the workflow tables (a transition and its history row commit together); the README and installer notes also say to keep the column out of `fillable` and `readOnly` in the resource. A resource field made writable another way can't be detected yet (§11 gap 6).
+
+**Who sees a record's workflow state** (state, available transitions, history) is the model policy's `view` alone: route middleware on the model's own API (`role:`, `can:`) doesn't apply to `/api/_workflows`, so the README says to keep `view` as strict as that API (§11 gap 11).
 
 ### 4.3 Applying a transition
 
@@ -157,7 +160,7 @@ defineWorkflow<TInput extends JsonObject>(config: {
   steps: readonly WorkflowStep[]               // 1–50 (config: maxSteps), unique names
 }): WorkflowDefinition<TInput>
 
-step(name, (ctx: StepContext<TInput>) => Promise<JsonValue | void>, { tries?: 1–10 (default 3), backoff?: number[] | 'exponential' (default [10, 60, 300]), timeout?: seconds 1–3600 (default 60) })
+step(name, (ctx: StepContext<TInput>) => Promise<JsonValue | void>, { tries?: 1–10 (default 3), backoff?: number[] | 'exponential' (default [10, 60, 300]), timeout?: seconds 1–75 (default 30) })
 sleep(name, duration)                         // '30s' | '15m' | '2h' | '3d' | seconds; ≤ maxSleep (default 365d)
 waitForApproval(name, ApprovalSpec | (ctx) => ApprovalSpec, { onReject?: 'fail' | 'continue' })   // default 'fail' → run status rejected
 waitForEvent(name, eventName, { timeout?: duration, onTimeout?: 'fail' | 'continue' })           // default fail
@@ -189,7 +192,7 @@ interface ApprovalSpec {
 }
 ```
 
-An approval is a row (`workflow_approvals`) with subject `run` (a step) or `transition`, status `pending` → `approved` | `rejected` | `expired` | `cancelled`. **Deciding:** the actor must be an assignee (their id in `users`, or one of their roles in `roles`), and must not be the requester unless `allowSelfApproval` (separation of duties). The decision is one transaction with the same `(subject, seq)` compare-and-set as runs, so two approvers racing produce exactly one decision (the other gets `409 workflows_already_decided`). A reject needs a comment by default (`approvals.requireRejectComment`). At the deadline: with `escalate` not yet used, the assignees become the escalation's (the original ones keep nothing) and the deadline moves to the escalation's; otherwise the approval is `expired`, which counts as a rejection (fail closed, never an approval). The run step or the transition then continues (§5.2, §4.3).
+An approval is a row (`workflow_approvals`) with subject `run` (a step) or `transition`, status `pending` → `approved` | `rejected` | `expired` | `cancelled`. **Deciding:** the actor must be an assignee (their id in `users`, or one of their roles in `roles`), and must not be the requester unless `allowSelfApproval` (separation of duties). The decision is one transaction with the same `(subject, seq)` compare-and-set as runs, so two approvers racing produce exactly one decision (the other gets `409 workflows_already_decided`). A reject needs a comment by default (`approvals.requireRejectComment`). A deadline takes effect when it passes, not when the sweep reaches it: `decide` first applies an overdue deadline (its own transaction), so the original assignees can't decide after their time is up even when the scheduler is late or down. Approvals are decided by people only (a service or system actor with a user's id is never that user), and actor ids are compared exactly (never truncated). At the deadline: with `escalate` not yet used, the assignees become the escalation's (the original ones keep nothing) and the deadline moves to the escalation's; otherwise the approval is `expired`, which counts as a rejection (fail closed, never an approval). The run step or the transition then continues (§5.2, §4.3).
 
 ### 5.4 Cancellation
 
@@ -201,9 +204,9 @@ A run stores its definition's `name`, `version` and a fingerprint (the ordered s
 
 ### 5.6 Timers, crash recovery and the tick
 
-Delayed queue jobs are the fast path for sleeps, retries and deadlines. They are not the only one: a delayed job can be lost (the `sync` and `memory` drivers, a flushed queue), and the framework's completed-job ledger keeps a job from running twice, not from never running. So every timer is also a row in **`workflow_timers`** (`kind`: `wake`, `lease`, `deadline`; `subject_id`; `due_at`; the tenant id as plain text), and `workflows:tick` (scheduled every minute with `onOneServer()` and `withoutOverlapping()`, also runnable by hand) handles at most `tick.batch` (default 100) due rows per run: a due `wake` or expired `lease` dispatches `advance` in the row's tenant; a due `deadline` escalates or expires the approval. Duplicates are harmless (§5.2).
+Delayed queue jobs are the fast path for sleeps, retries and deadlines. They are not the only one: a delayed job can be lost (the `sync` and `memory` drivers, a flushed queue), and the framework's completed-job ledger keeps a job from running twice, not from never running. So every timer is also a row in **`workflow_timers`** (`kind`: `wake` (a sleep's end, a retry, a lease running out, an event timeout, a lost job) or `deadline`; `subject_id`; `due_at`; the tenant id as plain text), and `workflows:tick` (scheduled every minute with `onOneServer()` and `withoutOverlapping()`, also runnable by hand) handles at most `tick.batch` (default 100) due rows per run: a due `wake` dispatches `advance` in the row's tenant; a due `deadline` escalates or expires the approval. Duplicates are harmless (§5.2).
 
-`workflow_timers` is a **global** table holding ids, kinds, times and tenant ids only, never data: on PostgreSQL with ADR-0007 RLS a sweep outside a tenant can't see tenant rows, and the framework has no tenant listing yet (RFC-0029 gap 7a). Every action the tick takes runs inside the row's tenant (`runWithTenant`), so RLS applies to the real work.
+`workflow_timers` is a **global** table holding ids, kinds, times and tenant ids only, never data: on PostgreSQL with ADR-0007 RLS a sweep outside a tenant can't see tenant rows, and the framework has no tenant listing yet (RFC-0029 gap 7a). Every action the tick takes runs inside the row's tenant (`runWithTenant`), so RLS applies to the real work. Every timer write is limited to the current tenant's rows, so a request or job in one tenant can never move or delete another tenant's timer whatever id it names; a run that is gone drops its wake timer, and a tenant-less timer in a tenancy app is logged and dropped.
 
 ### 5.7 Limits (no unbounded loops or timers)
 
@@ -216,7 +219,7 @@ Delayed queue jobs are the fast path for sleeps, retries and deadlines. They are
 | JSON depth | 16 | — |
 | attempts per step | 10 | hard cap |
 | sleep, deadline, event timeout | 365 days | `limits.maxDuration` |
-| `advance` deliveries per run | steps × (tries + 2) + 20 | hard rule: past it the run fails with `workflows_limit_exceeded` |
+| changes per run | Σ per step (a `step`: 2 × tries + 2; others: 4) + 20 | hard rule: past it the run fails with `workflows_limit_exceeded` |
 
 Inputs, results and payloads must be plain JSON (no `Date`, class instances, functions, `undefined`, non-finite numbers); keys the framework's `sensitiveKeyMatcher` flags (`password`, `token`, `secret`…) are refused (`workflows_payload_secret`): pass ids and load secrets in the step.
 
@@ -227,9 +230,9 @@ The installer writes one migration, `create_workflow_tables` (fixed timestamp; i
 | Table | Columns | Keys |
 |---|---|---|
 | `workflow_runs` | `id` uuid, tenant, `workflow` (64), `version` int, `fingerprint` (64), `status` (16), `cursor` int, `seq` int, `attempt` int, `advances` int, `input` json, `results` json, `wake_at`, `lease_until`, `waiting_for` (100) nullable, `error_code` (64) nullable, `started_by` (64) nullable, timestamps, `finished_at` nullable | index `(status)`, `(workflow, status)` |
-| `workflow_events` | `id`, tenant, `subject` (16: `run`, `approval`), `subject_id` uuid, `seq` int, `kind` (32), `step` (64) nullable, `attempt` int nullable, `data` json nullable, `actor_id` (64) nullable, `created_at` | **unique `(subject, subject_id, seq)`** (the compare-and-set) |
+| `workflow_events` | `id`, tenant, `subject` (16: `run`, `approval`, `request`: approval requests per transition take turns through it), `subject_id` uuid, `seq` int, `kind` (32), `step` (64) nullable, `attempt` int nullable, `data` json nullable, `actor_id` (64) nullable, timestamps | **unique `(subject, subject_id, seq)`** (the compare-and-set) |
 | `workflow_approvals` | `id` uuid, tenant, `subject` (16), `run_id` uuid nullable, `step` (64) nullable, `machine` (64) nullable, `record_id` (64) nullable, `transition` (64) nullable, `title` (200), `assignee_users` json, `assignee_roles` json, `requested_by` (64) nullable, `allow_self` bool, `status` (16), `seq` int, `deadline_at` nullable, `escalation` json nullable, `escalated_at` nullable, `decided_by` (64) nullable, `decided_at` nullable, `comment` text nullable, timestamps | index `(status)`, `(machine, record_id, transition, status)` |
-| `workflow_transitions` | `id`, tenant, `machine` (64), `record_id` (64), `seq` int, `transition` (64), `from_state` (64), `to_state` (64), `actor_id` (64) nullable, `reason` (500) nullable, `approval_id` uuid nullable, `created_at` | **unique `(machine, record_id, seq)`**, index `(machine, record_id, created_at)` |
+| `workflow_transitions` | `id`, tenant, `machine` (64), `record_id` (64), `seq` int, `transition` (64), `from_state` (64), `to_state` (64), `actor_id` (64) nullable, `reason` (500) nullable, `approval_id` uuid nullable, timestamps | **unique `(machine, record_id, seq)`**, index `(machine, record_id, created_at)` |
 | `workflow_timers` (global) | `id`, `tenant_key` (64) nullable, `kind` (16), `subject_id` uuid, `due_at` | unique `(kind, subject_id)`, index `(due_at)` |
 
 With tenancy on, the schema builder prefixes the unique indexes with the tenant column and PostgreSQL gets the ADR-0007 RESTRICTIVE, `FORCE` policies; the ORM scopes every read and write. Record ids are stored as text so integer and UUID keys work alike.
@@ -260,7 +263,7 @@ With tenancy on, the schema builder prefixes the unique indexes with the tenant 
 
 Registered in `boot()` through `ScreenRegistryToken` (RFC-0016) when the framework provides it, namespaced `@strutvane/workflows`; no UI code ships:
 
-- **`workflows.approvals`** (`/workflows/approvals`, table-timeline, permission `workflows.approvals`): the actor's approvals, tabs Pending / Decided, detail panel (title, requester, deadline, escalation, comment).
+- **`workflows.approvals`** (`/workflows/approvals`, table-timeline, permission `workflows.approvals`): the actor's approvals, tabs Pending / Decided (a declared `status` filter), detail panel (title, requester, deadline, escalation, comment).
 - **`workflows.runs`** (`/workflows/runs`, table-timeline, permission `workflows.runs`): runs with status and workflow filters, detail panel with the event log.
 
 The permission is asked of the bound `PermissionProvider` (the framework denies screens when none is bound), and every endpoint checks access again itself. Deciding from the admin needs a row action, which table-timeline v1 lacks (gap 1): the inbox links to the API documentation in its description until then. `screens: false` in the config turns them off.
@@ -312,15 +315,18 @@ export default defineConfig(() => ({
 | 6 | No way to ask whether a resource field is client-writable | the state column's protection is a documented rule, not a check | a read API over resource metadata (`ResourceCatalog`, RFC-0027) |
 | 7 | Add-on domain events have no outbox path | `workflows.*` events are best effort, in process | events through the outbox (RFC-0006 §8) |
 | 8 | `Model` is typed against the app's registry (RFC-0029 gap 8) | one audited cast in `src/orm.ts` | `packageModel(table)` |
+| 9 | `queueTablesMigration()` creates the queue tables `{ internal: true }` but not `{ global: true }`: in a tenancy app the completed-job ledger, read inside a tenant job's tenant, fails with `TenantScopeMissingError` | the tests create them global; apps hit this with any tenant-dispatched job on the database queue | create the queue tables `{ global: true }` (bookkeeping keyed by job id), or run the queue stores outside tenant scope |
+| 10 | ORM timestamps use the wall clock, not `ClockToken` | a test clock shows two clocks in one view; harmless in production | timestamps from the app clock |
+| 11 | Served-policy resolution (`ServedPoliciesToken`, "never looser than the model's own API") isn't exported | record `view` here is the model policy alone; documented | export the served-policy check for add-ons |
 
 ## 12. Threat model
 
 | Threat | Mitigation | Tested by |
 |---|---|---|
 | **Unauthorized transition** (no policy, wrong user, forged transition name) | deny by default: record `view` (404), `transition<Name>` literal `true` (403), state in `from`, guard on the server; names from the definition only | `test/http-machines.test.ts`, `test/machines.test.ts` |
-| **Bypassing the machine** (writing the column through the CRUD API) | the column is the app's to protect (`readOnly`), documented in the installer notes, README and policy stub; history shows every package transition | docs; `test/machines.test.ts` (history) |
+| **Bypassing the machine** (writing the column through the CRUD API) | `register()` refuses a fillable state column; `readOnly` documented in the installer notes, README and policy stub; history shows every package transition | `test/hardening.test.ts` |
 | **Racing transitions / double decisions / double step completion** | unique `(subject, seq)` logs: one winner, `409` for the rest | `test/machines.test.ts`, `test/approvals.test.ts`, `test/runner.test.ts` (races) |
-| **Forged approval** (non-assignee, requester approving own request, CSRF, replayed request) | assignee check per request, requester refused by default, the `api` group's session and CSRF, one decision per approval | `test/http-approvals.test.ts` |
+| **Forged approval** (non-assignee, requester approving own request, CSRF, replayed request, deciding after the deadline, a service actor with a user's id) | assignee check per request, requester refused by default, the `api` group's session and CSRF, one decision per approval, overdue deadlines applied before deciding, people-only decisions | `test/http-approvals.test.ts` |
 | **Replay of step results** (duplicate job delivery, a worker resuming after its lease expired) | claim/record with `seq`: a superseded result is discarded; results never overwritten; the queue payload is `{ runId }` only and signed by the framework | `test/runner.test.ts` |
 | **Cross-tenant access** (runs, approvals, history, timers) | tenant column + ORM scope + RLS; the tick acts in the timer's tenant; the timers table holds no data | `test/rls.test.ts` (PGlite, non-owner role), `test/http-*.test.ts` |
 | **Enumeration** (machines, records, approvals, runs) | the same 404 for missing, foreign and invisible; UUID v7 run and approval ids | `test/http-*.test.ts` |
@@ -340,7 +346,7 @@ export default defineConfig(() => ({
 | delayed job lost | the timer row survives; the tick dispatches it |
 | database down during record | the result is not recorded; the job fails and is retried by the queue; the step re-runs (idempotency key) |
 | definition removed in a deploy | runs on it become `stalled`, resume when it is back |
-| approval deadline passes during an outage | the tick escalates or expires it on its next run (late, never skipped) |
+| approval deadline passes during an outage | the tick escalates or expires it on its next run (late, never skipped); a decision attempted meanwhile applies it first |
 | event bus listener throws | logged; the work stays committed |
 | tables missing | boot warning; routes `503 workflows_unavailable`; `start()` throws `workflows_unavailable` |
 | queue not configured | a boot warning; runs advance through the tick only (one-minute resolution) |
