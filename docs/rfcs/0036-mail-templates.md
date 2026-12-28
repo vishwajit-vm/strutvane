@@ -156,23 +156,25 @@ Definitions are checked when they are defined: key, names, kinds and every defau
 | `{{! anything }}` | a comment, never rendered |
 | `@{{` | a literal `{{` (the framework's escape) |
 
-Anything else between `{{` and `}}` is a parse error with its line and column: triple braces `{{{ }}}`, `{{& }}`, partials `{{> }}`, delimiter changes `{{= =}}`, dotted paths, expressions, filters, calls. Names resolve against the innermost list item's fields first, then the top-level variables; a name declared nowhere in scope is an error **when the template is saved** (`unknown_variable`), so a typo never reaches a recipient. Sections must close in order (`unclosed_section`, `mismatched_section`); nesting depth ≤ 8; ≤ 2,000 tags per part. A list section may not open inside another list section (`nested_list`): list fields are plain values, so a nested list could only repeat a top-level list once per item, multiplying each send's work by the list length per level.
+Anything else between `{{` and `}}` is a parse error with its line and column: triple braces `{{{ }}}`, `{{& }}`, partials `{{> }}`, delimiter changes `{{= =}}`, dotted paths, expressions, filters, calls. Names resolve against the innermost list item's fields first, then the top-level variables; a name declared nowhere in scope is an error **when the template is saved** (`unknown_variable`), so a typo never reaches a recipient. Sections must close in order (`unclosed_section`, `mismatched_section`); nesting depth ≤ 8; ≤ 2,000 tags per part. A list section may not open inside another list section (`nested_list`): list fields are plain values, so a nested list could only repeat a top-level list once per item, multiplying each send's work by the list length per level. The subject may not repeat a list (`list_in_subject`; `{{^items}}` is allowed): a subject is one short line, and a long enough list would make it too long to send.
 
 **Why not Mustache, Handlebars or Liquid as a library?** All three are bigger than this grammar, and the parts we would turn off (lambdas, partials, helpers, dynamic lookups, `constructor` walks) are where server-side template injection lives. The renderer here is a tree walk over parsed nodes with values looked up in `Map`s built from the declared names: there is no code path from template text to code. Prototype names (`__proto__`, `constructor`, `prototype`) can't be declared.
 
 ### 4.3 Rendering
 
-- **HTML part:** values are HTML-escaped (`& < > " '`), `html` values are inserted as they are, `url` values are checked (absolute, allowed scheme) and escaped; then the whole output passes the sanitiser (§5).
+- **HTML part:** values are HTML-escaped (`& < > " '`); inside an `href` or `src` every value except a `url` variable that starts the link is percent-encoded first (a URL component: it can't add `?`, `&`, `#` or `/`); `html` values are sanitised on their own as they are inserted (so one can't close or reopen the template's elements); `url` values are checked (absolute, allowed scheme) and escaped; invisible characters (§4.4) are removed from every value; then the whole output passes the sanitiser (§5).
 - **Text part:** values as they are (a text body needs no escaping); `html` values are refused in the text part (`html_in_text`).
 - **Subject:** like the text part, then §4.4.
 - **Missing text part:** the framework sends HTML only; apps that want a text part for every mail keep it in the default.
-- **Bounds:** rendered output ≤ `maxRenderedBytes` (default 1 MB) per part, and one budget of 250,000 steps (every node visited and every list item iterated) shared by the parts of a mail; past either the render stops with `render_too_large`. At save time the worst case (every list at `maxListItems`) is estimated with the same count, and a template over the budget is refused (`too_much_work`), so a saved template never runs out at send time. Compiled published versions are cached for sends (not previews or test mails), bounded by count and by size, keyed by row and verified against the stored parts, so a send doesn't repeat the save-time checks.
+- **Bounds:** rendered output ≤ `maxRenderedBytes` (default 1 MB) per part, and one budget of 250,000 steps (every node visited, every list item iterated, and one step per 64 characters written) shared by the parts of a mail; past either the render stops with `render_too_large`. At save time the worst case (every list at `maxListItems`) is estimated with the same count, and a template over the budget is refused (`too_much_work`); the template's own text with every list full must also fit: 256,000 bytes of markup for the HTML part (the per-send sanitiser pass costs in proportion to markup; escaped values add none) and `maxRenderedBytes` for the text part (`too_large_with_lists`). Definitions are checked with the largest limits when made and again with the app's settings when registered, so a default that can't be sent fails at boot.
+- **A team version that fails with real data** (larger than `maxRenderedBytes` with a long list or long values, or a subject over 255 characters) never stops a mail: the mail is rendered from the code default and a warning names the key, locale, version and reason (never a value). Data of the wrong kind is not retried (the default would fail the same way).
+- **One rendering per send, per tenant:** `envelope()` and `content()` share one rendering, kept for the current tenant only, so one mailable object sent under two teams renders each team's wording. Compiled published versions are cached for sends (not previews or test mails), bounded by count and by size, keyed by row and verified against the stored parts, so a send doesn't repeat the save-time checks.
 - **A value of the wrong type at send time** (code passing a number for a `url`, a missing name) is a developer error: `mail_templates_render_failed` (500) naming the template, the variable and the expected kind, never the value.
 
 ### 4.4 Headers
 
 - A subject template may not contain a line break or any other control character (save-time issue `invalid_characters`). Every part's source also refuses invisible characters that spoof text: the bidi controls (U+061C, U+202A–U+202E, U+2066–U+2069), zero-width space, word joiner and invisible operators (U+2060–U+2064), fillers (U+115F, U+1160, U+3164, U+FFA0), U+180E, U+FEFF, U+FFF9–U+FFFB and the tag characters (U+E0000–U+E007F); U+200C–U+200F stay allowed (right-to-left and Indic scripts, emoji).
-- A **value** rendered into a subject that contains CR, LF, NEL, U+2028/U+2029 or another control character fails the send with `mail_templates_render_failed` (reason `header`), never stripped: the framework refuses such headers too, and refusing here names the template and the variable. (Open question 3.) Invisible characters a value brings in are removed instead: they are common in pasted and right-to-left names, and refusing them would let anyone with such a name stop a mail.
+- A **value** rendered into a subject that contains CR, LF, NEL, U+2028/U+2029 or another control character fails the send with `mail_templates_render_failed` (reason `header`), never stripped: the framework refuses such headers too, and refusing here names the template and the variable. (Open question 3.) Invisible characters a value brings in are removed instead (from every part, not only the subject): they are common in pasted and right-to-left names, and refusing them would let anyone with such a name stop a mail.
 - The rendered subject is at most 255 code points (`subject_too_long`). From, To, Reply-To and other headers are never templated: they come from the mailable's code.
 
 ## 5. HTML: escape by default, sanitise always
@@ -182,18 +184,19 @@ The template's own markup is written by team admins, so it is untrusted input sh
 | | Allowed |
 |---|---|
 | Elements | `a abbr b blockquote br caption code col colgroup dd del div dl dt em h1–h6 hr i img ins li ol p pre s small span strong sub sup table tbody td tfoot th thead tr u ul` |
-| Removed with their content | `script style template iframe frame frameset object embed noscript svg math textarea select option xmp plaintext noembed noframes title head` |
-| Other elements | the tag is removed, its text is kept (escaped) |
-| Attributes (all elements) | `style` (CSS allowlist below), `class`, `title`, `dir` (`ltr`/`rtl`/`auto`), `lang`, `align`, `valign`, `width`, `height`, `bgcolor`, `border`, `cellpadding`, `cellspacing`, `colspan`, `rowspan` |
-| `a` | `href` (`https:`, `http:`, `mailto:`, or `#fragment`), `target` (`_blank` only; the sanitiser then adds `rel="noopener noreferrer"`), `name` |
+| Removed with their content | raw-text elements (`script style iframe noscript textarea title xmp plaintext noembed noframes`) and `template object applet svg math select head frameset audio video canvas` (so an `option` goes with its `select`) |
+| Other elements | the tag is removed, its text is kept (escaped); void elements (`embed`, `frame`, `input`, `link`, …) have no content to keep |
+| Attributes (all elements) | `style` (CSS allowlist below), `class` (names of letters, digits, `_` and `-`, at most 20, each prefixed `mt-`: the mail has no style sheet, so a class could only match the mail client's own styles), `title`, `dir` (`ltr`/`rtl`/`auto`), `lang`, `align`, `valign`, `width`, `height`, `bgcolor`, `border`, `cellpadding`, `cellspacing`, `colspan`, `rowspan` |
+| `a` | `href` (`https:`, `http:`, `mailto:`, or `#fragment`), `target` (`_blank` only; the sanitiser then adds `rel="noopener noreferrer"`) |
 | `img` | `src` (`https:`, `http:` or `cid:`), `alt` |
-| URLs | entities are decoded and ASCII whitespace/control characters removed before the scheme is read (`java&#x09;script:` is `javascript:`); relative URLs, `data:`, `javascript:`, `vbscript:` and unknown schemes are removed; a named entity the sanitiser doesn't know inside an attribute removes the attribute (it could hide a `:`) |
-| CSS (`style`) | known properties only (colour, background colour, font, text, spacing, border, size, display and table layout); values from a small character set; `url(`, `expression(`, `@import`, `\`, `/*`, `<`, `>`, `{`, `}` and unbalanced quotes remove the declaration |
+| URLs | entities are decoded and ASCII whitespace/control characters removed before the scheme is read (`java&#x09;script:` is `javascript:`); relative URLs, `data:`, `javascript:`, `vbscript:` and unknown schemes are removed; a named entity the sanitiser doesn't know inside an attribute removes the attribute (it could hide a `:`); an attribute whose decoded value has an invisible character (§4.4) is removed |
+| CSS (`style`) | known properties only (colour, background colour, font, text, spacing, border, size, display and table layout); values from a small character set; no negative lengths (they pull text over other text or off the edge); `url(`, `expression(`, `@import`, `\`, `/*`, `<`, `>`, `{`, `}` and unbalanced quotes remove the declaration |
 | Comments, `<!doctype>`, `<?…>`, CDATA, conditional comments | removed |
+| Invisible characters in text | removed, also when written as references (`&#x202E;`, `&ZeroWidthSpace;`); the save is refused, like any removal |
 
 **On save:** the HTML part is rendered with the sample data and sanitised; if the sanitiser would remove anything, the save is refused with the issue `unsafe_html` and one entry per removed element or attribute (`script`, `img@onerror`, `a@href`, elements nested deeper than 256; a closing tag that closes nothing is dropped), so the editor sees what would be lost instead of having it silently disappear. The sanitiser is linear in its input: open elements are counted per name, nesting is capped at 256, comments are found in one scan and URL values are length-checked before they are trimmed. **Placeholders** may only stand in text or in a quoted attribute value (`placeholder_position`), never in a tag or attribute name, an unquoted value, `style` or right after `<`; an `html` variable never in an attribute (`html_in_attribute`); an `href`/`src` with a placeholder must start with a `url` variable or with a literal that fixes where it points: `https://host[:port]` followed by `/`, `?` or `#` (host of letters, digits, dots and hyphens), `mailto:`, `cid:` or `#` (`url_placeholder`). The check reads the value as the sanitiser does (references decoded, tabs and newlines removed), so `&#64;` or `&#47;` can't hide an `@` or `/`, and a placeholder's kind is resolved in its list scope like the renderer resolves it. A bare `https:` is not enough: the value after it (`//evil.example/`) would choose the host.
 
-**On every render:** the output is sanitised again (defence in depth: a value of kind `html` from code, or a row written around this package, still can't add a script).
+**On every render:** the output is sanitised again (defence in depth: a value of kind `html` from code, or a row written around this package, still can't add a script). Its cost is bounded by the markup bound of §4.3.
 
 **Why not `sanitize-html` (F20's candidate)?** It would be this add-on's first runtime dependency tree (htmlparser2, postcss, and their own dependencies), for a fixed allowlist that is a few hundred lines. The framework's planned shared sanitiser (F20) is the right home; until it exists the add-on carries its own, fuzzed against a spec-compliant parser (parse5, dev dependency only) to prove that the output never contains an element or attribute outside the allowlist (§12). When F20 lands, the add-on switches to it (gap 3).
 
@@ -209,6 +212,7 @@ The template's own markup is written by team admins, so it is untrusted input sh
 
 - **The tables are missing or the database fails:** the code default is sent and one warning is logged (module `mail-templates`, error name only). A password-reset mail must not fail because an override couldn't be read.
 - **A stored version no longer fits the code** (a variable was removed or renamed in a release): it fails its check at render, the next source in the chain is used, and a warning names the key, locale and version. The admin list marks it `stale` so the team can fix it.
+- **A stored version is too large or breaks the subject rules with the real data:** the code default is rendered instead, with a warning (§4.3).
 - **The definition is not registered:** the mailable still renders its code default; overrides are only looked up for registered keys.
 - **A value has the wrong type:** `mail_templates_render_failed` (a bug in the calling code; the default would fail the same way).
 
@@ -218,7 +222,7 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_mail-templates', grou
 
 | Route | Needs |
 |---|---|
-| `GET /?cursor=&limit=&q=` | signed in (401); `viewAny` on `MailTemplate` (403); each row also passes `view` |
+| `GET /` | signed in (401); `viewAny` on `MailTemplate` (403); each row also passes `view`. No query parameters in 0.1 (the list is bounded by the registered keys and `locales`) |
 | `GET /{key}` | `view` (else the same 404 as an unknown key): definition, variables with samples, per-locale state and defaults |
 | `GET /{key}/{locale}/versions?cursor=&limit=` | `view`: the versions, newest first, without bodies |
 | `GET /{key}/{locale}/versions/{version}` | `view`: one version with its parts |
@@ -226,14 +230,14 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_mail-templates', grou
 | `POST /{key}/{locale}/publish` `{ version }` | `view` (404) and `publish` (403); publishing an older version is the rollback |
 | `POST /{key}/{locale}/unpublish` | `view` (404) and `publish` (403): back to the code default, history kept |
 | `POST /{key}/{locale}/preview` `{ version }` or `{ subject, html, text? }` or `{}` | `view` (404); a body with parts also needs `update` (403). Renders with the samples; answers `{ subject, html, text, source }` |
-| `POST /{key}/{locale}/test` `{ to, version? }` | `view` (404) and `sendTest` for `{ key, locale, to }` (403); rate-limited per user (`429 mail_templates_rate_limited`) |
-| `GET /history?cursor=&limit=&key=&locale=&published=` | `viewAny` (403): every saved version of the team, newest first (the history screen's list) |
+| `POST /{key}/{locale}/test` `{ to, version? }` | `view` (404) and `sendTest` for `{ key, locale, to }` (403); rate-limited per user and per recipient address across users and teams (`429 mail_templates_rate_limited`) |
+| `GET /history?cursor=&limit=&key=&locale=&published=` | `viewAny` (403): every saved version of the team the caller may `view` (per key and locale), newest first (the history screen's list). One page scans at most 2,000 rows; the next-page cursor is always the id of a returned row, never of a hidden one, so after that many hidden rows in a row a page is short or the list ends |
 | `GET /history/{id}` | `view` on its key (404): the history screen's detail |
 
 - **Policies:** the target is `{ name: 'MailTemplate' }` (`app/policies/mail-template.policy.ts`, written by the installer, denying everything until edited). `view`, `update` and `publish` receive `{ key, locale }` (locale absent for `view` of a whole template); `sendTest` also receives `to`, with its domain lower-cased and in punycode (the form the mailer sends to), so a policy comparing strings can't be passed by case or Unicode. Only a literal `true` allows; a policy that throws denies.
 - **Same 404, no enumeration:** an unknown key, a key the caller may not `view`, a locale outside `locales`, a missing version and another team's version all answer `404 mail_templates_not_found`.
 - **Publishing is its own ability**, so an app can let writers draft and only owners publish (`publish: true` in a save needs both).
-- **Send-test can't become a mail relay or a data leak:** one recipient, validated by the framework's strict address rules; the policy sees the address (the stub suggests allowing only the signed-in user's own address); the mail is rendered with sample data only, the subject gets a `[Test] ` prefix, and each user may send at most `testMailsPerMinute` (default 5) per process (with the app's API rate limit on top). The response says which mailer was used, never the transport's answer.
+- **Send-test can't become a mail relay or a data leak:** one recipient, validated by the framework's strict address rules; the policy sees the address (the stub's example allows only addresses at the app's own domain, and its comment shows the user's own address from the app's user model; the contracts' actor has no email address; open question 4); the mail is rendered with sample data only, the subject gets a `[Test] ` prefix, and each user, and each recipient address across users and teams, may get at most `testMailsPerMinute` (default 5) per process (with the app's API rate limit on top). The response echoes the recipient, the subject and the version, never the transport's answer.
 - **Tenancy:** both tables carry the tenant column in tenancy apps: the ORM scopes every read and write, PostgreSQL enables the ADR-0007 RLS policies, and the composite key refuses a version of another team's template. A request without a team gets `403 mail_templates_tenant_required` before anything else.
 - **Mass assignment:** bodies are checked against exact key lists (`unknown_key`, including `__proto__`, `tenant_id`, `author_id`, `version`); inserts are built from validated fields; the author is the request's actor.
 - **Strict parsing:** unknown or repeated query parameters, `limit` outside 1–100, malformed cursors, keys, locales and version numbers are `400 mail_templates_invalid_query`.
@@ -253,7 +257,7 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_mail-templates', grou
 | `mail_templates_not_found` | 404 | §7 "same 404" |
 | `mail_templates_conflict` | 409 | `baseVersion` is stale, or a racing save took the number |
 | `mail_templates_rate_limited` | 429 | too many test mails |
-| `mail_templates_render_failed` | 500 | code passed a value of the wrong kind; a subject value had a line break |
+| `mail_templates_render_failed` | 500 | code passed a value of the wrong kind; a subject value had a line break; the code default itself is too large for the data |
 | `mail_templates_unavailable` | 503 | tables missing (`node strut migrate`) or the database failed |
 
 ## 8. Admin screens (through the manifest only)
@@ -263,7 +267,7 @@ The add-on ships no UI code. In its provider's `boot()` it registers, through th
 1. **`mail-templates.history`**, a `table-timeline` screen (type version 1) that ui draws today: every saved version of the team, newest first, with filters `key` and `locale`, a "Published" tab, and a detail panel with the subject, the text part and the HTML source (format `code`, so the HTML is shown as text, never rendered). Permission `mail-templates.view`, audience `any`.
 2. **`mail-templates.editor`**, a `template-editor` screen (type version 1) describing the editor: the list, definition, versions, save, preview, publish and test endpoints. The framework passes unknown screen types through (checking their addresses), and ui ignores types it doesn't know, so the entry is inert until ui ships the type (gap 4). Permission `mail-templates.update`, audience `any`.
 
-The screen permissions only decide what the sidebar shows; every API call is still checked against the `MailTemplate` policy. Labels are `mail-templates.*` catalog keys registered with `app.addMessages`. The preview's HTML, when ui draws it, belongs in a sandboxed `iframe` without scripts (`sandbox=""`), which the type's contract will say (gap 4).
+The screen permissions only decide what the sidebar shows; every API call is still checked against the `MailTemplate` policy. Labels are `mail-templates.*` catalog keys registered with `app.addMessages`. **The preview is part of the editor entry's contract:** the entry carries `preview: { frame: 'iframe', sandbox: '', csp, required: true }` (exported as `PREVIEW_SANDBOX`): a UI shows a rendered preview only in an `<iframe sandbox="" srcdoc="…">` with that CSP (no scripts, no forms, only https and `cid:` images, inline styles), never in the admin's own page, where sanitised markup could still pose as admin controls; a UI that can't, shows the HTML as code (gap 4).
 
 ## 9. Config and installer
 
@@ -278,7 +282,7 @@ The screen permissions only decide what the sidebar shows; every API call is sti
 | `maxTemplateBytes` | `100000` | per HTML or text source, 1,000–1,000,000 |
 | `maxRenderedBytes` | `1000000` | per rendered part, 10,000–10,000,000 |
 | `maxListItems` | `200` | items of one list variable at send time, 1–10,000 |
-| `testMailsPerMinute` | `5` | per user and process, 1–60 |
+| `testMailsPerMinute` | `5` | per user, and per recipient address, per process, 1–60 |
 | `testMailer` | `null` | the mailer test mails use; `null` is the default mailer |
 | `path` | `'/api/_mail-templates'` | where the API is served (last segment starts with `_`) |
 | `routes` | `true` | serve the API |
@@ -304,7 +308,7 @@ Idempotent and order-independent. Uninstall removes the provider and the config 
 | 5 | The tenant helpers and `TenantRequiredError` are internal or duplicated (RFC-0029 items 1–2) | the tenancy check and the tenant-error match are copied from tags | RFC-0029's `tenantColumn()`, one error class |
 | 6 | The mail queue binding is still missing (`MailQueueToken` unbound) | `queue()` of a `TemplatedMailable` fails like any mailable's | RFC-0006 §14's mailable registry; a templated mailable is plain data (key, locale, values), so it fits that registry well |
 | 7 | No `packageModel(table)` (RFC-0029 item 8) | the one audited `Model` cast of tags (`src/orm.ts`) is reused | RFC-0029's `packageModel` |
-| 8 | No row lock in the query builder | the version cap is applied after the insert in one transaction; two racing saves may leave one version over the cap until the next save | `Builder.lockForUpdate()` |
+| 8 | No row lock in the query builder | the version cap is applied after the insert in one transaction; two racing saves may leave one version over the cap until the next save. A prune re-reads the published version and a publish re-checks its version after its update: correct on PostgreSQL (READ COMMITTED) and SQLite; on MySQL/MariaDB (REPEATABLE READ) the re-reads see the transaction's snapshot, so a publish racing a prune can still point at a deleted version, and sends then fall back to the code default with a warning (threat model T10) | `Builder.lockForUpdate()` |
 | 9 | No per-request locale on `HttpContext` | the API takes the locale in the path; a mailable takes it as an option | a request locale (Accept-Language / user preference) in the context |
 
 ## 11. Threat model
@@ -312,18 +316,19 @@ Idempotent and order-independent. Uninstall removes the provider and the config 
 | Threat | Mitigation | Tested by |
 |---|---|---|
 | **Template injection / SSTI** (`{{constructor.constructor('…')()}}`, `{{__proto__}}`, Handlebars helpers, Liquid filters) | §4.2: a fixed grammar, identifiers only, declared names only, prototype names can't be declared, no `eval`/`new Function` anywhere (a code-rules test greps the source), lookups through `Map`s | `test/template.test.ts` (fuzzed parser), `test/code-rules.test.ts` |
-| **XSS through values** (`<script>` in a user's name) | every value HTML-escaped in the HTML part; `url` values checked for scheme; output sanitised | `test/render.test.ts` |
+| **XSS and link tampering through values** (`<script>` in a user's name, `?bcc=` in a `mailto:` value) | every value HTML-escaped in the HTML part and percent-encoded inside links; `url` values checked for scheme; `html` values sanitised on insertion; output sanitised | `test/render.test.ts` |
 | **XSS through template markup** (an admin writes `<img onerror>`, `javascript:` links, `<svg>`, `<style>`, entity-encoded schemes, mutation-XSS markup) | §5: rebuild-not-filter sanitiser on save (refuse) and on render; fuzzed with a differential check against parse5 | `test/sanitize.test.ts` (fuzzed, differential) |
 | **Header injection** (CR/LF in a subject template or value) | §4.4: refused at save and at render; framework refuses too | `test/render.test.ts`, `test/http.test.ts` |
 | **Cross-tenant read or write** | tenant column + ORM scope; RLS on PostgreSQL; composite foreign key on versions; same 404 | `test/http.test.ts` (tenancy), `test/rls.test.ts` (PGlite, non-owner role) |
 | **Unauthorised editing or publishing** | `MailTemplate` policy per ability, deny by default, publish separate from update | `test/http.test.ts` |
-| **Send-test as relay, spam or data leak** | one recipient, policy sees it, sample data only, `[Test]` subject, per-user rate limit, strict address | `test/http.test.ts` ("send-test") |
+| **Send-test as relay, spam or data leak** | one recipient, policy sees it, sample data only, `[Test]` subject, rate limits per user and per recipient, strict address | `test/http.test.ts` ("send-test") |
 | **Enumeration** (which keys exist, which versions) | same 404 for unknown, hidden and foreign | `test/http.test.ts` |
 | **Mass assignment / prototype pollution** | exact key lists; the framework's safe JSON parser; outputs built fresh | `test/http.test.ts`, `test/units.test.ts` |
-| **Resource exhaustion** (huge templates, deep nesting, list-in-list blow-up, regex backtracking) | source, tag, depth, list and rendered-size bounds; linear-time tokenisers (no backtracking regular expressions on input) | `test/template.test.ts`, `test/render.test.ts`, `test/sanitize.test.ts` (timing bound) |
+| **Resource exhaustion** (huge templates, deep nesting, list-in-list blow-up, regex backtracking, dense markup repeated per list item) | source, tag, depth, list and rendered-size bounds; a render budget counting nodes, items and output; save-time worst-case bounds on steps and on markup (§4.3); linear-time tokenisers (no backtracking regular expressions on input) | `test/template.test.ts`, `test/render.test.ts`, `test/sanitize.test.ts` (timing bound) |
 | **Stale or tampered stored versions** (a row edited in SQL, a variable removed in code) | re-checked and re-sanitised on every render; falls back down the chain and warns | `test/mailable.test.ts` |
 | **Sending fails because the add-on fails** | database errors fall back to the code default (logged) | `test/mailable.test.ts` |
 | **Secrets or personal data in logs** | logs carry keys, locales, versions and error names only; never values, recipients or bodies | `test/mailable.test.ts`, `test/http.test.ts` |
+| **Spoofing the mail client's or the admin's UI** (invisible bidi characters, classes matching a web mail's styles, negative margins, a preview drawn in the admin page) | invisible characters refused also as references; class names prefixed; no negative lengths; previews only in a sandboxed frame (§8) | `test/send-safety.test.ts` |
 | **Phishing by a team admin** (a link to another site in the team's own mail) | not preventable by the add-on: a team admin may write any `https:` link into its own team's mails. Publishing is a separate ability, and every version records its author | — (documented) |
 
 ## 12. Test plan
@@ -343,8 +348,8 @@ Idempotent and order-independent. Uninstall removes the provider and the config 
 1. **Locale before source, or source before locale?** Recommended: locale first (team `de`, code `de`, then team `en`, code `en`): a recipient should get their language before a team's custom wording in another language.
 2. **App-wide overrides in a tenancy app** (a platform admin rewording a mail for every team without touching code). Recommended: not in 0.1; the code default is the app-wide wording. A later `scope: 'app'` row outside any tenant needs a global table next to the tenant one.
 3. **A line break in a subject value: refuse or replace with a space?** Recommended: refuse (the framework's rule for every header), so a broken name is visible instead of silently changed.
-4. **Should send-test default to "the signed-in user's own address only"?** The actor has no email address in the contracts. Recommended: the policy decides, and its stub shows how to allow only the user's own address from the app's user model.
-5. **Cache resolved templates?** Recommended: not in 0.1 (two indexed reads per send). Once the framework has a tagged, tenant-prefixed cache (F16), cache published versions until the next publish.
+4. **Should send-test default to "the signed-in user's own address only"?** The actor has no email address in the contracts. Recommended: the policy decides; its stub's example allows only the app's own domain, and its comment shows how to allow only the user's own address from the app's user model.
+5. **Cache resolved templates?** Done in 0.1 for the expensive part: compiled published versions are cached in memory per process (bounded by count and size, keyed by row and checked against the stored parts, never filled by previews or test mails), so a send skips the save-time checks; the two indexed reads per send remain. Open: once the framework has a tagged, tenant-prefixed cache (F16), cache the resolution until the next publish.
 6. **Keep `http:` links and images?** Recommended: yes for 0.1 (some apps still have them); an `httpsOnly` switch later.
 
 ## 14. Later
