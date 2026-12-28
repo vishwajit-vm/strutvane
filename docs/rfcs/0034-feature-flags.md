@@ -187,7 +187,7 @@ bucket = uint32( SHA-256( salt ‖ 0x00 ‖ by ‖ 0x00 ‖ key )[0..4] ) mod 10
 
 Two internal tables, because the framework classifies every table as tenant-scoped or global (ADR-0007) and overrides have both kinds of owner (the RFC-0018 pattern):
 
-- **`feature_flag_overrides`** (`{ internal: true }`, plus `global: true` with tenancy): `id`, `flag` string 64, `scope_type` string 16 (`global` | `plan` | `user`), `scope_id` string 128 (`''` for global), `value` string 64 (`true` / `false` or a variant), timestamps; unique `(flag, scope_type, scope_id)`; index `(scope_type, scope_id)`. With tenancy on, it holds only global and plan overrides.
+- **`feature_flag_overrides`** (`{ internal: true }`, plus `global: true` with tenancy): `id`, `flag` string 64, `scope_type` string 16 (`global` | `plan` | `user`), `scope_id` string 128 (`''` for global), `value` string 64 (`true` / `false` or a variant), timestamps; unique `(flag, scope_type, scope_id)`; index `(scope_type, scope_id)`. With tenancy on, it holds only global and plan overrides. Index names are explicit (`ff_overrides_*`, `tenant_ff_overrides_*`): the conventional names of the tenant table pass PostgreSQL's 63-character limit.
 - **`tenant_feature_flag_overrides`** (with tenancy only; `t.tenant()` + `{ internal: true }`, so the framework adds the RESTRICTIVE, forced RLS policy on PostgreSQL and makes the unique index `(tenant, flag, scope_type, scope_id)`): the same columns, `scope_type` `tenant` | `user`.
 - Both are written only through this package (never routed by the generated CRUD API, never in the manifest's resources).
 - **Writes are upserts:** read the row, update it, or insert it in its own savepoint; a lost race on the unique index re-reads and updates (idempotent: setting the same value twice is one row and two `changed` events with equal `value` and `previous`).
@@ -207,7 +207,7 @@ Mounted with `app.addRoutes` under `path` (default `/api/_features`, last segmen
 |---|---|---|
 | `GET {path}/admin/flags?q=&cursor=&limit=` | `feature_flags.view` | `ListResult` of flag rows: `{ name, kind, variants, default, description, client, rollout, resolver, updatedAt: null }` (sorted by name; `q` is a name prefix; `cursor` the last name) |
 | `GET {path}/admin/flags/{flag}` | `feature_flags.view` | one flag row |
-| `GET {path}/admin/overrides?flag=&scope=&cursor=&limit=` | `feature_flags.view` | `ListResult` of the overrides **in the caller's context**, newest first: `{ id, flag, scope, scopeId, value, createdAt, updatedAt }` |
+| `GET {path}/admin/overrides?flag=&scope=&cursor=&limit=` | `feature_flags.view` | `ListResult` of the overrides **in the caller's context**, newest first: `{ id, flag, scope, scopeId, value, stale, createdAt, updatedAt }` (`scopeId` is `null` for global and tenant overrides; `stale` marks an override whose flag is no longer declared or whose value no longer fits, shown as stored) |
 | `GET {path}/admin/overrides/{id}` | `feature_flags.view` | one override |
 | `PUT {path}/admin/flags/{flag}/overrides` `{ scope, id?, value }` | `feature_flags.update` | `200 { data: override }` |
 | `DELETE {path}/admin/flags/{flag}/overrides?scope=&id=` | `feature_flags.update` | `204` (also when there was nothing to clear: idempotent) |
@@ -215,12 +215,12 @@ Mounted with `app.addRoutes` under `path` (default `/api/_features`, last segmen
 **Who may do what (deny by default):**
 
 1. No actor → `401`. No `PermissionProvider` bound → every admin check denies (one boot warning in every environment, `local` included).
-2. The permission comes first, so a caller without it can't tell an existing flag from a missing one (`403`). The check is `can(actor, 'feature_flags.view' | 'feature_flags.update', undefined, { flag, scope })`, so a role map or policy can limit it per flag or scope. The names are configurable (`permissions: { view, update }`); they are two-part `<resource>.<action>`, the only shape auth's role maps grant.
+2. The permission comes first, so a caller without it can't tell an existing flag from a missing one (`403`). `PUT` and `DELETE` check only the *shape* of the body or query first (so the check can see the scope; a malformed one is `422`/`400`, which reveals nothing about flags). A provider that throws, answers anything but `{ allowed: true }`, or takes longer than 2 s is a refusal. The check is `can(actor, 'feature_flags.view' | 'feature_flags.update', undefined, { flag, scope })`, so a role map or policy can limit it per flag or scope. The names are configurable (`permissions: { view, update }`); they are two-part `<resource>.<action>`, the only shape auth's role maps grant.
 3. **Context decides the scopes:**
    - a **platform** request (no request tenant, and an actor not bound to a tenant) may set and clear `global` and `plan` overrides, and `user` overrides when tenancy is off;
    - a **tenant** request may set and clear only `tenant` (its own: an `id` is refused) and `user` overrides, stored under the request's tenant;
    - anything else is `403 feature_flags_forbidden` (a tenant admin can never change a flag for every tenant or for a plan).
-   - With tenancy on, a request by an actor bound to a tenant that resolved no tenant is `403 feature_flags_tenant_required`.
+   - A request by an actor bound to a tenant that resolved no tenant is `403 feature_flags_tenant_required`; a tenant request whose actor is stamped with another tenant is `403 feature_flags_forbidden` (defence in depth: the app's request hook sets the tenant).
 4. Lists and details show only the caller's context: a tenant request sees its own tenant's overrides (ORM scope + RLS), a platform request sees the global table. An override id from another tenant is the same `404` as a missing one.
 5. A value must fit the flag (`true`/`false` for a boolean flag, one of its variants otherwise), a user id and plan must match their patterns (§4), the body may hold only `scope`, `id` and `value`, and the flag must be declared; every issue is reported at once (`422 feature_flags_validation_failed`, RFC-0003).
 
@@ -243,8 +243,8 @@ Titles, hints and issue messages come from a fixed catalog; they never echo inpu
 
 The provider registers two RFC-0016 screens with `ScreenRegistryToken` in `boot()` (skipped with a debug line on a framework without the token), labels from the `feature-flags.*` message catalog:
 
-- **`feature-flags`** (`table-timeline`, path `/feature-flags`, nav group "Settings", icon `flag`): the flags list (`GET {path}/admin/flags`), columns name, kind, default, client, rollout; a detail panel (`GET {path}/admin/flags/{name}`) with the description, variants and rollout; a row link "Overrides" to the second screen filtered by the flag.
-- **`feature-flags.overrides`** (`table-timeline`, path `/feature-flags/overrides`): the overrides in the caller's context, newest first, tabs per scope, filters `flag` (an enum of the declared flags) and `scope`.
+- **`feature-flags`** (`table-timeline`, path `/feature-flags`, nav group "Settings", icon `flag`): the flags list (`GET {path}/admin/flags`), columns name, kind, default, client; a detail panel (`GET {path}/admin/flags/{name}`) with the description, variants and rollout; a row link "Overrides" to the second screen filtered by the flag.
+- **`feature-flags.overrides`** (`table-timeline`, path `/feature-flags/overrides`): the overrides in the caller's context, newest first, tabs per scope, filters `flag` (text: an enum filter allows at most 100 options, and an app may declare 500 flags) and `scope` (enum).
 - Both: `audience: 'any'`, `permission: feature_flags.view` (the framework checks it per actor through the `PermissionProvider`; a guest never sees them). The API checks every request itself; the screens only describe it.
 - **Toggling** is the `PUT`/`DELETE` API in 0.1: the generic screen types are read-only (§11 gap 3).
 
