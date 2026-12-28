@@ -75,7 +75,7 @@ RFC-0002 put attachments, image variants, EXIF stripping and signed download URL
 | Concern | Framework 0.5.8 | `@strutvane/files` 0.1 | `@strutvane/media-library` 0.1 |
 |---|---|---|---|
 | disks (`local`, `memory`), `StorageManager`, tenant prefixes, signed links on disks | ✅ | adds S3, Azure, GCS through `StorageManager.extend` | **uses** the app's `StorageManager`; never adds a driver |
-| multipart parsing with limits while streaming, `UploadedFile`, `detectMime`, `mimeMatches`, `sanitizeFileName`, `assertSafeKey` | ✅ | | **uses** them; never re-implements |
+| multipart parsing with limits while streaming, `UploadedFile`, `detectMime`, `mimeMatches`, `sanitizeFileName` | ✅ | | **uses** them; never re-implements |
 | field-bound uploads (`field.file()`), pending → committed lifecycle per form field, quotas, virus scan, direct uploads | | ✅ | not covered (an app that needs scanning puts it in front of `add()`, §5.2) |
 | model collections (named, ordered, custom properties, single-file, max count), a record's gallery, reordering | | | ✅ |
 | named conversions shared by collections, responsive widths and `srcset` | | per-field variants | ✅ |
@@ -138,9 +138,9 @@ A collection is only ever one of the listed names, per table: `add()` to an unli
 ### 5.2 Checks on every file (`add`, upload)
 
 1. **Size while reading:** bytes are read up to the collection's `maxSize` + 1; one byte more stops the read (`file_too_large`); an empty file is `file_empty`. HTTP uploads are also bounded by `parseMultipart` limits while streaming (one file, field `file`, the collection's `maxSize`).
-2. **Type from the bytes** (`detectMime`), then `accept` (`file_type_not_allowed`). The browser's type and the file extension are ignored.
-3. **Raster images** (`image/jpeg|png|gif|webp`): the header is parsed by the package's own pure-JS probe (no decoding): width × height over `images.maxPixels` (40 MP) or either side over `images.maxDimension` (12,000) is `image_too_large`; a header that doesn't parse is `file_corrupt`. Only then may a decoder see the file.
-4. **Metadata stripping** (default `images.stripMetadata: true`), always by the package's own pure-TS stripper, whichever driver is installed: the file is rewritten from its parsed structure **without re-encoding** (lossless, animation kept), keeping only image data. JPEG: SOI, the JFIF APP0, an ICC profile (APP2), Adobe APP14, tables, SOF/SOS and scan data, EOI; every other APPn (EXIF, XMP, IPTC, JFXX thumbnails) and every comment is dropped, and a non-default EXIF **orientation is re-inserted as a minimal EXIF block holding only that tag**, so photos still display upright. PNG: critical, colour and animation chunks only, no `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME`. WebP: image, alpha, animation and ICC chunks only, the VP8X EXIF/XMP flags cleared. GIF: frames, graphic control and plain-text blocks and the looping extension only, no comments or foreign application extensions. Trailing bytes after the image end are dropped, which also breaks image/archive and image/script polyglots. The result is probed again and must have the same format and size, or the upload is `file_corrupt`.
+2. **Type from the bytes** (`detectMime`), then `accept` (`file_type_not_allowed`). The browser's type and the file extension are ignored. With stripping on, an image type the stripper can't clean (TIFF, BMP, …) is accepted only when the collection names it exactly, never through `image/*` or `*/*`, so it can't bring its GPS data in unnoticed.
+3. **Raster images** (`image/jpeg|png|gif|webp`): the header is parsed by the package's own pure-JS probe (no decoding): width × height over `images.maxPixels` (40 MP) or either side over `images.maxDimension` (12,000) is `image_too_large`; so is an animation whose frames together hold more than 1,000,000,000 pixels; more frames than `images.maxFrames` (300; GIF frames counted, APNG as declared in `acTL`, WebP `ANMF` chunks) is `too_many_frames`, because animations are served inline and every viewer's browser decodes all of them. A header that doesn't parse is `file_corrupt`. Only then may a decoder see the file.
+4. **Metadata stripping** (default `images.stripMetadata: true`), always by the package's own pure-TS stripper, whichever driver is installed: the file is rewritten from its parsed structure **without re-encoding** (lossless, animation kept), keeping only image data. JPEG: an allowlist of markers (frame headers, Huffman/quantisation/arithmetic tables, restart interval, scan headers and scan data), the JFIF APP0 and Adobe APP14 **rebuilt from their fixed fields only** (their tails can hold a thumbnail or any payload), and ICC profiles (APP2); every other marker (APPn with EXIF, XMP, IPTC, JFXX thumbnails, COM, JPGn, reserved) is dropped, and a non-default EXIF **orientation is re-inserted as a minimal EXIF block holding only that tag**, so photos still display upright. PNG: critical, colour and animation chunks only, no `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME`. WebP: image, alpha, animation and ICC chunks only, each animation frame rebuilt with its image and alpha sub-chunks only, the VP8X EXIF/XMP flags cleared. GIF: frames, graphic control and plain-text blocks and the looping extension only, no comments or foreign application extensions. Trailing bytes after the image end are dropped, which also breaks image/archive and image/script polyglots. The result is probed again and must have the same format and size, or the upload is `file_corrupt`.
 5. **Name:** the display name and file name go through `sanitizeFileName` (NFC, path parts, control and bidi characters removed, ≤ 255 characters); a caller-given `name` with control or bidi characters is the issue `invalid_characters`, not silently changed.
 
 Apps that need virus scanning or quotas run them before `add()` (or use `@strutvane/files` for that field).
@@ -198,7 +198,7 @@ export default defineConfig((env) => ({
   maxFileSize: '10MB',                          // per-collection default, ≤ 50 MB
   urlTtlSeconds: 300,                           // signed links: 30 s – 7 days
   queue: { queue: env.string('MEDIA_QUEUE', 'default') },   // or false
-  images: { driver: 'auto', stripMetadata: true, maxPixels: 40_000_000, maxDimension: 12_000 },
+  images: { driver: 'auto', stripMetadata: true, maxPixels: 40_000_000, maxDimension: 12_000, maxFrames: 300 },
   conversions: { thumb: { width: 200, height: 200, fit: 'cover' } },
   models: {
     products: { model: 'Product', collections: { gallery: { conversions: ['thumb'], responsive: true } } },
@@ -279,13 +279,13 @@ delete:  status deleting ─► delete every file (original + conversions) ─�
 ```
 
 - **The row comes first**, so a file on the disk always has a row that knows its key: a crash between the two leaves a `pending` (or `deleting`) row, never an untracked file.
-- `media().delete(item)` and the `DELETE` route mark the row `deleting`, delete the files (idempotent: a missing file is fine), then delete the row. A disk failure leaves the row `deleting` (hidden from every list and route) for `media:clean` to retry.
+- `media().delete(item)` and the `DELETE` route mark the row `deleting`, delete every file of the item (the derived original, every derivable conversion key, and whatever the disk lists under `media/<uuid>/`, rebuilt under that folder; idempotent: a missing file is fine), then delete the row. A disk failure leaves the row `deleting` (hidden from every list and route) for `media:clean` to retry.
 - `media().clear(record, collection?)` deletes a record's media; apps call it where they delete the record (gap 2).
 - **Single-file collections:** the previous item is deleted only after the new one is `ready`, so a failed replacement keeps the old file.
 - **`node strut media:clean [--tenant=<uuid>] [--dry-run] [--older-than=60]`**:
   1. `pending` rows older than `--older-than` minutes (an upload that never finished): files and row removed;
   2. `deleting` rows: deletion retried;
-  3. **orphans:** media whose record no longer exists (checked per listed table, in batches of 500, trashed records count as existing); removed like a delete.
+  3. **orphans:** media whose record no longer exists (checked per listed table, in batches of 500, on the raw table: trashed records and records an app's global scopes hide count as existing); removed like a delete. With tenancy on, the command refuses to run (and the app refuses to boot) when the media table has no tenant column, so one tenant's sweep can never see another's media.
   In a tenancy app `--tenant` is required (the framework has no tenant directory yet, gap 5); schedule it per tenant, or run it from a script that loops over the app's own tenant list. Every step is idempotent and safe to run on two workers at once (each row is claimed by a status change before its files are touched).
 
 ## 10. Installer
@@ -315,6 +315,7 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 | 8 | `isInternalTable` and `relationSingular` are not exported; two `TenantRequiredError` classes; tenancy read per add-on (RFC-0029 §2, §3) | copied / matched by name, as tags does | the RFC-0029 items |
 | 9 | Range requests are not part of `StorageDisk` (RFC-0029 §5 "ranged reads: not proposed") | no `Range` / resumable downloads of large media | ranged `get(key, { start, end })` |
 | 10 | The v2 `Application` doesn't mount the disks' own signed-link routes (`storageFromConfig` returns `signedFiles`, the application ignores them) | `disk.temporaryUrl()` links don't resolve in a v2 app; the package signs and serves its own links (§8.3) | mount `signedFiles` in the application, or drop `temporaryUrl` from disks that aren't served |
+| 11 | `detectMime` reports HEIC/AVIF (`ftyp` boxes) as `video/mp4` | a collection accepting `video/*` or `*/*` stores phone photos unstripped | brand-aware `ftyp` detection (`image/heic`, `image/avif`) |
 
 ## 12. Threat model
 
@@ -325,19 +326,19 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 | **Decompression bombs** (a 50 KB PNG declaring 50,000 × 50,000 px, a JPEG with a huge SOF) | header-only probe before any decode: `maxPixels`, `maxDimension`; sharp's `limitInputPixels`, first frame only, a timeout | `test/images.test.ts` |
 | **Zip bombs and archives** | archives are never opened; accepting `application/zip` stores the bytes as they are, bounded by `maxSize` | `test/service.test.ts` |
 | **Oversized uploads** | `parseMultipart` limits while streaming (413), the collection's `maxSize` while reading (`file_too_large`), a 50 MB hard cap | `test/http.test.ts` |
-| **Path traversal in names** (`../../etc/passwd`, `C:\x`, NUL, bidi) | names never reach a key; keys are `media/<uuid>/<variant>.<ext>`, checked by `assertSafeKey`, under the tenant prefix; display names sanitised | `test/service.test.ts`, `test/http.test.ts` |
+| **Path traversal in names** (`../../etc/passwd`, `C:\x`, NUL, bidi) | names never reach a key; keys are derived as `media/<uuid>/<variant>.<ext>` under the tenant prefix (the disk refuses `..`, absolute paths and control characters); display names sanitised | `test/service.test.ts`, `test/http.test.ts` |
 | **Cross-tenant read or write** (guessing uuids, replaying a signed link in another tenant) | tenant column + ORM scope + RLS on `media`; files under `tenants/<id>/`; signed links carry the tenant and are served only inside it; a foreign uuid is the same 404 | `test/http.test.ts` (tenancy), `test/rls.test.ts` (PGlite, non-owner role), `test/http.test.ts` |
 | **Serving without authorization** | every route checks the owning record's policy (deny by default); the file route is policy-checked; signed links are short-lived, purpose-bound and signed with the app keyring | `test/http.test.ts` |
 | **Enumeration** (which tables have media, which uuids exist) | random v4 uuids; one 404 for every "not for you" reason | `test/http.test.ts` |
 | **Forged or tampered signed links** (other uuid, other variant, other tenant, longer expiry) | HMAC over the whole path and query (`UrlSigner`), one 403 for every failure | `test/http.test.ts` |
 | **EXIF/GPS leaks** | metadata stripped before storage by default; conversions are made from the stripped original | `test/images.test.ts` |
 | **Mass assignment / prototype pollution** (`tenant_id`, `storage_key`, `__proto__` in custom properties) | exact key lists; custom-property keys by pattern; the framework's safe JSON parser; outputs built fresh | `test/http.test.ts`, `test/units.test.ts` (fuzzed) |
-| **Stored-row tampering** (a hand-edited `conversions` or `storage_key` pointing elsewhere) | conversion keys are derived from the uuid, never read from the row; `storage_key` must equal the derived key or the row is treated as missing | `test/service.test.ts` |
+| **Stored-row tampering** (a hand-edited `conversions` or `storage_key` pointing elsewhere) | every key (original and conversions, for reading, converting and deleting) is derived from the uuid and the stored type, never read from the row; a row whose uuid isn't a UUID has its files left alone | `test/service.test.ts` |
 | **Storage exhaustion by orphans** | the pending → ready → deleting lifecycle; `media:clean` | `test/service.test.ts` |
 | **Information in errors and logs** | messages from the catalog; failures logged by error name and code only; never file names, bytes or keys at info level | `test/http.test.ts`, `test/units.test.ts` |
 | **Policy errors** | a throwing policy denies; only `true` allows | `test/units.test.ts` |
 
-**Residual risks (documented):** a signed link is a bearer token until it expires; the media manager list (`Media viewAny`) reveals metadata of media on records the reader may not open (an admin capability); `maxFiles` is soft under concurrency (gap 7); SVGs accepted on purpose are stored unsanitised (served as downloads only).
+**Residual risks (documented):** a signed link is a bearer token until it expires; ICC profiles and GIF plain-text blocks are kept (dropping them changes the picture) and can carry free-form text; an image type the framework's `detectMime` reports as something else (HEIC/AVIF report `video/mp4`, gap 11) isn't stripped when a collection accepts that type; each conversion decodes the original again (a job saves progress after every conversion and stops at a time budget, marking the rest `failed`); the media manager list (`Media viewAny`) reveals metadata of media on records the reader may not open (an admin capability); `maxFiles` is soft under concurrency (gap 7); SVGs accepted on purpose are stored unsanitised (served as downloads only).
 
 ## 13. Failure scenarios
 
@@ -350,7 +351,7 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 | the disk fails during upload | the row stays `pending` (hidden) for `media:clean`; `503 media_unavailable`; the log names the error class and code, never a path |
 | the disk fails during delete | the row stays `deleting` (hidden); `media:clean` retries |
 | the database fails after the file was written | the row stays `pending`; `media:clean` removes row and file |
-| two uploads into a single-file collection at once | both are stored; each removes the items older than itself once `ready`, so one survives |
+| two uploads into a single-file collection at once | the newer row always wins: once `ready`, an item removes older ready items, and removes itself when a newer one is already ready; pending rows are never touched, so exactly one survives and no file is left without a row |
 | the job runs twice, or after the media was deleted | idempotent: `done` conversions are skipped; a missing or `deleting` row is a no-op |
 | a signed link for deleted media, an expired link | `404 media_not_found` / `403 media_link_invalid` |
 | no queue manager bound | conversions in-process after the response, with a boot warning |
