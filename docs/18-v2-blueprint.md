@@ -56,7 +56,7 @@ Every question has a flag, so `--yes` (or CI, or no terminal) takes the defaults
 |---|---|---|---|---|
 | 1 | Project | ★ Project name / folder | `[folder]` | — |
 | 2 | App | ★ What are you building? | **Full app (API + admin UI)**, API only | — |
-| 3 | App | ★ Design (full app only) | **Crisp**, Vivid (§5.1) | `@strutvane/design-*` |
+| 3 | App | ★ Design (full app only) | **Crisp**, Vivid; **Strata** becomes the default once it ships (§5.1, ADR-0024) | `@strutvane/design-*` |
 | 4 | App | UI starter | **Admin screens from your models**, blank React app | `@strutvane/ui` |
 | 5 | Sign-in | ★ How do people sign in? | **Email and password**, email link only (passwordless), no sign-in | `@strutvane/auth` |
 | 6 | Sign-in | Extra sign-in security (multi-select) | **two-factor (authenticator app + recovery codes)**, **email verification**, passkeys, public registration (off by default) | `@strutvane/auth` |
@@ -280,7 +280,7 @@ Everything lives in the GitHub org **`vishwajit-vm`**, one repo per role, exactl
 | `laravel/docs` | `strutvane-docs` (one branch per version) | — |
 | Fortify + Sanctum | `strutvane-auth` | `@strutvane/auth` |
 | Filament / Nova | `strutvane-ui` | `@strutvane/ui` (behaviour; no look of its own) |
-| (starter-kit looks) | `strutvane-design-crisp` (default), `strutvane-design-vivid` | `@strutvane/design-crisp`, `@strutvane/design-vivid` (§5.1) |
+| (starter-kit looks) | `strutvane-design-strata` (the default once published, ADR-0024), `strutvane-design-crisp` (default until then), `strutvane-design-vivid` | `@strutvane/design-crisp`, `@strutvane/design-vivid` (§5.1) |
 | Horizon, Telescope, Cashier, Scout, Socialite… | `strutvane-log-viewer` (from today's logs), `strutvane-files`, later one repo per add-on | `@strutvane/<name>` |
 | (governance) | `strutvane`: the ecosystem hub (blueprint, ADRs, RFCs, roadmap, spikes, package index) | — |
 
@@ -409,14 +409,15 @@ The admin UI is split into **what it does** and **what it looks like**:
   - empty-state illustrations;
   - its own `DESIGN.md`.
 
-Two first-party designs at launch. Each is named with one short word describing its feel, so people choose by look:
+Two first-party designs at launch, and a third, **Strata**, that becomes the default once it is published ([ADR-0024](adr/0024-strata-becomes-the-default-design.md), [RFC-0028](rfcs/0028-design-strata-and-default-switch.md); existing apps never switch). Each is named with one short word describing its feel, so people choose by look:
 
 | Design | Package | Feel | Good for | Mockup |
 |---|---|---|---|---|
-| **Crisp** (default) | `@strutvane/design-crisp` | clean, minimal, quiet colours, dense readable tables, business-first | back office, ERP, finance, B2B SaaS admin | spike 19 |
+| **Strata** (the default once published) | `@strutvane/design-strata` | bold, clear and clean: ink outlines, paper layers, hard "slab" shadows | the official look of the docs and new apps | [spec](designs/strata.md) |
+| **Crisp** (default until Strata ships; then the "dense data" choice) | `@strutvane/design-crisp` | clean, minimal, quiet colours, dense readable tables, business-first | back office, ERP, finance, B2B SaaS admin | spike 19 |
 | **Vivid** | `@strutvane/design-vivid` | colourful, soft-shadow cards, gradient charts, roomier spacing | analytics, customer-facing dashboards, product consoles | spike 17 |
 
-**Installer** (full stack only; flag `--design crisp|vivid`; `--yes` picks Crisp):
+**Installer** (full stack only; flag `--design crisp|vivid`, plus `strata` once published; `--yes` picks Crisp until Strata ships, then Strata, RFC-0028 §4):
 
 ```text
 ? Which design should your app use?
@@ -425,7 +426,7 @@ Two first-party designs at launch. Each is named with one short word describing 
 ```
 
 **How it works:**
-1. The installer adds the chosen package to `dependencies` and writes `config/ui.ts` (`design: 'crisp'`).
+1. The installer adds the chosen package to `dependencies` and writes `config/ui.ts` (for example `design: 'crisp'`).
 2. It also writes an owned `resources/ui/theme.css` for your own overrides: brand colour, font and radius.
 3. To switch later, run `node strut design:use vivid`. It installs the package and updates the config. Screens don't change, because they only use `@strutvane/ui` components.
 4. To take full control, run `node strut design:eject`. It copies the design's source into `resources/ui/design/` (level L3).
@@ -437,7 +438,7 @@ Two first-party designs at launch. Each is named with one short word describing 
 - axe finds 0 violations on the reference screens;
 - there is no horizontal scroll at 375 px.
 
-**More designs later.** First-party designs are named `@strutvane/design-<name>`, and community designs `strutvane-design-<name>`. They appear in the installer once they pass conformance. The shelved Glass direction (spike 18) is the first candidate.
+**More designs later.** First-party designs are named `@strutvane/design-<name>`, and community designs `strutvane-design-<name>`. They appear in the installer once they pass conformance. The shelved Glass direction (spike 18) is a candidate (Strata came first, ADR-0024).
 
 This replaces the earlier "theme styles (Classic, Glass, Soft)" idea. Each design has light and dark modes and an accent colour of its own.
 
