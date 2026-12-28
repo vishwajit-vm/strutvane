@@ -29,6 +29,7 @@
 - Conventional commits, signed off (`git commit -s`). Stage by path (pathspec); in the hub, never `amend`, `reset`, `checkout` or `stash` (other sessions may be working there).
 - **`main` is protected in every Strutvane repo** (ruleset "Protect main", set by the lead's request on 2026-11-30, no bypass, admins included): no deleting it, no force-push, and **changes reach `main` only through a pull request** (`gh pr create`, then `gh pr merge` as `vishwajitvm`), with every review thread resolved. On the 13 repos with the standard CI, the PR also needs `verify` on Linux, Windows and macOS (Node 24) and, where the job exists, `security (audit, secrets)`. This includes the hub: STATE/HANDOFF/plan updates go on a branch and merge by PR. The private backup repo can't have rules on GitHub's free plan; `backup-private.mjs` keeps pushing there directly. To change the rules: each repo's Settings → Rules → Rulesets.
 - Work on short-lived branches and merge into `main` only after the coordinator has verified the gate 3× green. `RELEASE_ENABLED=true` on framework, auth, ui, logs and create-strutvane: **any push to `main` there runs the release workflow**, so run `changeset version` first and merge the framework first.
+- **Releasing:** follow the `release-train` skill (`.claude/skills/release-train/SKILL.md`). Use its scripts in `scripts/release/` (3× gates in capped CPU lanes, `ship-version`, `stage-watch`, `first-release`), not one-off scratchpad scripts, which a reboot loses.
 - Never: commit `.env`, secrets or Docker files; type passwords, OTPs or tokens; publish or approve on npm without the project lead's 2FA; touch `C:\personal_projects\demo-strutvane-project`.
 - Commit and push only after `node scripts/identity-check.mjs` prints `OK` (personal email and personal GitHub account only, never the work ones).
 - Ask the project lead before: creating, renaming or deleting repos; pushing to `main` in a new way; anything a running agent says it was blocked from doing.
@@ -76,6 +77,24 @@ Template:
 - Left half-done: … (see <repo> NEXT.md)
 - Next session should start with: …
 ```
+
+### 2026-12-28 ~23:10 IST: account A — save before the lead slept; run continues to a strict 70% weekly stop
+- **Did:**
+  - five releases live, each with a GitHub Release: auth 0.5.7, comments, backup, agent-tools, api-explorer 0.1.0
+  - merged: framework #67, #73; tooling #15, #16; settings#7; the agent-tools and Strata version PRs
+  - the lead delegated pending decisions: framework 0.6.0 = #76 + #81; six RFC PRs accepted (#156–#162)
+  - ten new add-ons started (RFC-0032 to RFC-0041)
+- **Verified by re-running:** `npm view` gitHead for every release above; tooling#16 gate 3× (171). | **Agent-reported:** every in-flight branch's gate numbers.
+- **Lessons:**
+  1. A closed lid sleeps the laptop even with keep-awake. Watchers must treat an empty `gh` answer as "retry", never as "head moved".
+  2. A release-run canceller must check that the version is already on npm, not only that it is unchanged; a never-published version (files' 403) is still a real release.
+  3. Unfixed gaps never go into public issues: auto mode caught one. Use the private findings file.
+- **Next session should start with:**
+  - §1, then the STATE top entry
+  - the lead approves the staged versions
+  - framework 0.5.9 → 0.6.0 train
+  - merge the remaining RFC PRs
+  - review and accept the ten new add-on RFCs and their package PRs
 
 ### 2026-12-23 ~03:30 IST: account A — overnight run to the lead's 04:00 deadline; framework 0.5.8 + redis 0.2.2 live; many PRs waiting on macOS runners
 - Did: architecture docs (hub#69); fixes found by the doc writers (search#9, redis#18, observability#13); docs#27 CodeQL (hub#72 + docs#34); Strata polish pass (design-strata#1); ui#19, charts#11, dashboards#15, tooling#12, design-crisp#18; eight add-ons moved to framework 0.5.8; framework#67, auth#41, hub#73 + docs#35; Releases v0.5.8 (framework) and v0.2.2 (redis).
