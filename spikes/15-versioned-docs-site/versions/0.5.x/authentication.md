@@ -115,12 +115,12 @@ The installer asks about sign-in in its **Sign-in** and **Teams** groups (see [I
 
 ## Auth kits: pick what you need, switch later
 
-Since `@strutvane/auth` 0.5.7, an **auth kit** is a named preset of the switches in `config/auth.ts`. There are four, each named after the Laravel package it plays the part of:
+Since `@strutvane/auth` 0.5.7, an **auth kit** is a named preset of the switches in `config/auth.ts`. There are four, from the smallest to the largest:
 
-- **`api`** (like Sanctum): API tokens and password sign-in, no screens.
-- **`headless`** (like Fortify): every sign-in feature as endpoints, no screens; your own front end draws them.
-- **`basic`** (like Breeze): sign-in, password reset and email verification, with screens.
-- **`full`** (like Jetstream, the default): everything in `basic`, plus two-factor, passkeys, API tokens and the browser-sessions page.
+- **`api`**: API tokens and password sign-in, no screens.
+- **`headless`**: every sign-in feature as endpoints, no screens; your own front end draws them.
+- **`basic`**: sign-in, password reset and email verification, with screens.
+- **`full`** (the default): everything in `basic`, plus two-factor, passkeys, API tokens and the browser-sessions page.
 
 A kit is a starting point, not a mode: auth only ever reads the switches, so you can still change any of them by hand afterwards.
 
@@ -725,7 +725,7 @@ No role given, so grace@my-app.test can sign in but every action is denied until
 
 ## Getting back in with `auth:recover`
 
-When nobody can sign in (the only admin lost their password and their authenticator app, or an account may be compromised), `node strut auth:recover` (since `@strutvane/auth` 0.5.7) fixes it from the server's terminal. It's meant for whoever holds the server's terminal: like Laravel's `php artisan tinker`, but guided and audited, instead of a hand-written SQL statement.
+When nobody can sign in (the only admin lost their password and their authenticator app, or an account may be compromised), `node strut auth:recover` (since `@strutvane/auth` 0.5.7) fixes it from the server's terminal. It's meant for whoever holds the server's terminal, and it's guided and audited, so nobody has to write SQL against the auth tables by hand.
 
 In a terminal, without flags, it lists the platform admins and asks what to do. With flags it does one job:
 
