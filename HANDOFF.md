@@ -135,12 +135,19 @@ Template:
 - Next session should start with: §1; check framework 0.5.1 is live (then GitHub Release v0.5.1); skeleton + create-strutvane 0.5; files once npm allows it.
 
 ### 2026-12-21 ~03:45 IST: account A — stopped by the lead ("please stop everything") at 57% weekly
-- Did: auth 0.5.6 released (the lead approved; Release v0.5.6); framework 0.5.8 merged (framework#66, replaces #63 so the secrets scan reads one clean commit); create-strutvane#27 merged (test-only); **Strata** started (decision #150): repo created, spec/plan/RFC-0028/ADR-0024 on draft hub#67, package on design-strata#1 (gate 3× 220, CI 10/10, held for the lead's visual look).
+- Did: auth 0.5.6 released (the lead approved; Release v0.5.6); framework 0.5.8 merged (framework#66, replaces #63 so the secrets scan reads one clean commit); create-strutvane#27 merged (test-only); **Strata** started (decision #156, first recorded as #150): repo created, spec/plan/RFC-0028/ADR-0024 on draft hub#67, package on design-strata#1 (gate 3× 220, CI 10/10, held for the lead's visual look).
 - Commits / branches (pushed? yes): framework main d4cbe72; auth main 077a441; create-strutvane main 60b08dc; design-strata `feat/strata-0.1` c6991bc; hub `design/strata` 600a37d, `docs/state-1221` (this PR).
 - Verified by re-running: every gate above 3× (numbers in STATE §6). | Agent-reported only: the Strata spec deviations (its NEXT.md).
 - Incident: earlier on 20 Dec the framework 0.5.8 agent committed and pushed once after identity-check failed, because it chained with `;`. Author was the personal email and gh was `vishwajitvm`, so no wrong identity was used. Agents were told again: `&&` only.
 - Left half-done: framework 0.5.8 release run was still running at the stop (no staging id yet).
 - Next session should start with: §1; framework 0.5.8 staging id → the lead approves → Release; show the lead Strata in a real browser; then framework#65.
+
+### 2026-12-28 ~12:30 IST: account A — mid-run save (run extended by the lead to 29 Dec 04:00 / 68% weekly; weekly ~32%)
+- Did: the lead approved ui 0.5.2 and create-strutvane 0.5.6/0.5.7 (live). Accepted RFC-0030, the RFC-0007 amendment, RFC-0029, RFC-0031 and the seven add-on RFCs (decisions #150–#155; #151 = CI evidence for framework merges). Resolved all 11 conflicted PRs (5 code PRs merged or merging; 6 RFC PRs mergeable, waiting for the lead). Merged the auth 0.5.7 version (auth kits + `auth:recover`), framework #69/#72/#75/#68, nine add-on feature PRs, 16 dev-only Dependabot groups, the ui 0.5.2 docs and the add-on guides (hub#85).
+- Commits / branches (pushed? yes): every merge above is on `main` of its repo; version PRs open for design-strata, api-explorer, comments, privacy, tags, backup, oauth-server, agent-tools; this hub update on `docs/state-1228`.
+- Verified by re-running: every gate number in STATE (each ×3 by the coordinator); docs 192 and 204 tests ×3. | Agent-reported only: the `fix/docs-accuracy` PRs, RFC-0029 work in progress.
+- Left half-done: framework 0.5.9 (#67, #73, #74 then the version PR; #74's secrets-scan job is red on example credentials in tests); settings 0.1.0 (table-clash refusal first); activity-log 0.1.0 (macOS); files (npm 403, trusted publisher re-created, re-run in progress).
+- Next session should start with: §1, then read the ship logs in the coordinator's scratchpad (or `gh pr view` each version PR) for staging ids; finish framework 0.5.9; settings and activity-log 0.1.0; merge the 0.1.1 text fixes after the 0.1.0 releases are live.
 
 ### 2026-12-09 ~05:20 IST: account A — stopped by the lead; dashboards + observability 0.1.0 live
 - Did:
