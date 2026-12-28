@@ -43,8 +43,8 @@ You need one for any change to:
 | [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Accepted (2026-12-28) |
 | [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Accepted (2026-12-28) |
 | [0024](0024-api-explorer.md) | `@strutvane/api-explorer` 0.1: an interactive API explorer with same-origin try-it-out | Accepted (2026-12-28) |
-| [0025](0025-social-accounts-binding.md) | Social accounts binding: `SocialAccounts` in the framework, bound by `@strutvane/auth` (acceptance D-12) | Draft |
-| [0026](0026-dev-tool-access-tokens.md) | Access tokens for developer tools: `INSPECTOR_TOKEN`, aligned with `LOG_VIEWER_TOKEN` (acceptance D-07; amends 0004 and 0012) | Draft |
+| [0025](0025-social-accounts-binding.md) | Social accounts binding: `SocialAccounts` in the framework, bound by `@strutvane/auth` (acceptance D-12) | Accepted (2026-12-28) |
+| [0026](0026-dev-tool-access-tokens.md) | Access tokens for developer tools: `INSPECTOR_TOKEN`, aligned with `LOG_VIEWER_TOKEN` (acceptance D-07; amends 0004 and 0012) | Accepted (2026-12-28) |
 | [0029](0029-framework-extension-points.md) | Framework extension points for add-ons: tenancy reads, one tenant error, redaction profiles, model catalog, database settings, process trees, private disks, tenant directory, package-table models | Accepted (2026-12-28) |
 | [0030](0030-auth-kits-optional-auth-and-recovery.md) | Auth kits (`none`/`api`/`headless`/`basic`/`full`), optional auth at install, and `node strut auth:recover` | Accepted |
 | [0031](0031-oauth-server.md) | OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`) | Accepted (2026-12-28) |

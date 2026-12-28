@@ -4,7 +4,7 @@
 - **Created:** 2026-12-08
 - **Affects:** new add-on `@strutvane/inspector` only. No framework change; the framework gaps it found are listed in §8.
 - **Blueprint:** hub `docs/21-delivery-plan.md` §4.3 (order 3: "dev recorder: requests, queries, jobs, mail"), package checklist item 12.
-- **Proposed amendment:** [RFC-0026](0026-dev-tool-access-tokens.md) (Draft) adds token access (`INSPECTOR_TOKEN`) for Docker and other non-loopback development setups to §6. Until it is accepted, §6 below is in force unchanged.
+- **Amended by:** [RFC-0026](0026-dev-tool-access-tokens.md) (Accepted 2026-12-28) adds token access (`INSPECTOR_TOKEN`) for Docker and other non-loopback development setups to §6: login and logout endpoints, a path-scoped session, the codes `inspector_token_invalid`, `inspector_login_invalid`, `inspector_rate_limited` and `inspector_csrf_failed`. §6 below describes 0.1–0.2 until the inspector minor that ships it.
 - **Related:** ADR-0022 (logging and redaction live in the framework), RFC-0003 (problem codes), RFC-0006 §12 (queue observability events), integration map §2–6.
 
 ## 1. Summary
@@ -85,8 +85,8 @@ The API is served under `path` (default `/_strutvane/inspector`) by an `http.onR
 - **The app binds a gate** (`InspectorGateToken`). `permissionGate()` admits a signed-in **platform** actor (no tenant: entries cross tenants) whom the `PermissionProvider` grants exactly `inspector.view`. Wildcard grants (`*`, `inspector.*`, `*.view`) don't count: the gate also asks for a random action on the resource and the action on a random resource, and refuses when either is allowed. Debug data is granted on purpose, not inherited from an administrator role.
 - **No gate bound:** closed, except *local mode*, which needs all of: `APP_ENV=local`; the `local` setting on (default); no trusted proxies (`TRUST_PROXY` / `config('app.trustProxy')` 0; anything else, or a value that doesn't parse, counts as trusted); none of `Forwarded`, `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `X-Real-IP`, `Via` on the request (a proxy or tunnel on the same machine connects from loopback on behalf of others); a loopback client address; and a loopback host name. The client address the framework reports is the socket peer only while no proxy is trusted, which is why trusted proxies close local mode (§8: no raw socket peer seam).
 - **Denied or failing gate:** the handler does not answer, so the app's own 404 does: a hidden inspector looks exactly like a missing path (no enumeration).
-- Only `GET` (and `HEAD`) are served; anything else is `405 inspector_method_not_allowed` for admitted callers.
-- Errors are RFC 9457 problems with lowercase `snake_case` codes from one catalog (`src/errors.ts`): `inspector_invalid_config`, `inspector_invalid_query`, `inspector_not_found`, `inspector_method_not_allowed`, `inspector_unavailable`, `inspector_internal_error`. Messages never echo request input, SQL or stack traces.
+- Only `GET` (and `HEAD`) are served; anything else is `405 inspector_method_not_allowed` for admitted callers. (RFC-0026 adds `GET/POST <path>/login`, `POST <path>/logout` and `GET <path>/api/session` for token access, with CSRF on the unsafe ones.)
+- Errors are RFC 9457 problems with lowercase `snake_case` codes from one catalog (`src/errors.ts`): `inspector_invalid_config`, `inspector_invalid_query`, `inspector_not_found`, `inspector_method_not_allowed`, `inspector_unavailable`, `inspector_internal_error`; RFC-0026 adds `inspector_token_invalid`, `inspector_login_invalid`, `inspector_rate_limited` and `inspector_csrf_failed`. Messages never echo request input, SQL or stack traces.
 
 ## 7. Connections used (integration map)
 

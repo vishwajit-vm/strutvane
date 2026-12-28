@@ -90,6 +90,7 @@ No `app/models/user.model.ts` or `app/models/tenant.model.ts` is generated: acco
 | Authorization | `roles`, `role_permissions`, `role_inherits`, `assignments`, `permission_catalog` |
 | Enterprise | `sso_connections`, `scim_tokens`, `impersonation_sessions` |
 | Audit | `audit_events` (Postgres: monthly partitions) |
+| Social sign-in (v2, [RFC-0025](rfcs/0025-social-accounts-binding.md), planned) | `auth_social_identities` (internal, always created; `provider`/`subject` binary-collated on MySQL/MariaDB), plus a nullable `provider` column on the sessions table |
 
 **Implemented today (persistent identity).** With `session.driver: 'database'` on PostgreSQL (§2.4), the identity tables are Better Auth's schema (`user`, `account`, `session`, `verification`, `organization`, `member`, `invitation`) plus `strutvane_rate_limits` for the auth rate-limit counters. The package ships them as a **package migration**, `migrations/postgres/<timestamp>_strutvane_auth_identity.sql` (declared as `"strutvane": { "migrations": "./migrations" }`, written with `IF NOT EXISTS`, so it is idempotent). `sv migrate` applies it with the app's own migrations once the app enables auth in `strutvane.config.ts` ([06 §3.4](06-package-framework.md#34-package-migrations), [17 §6.1](17-integration-map.md#61-contributions-declared-in-packagejson-loaded-by-the-cli)), so no separate auth step is needed.
 
@@ -196,7 +197,7 @@ The persistent engine fails the boot, with the fix in the message, when `better-
   - Configurable policy: length, breached-password check via the HIBP k-anonymity API (opt-in).
   - Email verification and password reset with single-use, hashed, expiring tokens.
 - **Passwordless:** magic links / OTP.
-- **Social / OIDC:** OAuth 2.0 / OIDC (Google, Microsoft, GitHub, Apple, generic OIDC). Account linking with verified-email rules. *In v2 this is the separate add-on `@strutvane/social-login`; auth provides the `SocialAccounts` binding it needs ([RFC-0025](rfcs/0025-social-accounts-binding.md), Draft).*
+- **Social / OIDC:** OAuth 2.0 / OIDC (Google, Microsoft, GitHub, Apple, generic OIDC). Account linking with verified-email rules. *In v2 this is the separate add-on `@strutvane/social-login`; auth provides the `SocialAccounts` binding it needs ([RFC-0025](rfcs/0025-social-accounts-binding.md), Accepted; planned).*
 - **MFA:** TOTP, WebAuthn passkeys and recovery codes. Enforceable per tenant or per role; step-up auth for sensitive actions (`requireRecentAuth(5m)`).
 - **Cookie sessions** (DB or Valkey):
   - httpOnly + Secure + SameSite=Lax cookies.
@@ -541,6 +542,7 @@ sv auth:sso:add --tenant acme --type saml|oidc --metadata-url …
 sv auth:migrate                       # standalone mode only
 sv tenant:list | tenant:suspend | tenant:export | tenant:delete | tenant:migrate
 sv audit:verify [--tenant] · sv audit:prune --before 2025-01-01
+sv auth:social:unlink <user> <provider>   # planned (RFC-0025 §5.5): operator unlink, audited; counts no linked identity as a way in
 ```
 
 **Implemented today:** `auth:user:create`, `tenant:create`, `tenant:member:add` and `auth:migration` (package.json `strutvane.commands`); the other commands are planned.

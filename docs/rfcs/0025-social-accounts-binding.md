@@ -1,6 +1,6 @@
 # RFC-0025: Social accounts binding: `SocialAccounts` in the framework, bound by `@strutvane/auth`
 
-- **Status:** Draft (revised 2026-12-15 after a security review; the review's findings are folded into §3, §5 and §6)
+- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #158). Revised 2026-12-15 after a security review and 2026-12-28 after an architecture review (changelog at the end)
 - **Created:** 2026-12-15
 - **Affects:** `@strutvane/framework` (a new contract in `/contracts` and a new token in `/core`), `@strutvane/auth` (binds the token, owns a new table, and accepts a `social` first factor), `@strutvane/social-login` (imports the contract instead of defining it, and gains unlinking), the skeleton and create-strutvane (end-to-end tests only)
 - **Amends:** [RFC-0001](0001-contracts-v0.md) (one more contract, additive) and the [integration map](../17-integration-map.md) §3 (a token row) and §5 (event rows)
@@ -46,7 +46,12 @@ export interface SocialIdentity {
 
 export interface SocialUserRef { readonly id: string }
 
-/** The user signed in on this request. `null` for guests, pending 2FA sign-ins AND impersonation. */
+/**
+ * The user signed in on this request. Defined positively: non-null ONLY for a request carrying an active
+ * browser session cookie of the identity system that is fully signed in (not pending 2FA) and is not an
+ * impersonation. Every other actor (guests, pending 2FA, impersonation, personal access tokens, OAuth
+ * bearer tokens such as @strutvane/oauth-server's, any future actor source) gets null.
+ */
 export interface SocialCurrentUser {
   readonly id: string
   /** When this user last proved who they are (sign-in, password or passkey confirmation), epoch ms. */
@@ -84,7 +89,8 @@ export interface SocialAccounts {
   /** Contract version. social-login refuses a binding whose version it does not know (fail closed). */
   readonly version: 1
   findByIdentity(identity: SocialIdentity): Promise<SocialUserRef | undefined>
-  /** Exact match on the identity system's canonical email form (trim, NFC, lower case). */
+  /** Exact match on the identity system's canonical email form (trim, NFC, lower case). The binding canonicalises
+   *  the argument itself, so callers pass the email as the provider reported it and keep no copy of the rule. */
   findByEmail(email: string): Promise<SocialUserRef | undefined>
   currentUser(request: Request): Promise<SocialCurrentUser | null>
   /** Create the user AND link the identity in one transaction: never a user without its identity. */
@@ -106,7 +112,7 @@ Changes from social-login's current contract (`src/accounts.ts`):
 - The `version` member is new.
 - `createUser` returns an explicit result instead of `undefined`, so "registration closed in auth" is no longer confused with "email taken". It also takes the identity and links it in the same transaction. Today social-login calls `createUser` and then `link`; if `link` failed in between, a password-less account without its identity would be left over, and its owner would only ever see `social_account_exists`.
 - `unlink` and `listIdentities` are new.
-- `currentUser` must return `null` while an administrator impersonates someone. Otherwise the administrator could link their own Google account to the user they are impersonating.
+- `currentUser` is defined positively (only a full, non-impersonated browser session of the identity system counts), so actor sources added later, such as OAuth bearer tokens (RFC-0031 `oauth.bearer`), are `null` without a change here. In particular it is `null` while an administrator impersonates someone; otherwise the administrator could link their own Google account to the user they are impersonating.
 - The prefixed names are new.
 
 ### 2. The token (`@strutvane/framework/core`, `core/tokens.ts`)
@@ -122,20 +128,20 @@ The framework binds nothing to this token and has no code that calls it. It only
 
 Auth's provider binds `SocialAccountsToken` in `register()` whenever auth is installed. There is no feature switch, for three reasons:
 
-- The binding adds no route and no network surface. It is a capability for in-process code: whatever resolves the token can call `signIn({ userId })` and start a session for any user. Today the only such code is social-login, and every policy decision stays in auth's and social-login's own config. That is not "inert", which is why open question 1 (a `features.social` switch, off by default) is a real option.
+- The binding adds no route and no network surface. It is a capability for in-process code: whatever resolves the token can call `signIn({ userId })` and start a session for any user. Today the only such code is social-login, and every policy decision stays in auth's and social-login's own config. That is not "inert"; open question 1 weighed a `features.social` switch and decided against it (code running in the process is already trusted), with `doctor` reporting the binding.
 - Install order then never matters (ecosystem rule 3). Neither installer needs to know the other by name, so there is no `enhances` row and no edit of the other package's config.
-- An app that wants its own adapter binds the token in its own provider, which registers after package providers and replaces auth's binding *(unverified: confirm the container's rebind behaviour in framework 0.5; if rebinding throws, auth binds only when the token is unbound at the end of `register()`)*.
+- An app that wants its own adapter binds the token in its own provider, which registers after package providers and replaces auth's binding. The framework container refuses a rebind only after the token has been resolved (checked in framework 0.5 `container.ts`), and auth never resolves `SocialAccountsToken` itself, so an app provider may always rebind it.
 
 Auth's implementation:
 
 | Method | Behaviour |
 |---|---|
-| `findByIdentity` | `SELECT user_id FROM auth_social_identities WHERE provider = ? AND subject = ?`. Updates `last_used_at` on sign-in only, never on lookup |
-| `findByEmail` | Auth's own canonical-email lookup (`src/engine/password/email.ts`). social-login's parity test (`test/email-parity.test.ts`) keeps the two rules identical |
+| `findByIdentity` | `SELECT user_id FROM auth_social_identities WHERE provider = ? AND subject = ?`, an exact, case-sensitive comparison on every engine (§6: binary collation on MySQL/MariaDB, because provider subjects are case-sensitive). Updates `last_used_at` on sign-in only, never on lookup |
+| `findByEmail` | Auth canonicalises the argument with its own rule (`src/engine/password/email.ts`) and looks it up. social-login passes the provider's email unchanged and drops its own copy of the rule and its parity test (one rule, in one place) |
 | `currentUser` | Auth's session actor with `authenticatedAt` (last sign-in or confirmation). `null` for guests, pending two-factor sessions, impersonation sessions and bearer-token requests (a personal access token is not a browser sign-in) |
 | `createUser` | `registration_closed` unless auth's `features.registration` is on. Otherwise, in **one transaction**, inserts a user with `password = NULL` and `email_verified_at = now` (the provider verified the address), applying auth's email rules, and the identity row. A unique-email violation gives `email_taken`; a `(provider, subject)` violation rolls the user back too and gives `email_taken` as well, because a concurrent callback won. Emits `auth.user.registered` with `method: 'social'` |
 | `link` | `INSERT … (provider, subject, user_id, email, created_at)`. The unique `(provider, subject)` decides: a violation reads the owner back and gives `already_linked` (same user) or `conflict` (another user). Emits `auth.social.linked`, and auth **mails the owner** ("a sign-in method was added") the same way it mails credential changes today |
-| `unlink` | Deletes the row only if the user keeps **another way to sign in that works now**: a password while `features.password` is on, a passkey while passkeys are on, email-link sign-in while it is on, or another linked identity whose provider social-login still has configured (unknown to auth, so another identity counts only when social-login says so in the call; §4). Otherwise `last_sign_in_method`. The check and the delete run in one transaction, with the user's row locked (`SELECT … FOR UPDATE` where the database supports it; SQLite's single writer serialises it). Emits `auth.social.unlinked` |
+| `unlink` | Deletes the row only if the user keeps **another way to sign in that works now**: a password while `features.password` is on, a passkey while passkeys are on, email-link sign-in while it is on, or another linked identity whose provider social-login still has configured (unknown to auth, so another identity counts only when social-login says so in the call; §4). Otherwise `last_sign_in_method`. **Fail closed on the auth side:** any auth check that has no caller-supplied `usableProviders` (the operator command `auth:social:unlink`, RFC-0030's `auth:kit:apply` and `auth:recover` "no way in" rule) counts **no** linked identity as a way in, so it can refuse more often, never less. The check and the delete run in one transaction, with the user's row locked (`SELECT … FOR UPDATE` where the database supports it; SQLite's single writer serialises it). Emits `auth.social.unlinked` |
 | `listIdentities` | The user's rows, without subjects for other users and without tokens (none are stored) |
 | `signIn` | Loads the user, refuses one that no longer exists (deleted between the lookup and the sign-in: `social_sign_in_refused`), then calls `completeFirstFactor(deps, req, user, 'social', false)`. That function already starts a pending two-factor session (answered with `redirectTo` to the challenge) or a fresh active session (a new id, never one presented on the request), checks trusted devices, and emits `login`. Before that, `signIn` applies the rule password sign-in applies: with `features.emailVerification` on and the user's address unverified (for example after an email change), it answers `redirectTo` the verify-email page and starts nothing. Auth has no "disabled user" state today; if it gains one, this same path refuses it for every first factor at once. `LoginMethod` gains `'social'`, and the `login` event gains an optional `provider`. The pending two-factor session stores the provider too (a nullable column on auth's sessions table), so the `login` event emitted after the challenge still names it |
 
@@ -147,7 +153,7 @@ Auth's implementation:
 - It resolves the token **per request**, as it does today (`accounts: () => …`), so provider order does not matter. It refuses a binding whose `version` is not `1`: 503 `social_accounts_unavailable`, plus one boot warning naming the version it found.
 - The account rules in `src/accounts/resolve.ts` stay as they are (§5), with one change: a sign-up calls `createUser` with the identity instead of `createUser` and then `link`. New: unlinking (§5.4) and a `GET {path}/identities` JSON endpoint for a "connected accounts" screen. That endpoint is same-origin only, needs a signed-in user, and returns only that user's identities.
 - Its boot warning and installer hint change. With a binding there is no warning. Without one: "install `@strutvane/auth` (it binds SocialAccountsToken), or bind your own adapter (README)".
-- Its peer and `strutvane.compat` ranges start at the framework minor that ships this RFC (expected 0.6 *(unverified)*), because the token lives there.
+- Its peer and `strutvane.compat` ranges start at the framework minor that ships this RFC (planned: 0.6), because the token lives there.
 
 **No add-on imports another:** social-login knows only the framework contract, and auth knows only the framework contract. Neither package names the other anywhere, not even in an installer.
 
@@ -170,7 +176,7 @@ These rules are already implemented in social-login (`resolve.ts`) and are resta
    - a user with 2FA always gets the challenge (a trusted-device cookie for *that* user is the only exception, as for passwords);
    - the session id is always new (no session fixation);
    - a deleted user gets nothing (and a disabled one too, once auth has that state).
-7. **Password-less users.** A social sign-up has no password. Password sign-in for such a user fails like a wrong password, in constant time. "Forgot password" works and sets one, because the reset email proves the address, which is how such a user adds a second method.
+7. **Password-less users.** A social sign-up has no password. Password sign-in for such a user fails like a wrong password, in constant time. To **add** a second method, a signed-in user sets a first password (or adds a passkey) from their account, inside the re-authentication window; this keeps their links, like changing a password while signed in. "Forgot password" also works and sets one, because the reset email proves the address, but it is a recovery path: like every reset it removes the user's links (§5.11), so it swaps the method rather than adding one, and the mail says so.
 8. **Deleting a user deletes their links, explicitly.** Auth's tables keep `user_id` as text (`src/user-deletion.ts`: only `user_roles` can carry a foreign key to `users`), so there is **no** `ON DELETE CASCADE`. `auth_social_identities` joins `TEXT_KEYED` in `deleteUserAuthRows` and `system.forgetUser`. Why this matters: SQLite and MySQL can reuse a deleted user's integer id, and a leftover link would sign its old owner into the new account. A regression test deletes a user, creates one with the same id, and proves the old identity signs nobody in.
 9. **Tenancy.** Links belong to the user, not to a team: users are platform-level in auth, and a social sign-in picks the current team exactly like a password sign-in. Per-team SAML/OIDC is `@strutvane/sso`, not this contract.
 10. **Audit.** Auth emits `auth.social.linked`, `auth.social.unlinked` and `login` with `method: 'social'`. social-login emits nothing of its own, and its logs carry the provider and outcome code only: never the subject, email, code, state or tokens.
@@ -181,7 +187,8 @@ These rules are already implemented in social-login (`resolve.ts`) and are resta
 | Table | Owner | Shipped as |
 |---|---|---|
 | `users` | the app (skeleton `create_users_table`); `password` is already nullable ("users created by email-link sign-in or an invitation have no password yet") | unchanged |
-| `auth_social_identities` (`id`, `user_id` text, like auth's other tables (no foreign key: deletion is explicit, §5.8), `provider` varchar(32), `subject` varchar(255), `email` varchar(254) null, `created_at`, `last_used_at` null; **unique** `(provider, subject)`, index `user_id`) | `@strutvane/auth` | a new file in `AUTH_MIGRATIONS` (copied by `node strut auth:migration` / the installer, run by `node strut migrate`, undone by `migrate:rollback`). It is **always** created, whether or not social-login is installed: an empty table costs nothing, and a migration set that depends on another package being present would drift when it is added or removed. The table is internal (`{ internal: true }`), so it never becomes a CRUD resource, manifest entry or screen |
+| `auth_social_identities` (`id`, `user_id` text, like auth's other tables (no foreign key: deletion is explicit, §5.8), `provider` varchar(32), `subject` varchar(255) (both with a **binary collation** on MySQL/MariaDB, `utf8mb4_bin`, so the unique key and lookups are case- and accent-sensitive like the subjects themselves; PostgreSQL and SQLite compare text exactly already), `email` varchar(254) null, `created_at`, `last_used_at` null; **unique** `(provider, subject)`, index `user_id`) | `@strutvane/auth` | a new file in `AUTH_MIGRATIONS` (copied by `node strut auth:migration` / the installer, run by `node strut migrate`, undone by `migrate:rollback`). It is **always** created, whether or not social-login is installed: an empty table costs nothing, and a migration set that depends on another package being present would drift when it is added or removed. The table is internal (`{ internal: true }`), so it never becomes a CRUD resource, manifest entry or screen |
+| auth's sessions table: a nullable `provider` varchar(32) column (§3, so the `login` event after a 2FA challenge still names the provider) | `@strutvane/auth` | the same new migration file: `up` adds the column, `down` drops it (SQLite: the framework's table rebuild); existing rows stay `NULL` |
 | flow state (state, nonce, PKCE verifier) | `@strutvane/social-login` | the framework cache, as today; no table |
 
 social-login ships **no migration**.
@@ -197,9 +204,9 @@ social-login ships **no migration**.
 | Repo | Tests |
 |---|---|
 | **framework** | Type-level tests: `version` must be the literal `1`; `emailVerified` only accepts `true`; the result unions are exhaustive (`switch` with `never`). The token is the same object through `/core` and the root export. `/contracts` stays free of runtime code (existing check). The integration-map row exists (hub check) |
-| **auth** | Against **real** SQLite, PostgreSQL and MySQL/MariaDB (no SQL mocks): the migration up/down/rollback and the internal flag (no API, manifest or screen); `link` racing `link` for the same `(provider, subject)` from N parallel calls gives exactly one `linked` and the rest `already_linked`/`conflict`; `createUser` racing on one email; `createUser` rolls the user back when its identity insert loses a race; `unlink` racing `unlink` on a user's last two methods leaves one; `last_sign_in_method` for each combination of password, passkey, email-link and identities, with features switched off and providers no longer usable; user deletion removes the links, and a reused integer id inherits nothing; every credential-revoking path removes the links and lists them in the mail; `signIn` for an unverified address with verification on starts nothing. Sessions: `signIn` for a 2FA user returns `redirectTo` to the challenge and **no** active session; the session id differs from any presented cookie; a user deleted between lookup and sign-in is refused; `currentUser` is `null` for guests, pending 2FA, impersonation and bearer requests; `createUser` respects `features.registration`; password sign-in for a password-less user fails in constant time (the existing timing test); events are emitted. A shared conformance suite (below) passes |
-| **social-login** | Imports switched; the deprecated re-export is the framework's token (identity test); version ≠ 1 fails closed with one warning; unlink route (signed-in, re-auth window, Origin/CSRF, last method, not linked) and the identities endpoint (same-origin, own identities only); the existing attack suites keep passing against `memorySocialAccounts()`, updated to contract v1 and itself run through the conformance suite |
-| **conformance suite** | A reusable `describeSocialAccounts(make)` that any binding (auth's, the memory one, an app's own) can run: atomicity, idempotence, the `null` rules of `currentUser`, last-method protection. It is proposed for the framework's testing helpers *(unverified: no `/testing` subpath is assumed; if there is none, it ships in social-login's `./testing`, which auth may then use only as a **dev** dependency, never at runtime)* |
+| **auth** | Against **real** SQLite, PostgreSQL and MySQL/MariaDB (no SQL mocks): the migration up/down/rollback (both the table and the sessions `provider` column) and the internal flag (no API, manifest or screen); two subjects that differ only by letter case are two identities on every engine; `link` racing `link` for the same `(provider, subject)` from N parallel calls gives exactly one `linked` and the rest `already_linked`/`conflict`; `createUser` racing on one email; `createUser` rolls the user back when its identity insert loses a race; `unlink` racing `unlink` on a user's last two methods leaves one; `last_sign_in_method` for each combination of password, passkey, email-link and identities, with features switched off and providers no longer usable; user deletion removes the links, and a reused integer id inherits nothing; every credential-revoking path removes the links and lists them in the mail; setting a first password while signed in keeps them; `auth:social:unlink`, `auth:kit:apply` and `auth:recover` count no identity as a way in; `signIn` for an unverified address with verification on starts nothing. Sessions: `signIn` for a 2FA user returns `redirectTo` to the challenge and **no** active session; the session id differs from any presented cookie; a user deleted between lookup and sign-in is refused; `currentUser` is `null` for guests, pending 2FA, impersonation, personal access tokens and OAuth bearer actors; `createUser` respects `features.registration`; password sign-in for a password-less user fails in constant time (the existing timing test); events are emitted. A shared conformance suite (below) passes |
+| **social-login** | Imports switched; its email canonicalisation and parity test removed (the binding canonicalises); the deprecated re-export is the framework's token (identity test); version ≠ 1 fails closed with one warning; unlink route (signed-in, re-auth window, Origin/CSRF, last method, not linked) and the identities endpoint (same-origin, own identities only); the existing attack suites keep passing against `memorySocialAccounts()`, updated to contract v1 and itself run through the conformance suite |
+| **conformance suite** | A reusable `describeSocialAccounts(make)` that any binding (auth's, the memory one, an app's own) can run: atomicity, idempotence, the `null` rules of `currentUser`, last-method protection. It ships in **`@strutvane/framework/testing`** (the subpath exists), so every binding imports it from the framework and no add-on imports another, not even in tests |
 | **skeleton / create-strutvane** | End to end with a fake OIDC provider (social-login's `createFakeOidcProvider`): `--social github` plus auth gives a working sign-in; a 2FA user lands on the challenge; link then unlink from a signed-in session; the Ready box no longer says "nothing is bound" |
 | **hub** | The integration map rows in this PR |
 
@@ -215,12 +222,23 @@ social-login ships **no migration**.
 1. **social-login binds a default adapter over auth's tables.** Rejected: it would import or duplicate auth's internals, and it would start sessions outside auth, skipping 2FA and session rotation. That is the bug class this RFC exists to remove.
 2. **Auth ships social sign-in itself** (`docs/07-package-auth.md` lists "Social / OIDC" under auth, from v1). Rejected by the v2 package split: social-login is its own add-on, as Socialite is in Laravel, and auth stays the identity core.
 3. **An installer `enhances` row that writes glue code into the app.** Rejected: owned glue code over another package's internals rots with every auth release, and the installer would have to name auth, which goes against rule 3.
-4. **Auth binds only when a `features.social` switch is on.** This is a reasonable alternative (see the open questions). Not chosen in this draft because the binding adds no route and only in-process code can use it (§3), and a switch would bring back install-order effects and one more thing to forget. The security review leans the other way (deny by default); the lead decides (open question 1).
+4. **Auth binds only when a `features.social` switch is on.** This is a reasonable alternative (see the open questions). Not chosen in this draft because the binding adds no route and only in-process code can use it (§3), and a switch would bring back install-order effects and one more thing to forget. The security review leaned the other way (deny by default); decided at acceptance: no switch, `doctor` reports the binding (open question 1).
 5. **Link by verified email automatically** (as some SaaS products do). Rejected: this is the pre-account-takeover described in §5.2.
 
-## Open questions
+## Open questions (answered 2026-12-28)
 
-1. Should auth's binding sit behind `features.social`, off by default? For: deny by default, since the binding lets in-process code start sessions (§3). Against: one more switch to turn on after `add social-login`, which only auth's installer could write (social-login must not edit auth's config). If chosen, auth's installer asks it and `doctor` names it when social-login finds no binding.
-2. Should unlinking end that user's other sessions by default, or only emit the event (proposed: event only, as Fortify does)?
-3. Where should the conformance suite live (framework testing helpers or social-login `./testing`)? See §8.
-4. Should `listIdentities` show a provider's display email (`email`) to the user? It is useful for telling two Google accounts apart, and the value is only shown back to the same signed-in user.
+Answered on 2026-12-28 by the coordinator on the project lead's delegation ("wherever you need my permission … I approve"), taking the RFC's own proposal where it had one (decision #158).
+
+1. Should auth's binding sit behind `features.social`, off by default?
+   - **Decision: no switch** (this RFC's choice in §3 and Alternatives 4); `node strut doctor` reports whether `SocialAccountsToken` is bound and by whom. Why: the binding adds no route or network surface, code running in the process is already trusted with everything the app can do, and a switch only auth's installer could write would bring install order back (ecosystem rule 3).
+2. Should unlinking end that user's other sessions by default?
+   - **Decision: event only** (`auth.social.unlinked`), as Fortify does; an app can end sessions in a listener. Why: unlinking needs a fresh same-user sign-in, and the credential-revoking paths (§5.11) already handle the takeover case.
+3. Where should the conformance suite live?
+   - **Decision: `@strutvane/framework/testing`** (§8). Why: the subpath exists, and it keeps add-ons from importing each other even as dev dependencies.
+4. Should `listIdentities` show a provider's display email?
+   - **Decision: yes, only to the same signed-in user** (the identities endpoint returns only the caller's own rows), never in logs or events. Why: it tells two accounts at one provider apart, and it is the user's own data.
+
+## Changelog
+
+- 2026-12-15: draft, revised after a security review.
+- 2026-12-28: **accepted** on the project lead's delegation (decision #158) after an architecture review: binary collation for `provider`/`subject` on MySQL/MariaDB; the sessions `provider` column added to §6 and §8; a signed-in "set first password" path that keeps links (forgot-password still revokes); auth-side checks without `usableProviders` count no identity (fail closed, also for RFC-0030's commands); `currentUser` defined positively; the conformance suite in `@strutvane/framework/testing` and email canonicalisation in the binding only; the rebind note resolved; open questions answered.
