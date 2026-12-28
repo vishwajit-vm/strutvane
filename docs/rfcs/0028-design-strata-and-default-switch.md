@@ -1,9 +1,9 @@
 # RFC-0028: `@strutvane/design-strata` and the switch of the default design
 
-- **Status:** Draft
+- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #156)
 - **Created:** 2026-12-21
 - **Affects:** new package `@strutvane/design-strata`; `create-strutvane` (design question and `--yes` default); skeleton (`skeleton.json`, template); framework (`node strut design:use`); strutvane-docs (theme). Optional, separate proposals for `@strutvane/ui` in §5.
-- **Related:** [ADR-0024](../adr/0024-strata-becomes-the-default-design.md) (Proposed), the spec [docs/designs/strata.md](../designs/strata.md), the plan [docs/designs/strata-plan.md](../designs/strata-plan.md), blueprint [18 §5.1](../18-v2-blueprint.md), decisions #31 and #129 (`spikes/CONSISTENCY-2026-11-15.md`), ui `docs/design-contract.md`.
+- **Related:** [ADR-0024](../adr/0024-strata-becomes-the-default-design.md) (Accepted), the spec [docs/designs/strata.md](../designs/strata.md), the plan [docs/designs/strata-plan.md](../designs/strata-plan.md), blueprint [18 §5.1](../18-v2-blueprint.md), decisions #31 and #129 (`spikes/CONSISTENCY-2026-11-15.md`), ui `docs/design-contract.md`.
 
 Facts about current code were read on 2026-12-21 from: ui `origin/main` 1214046 (0.5.0), design-crisp `origin/main` 5a7891e (0.5.0), design-vivid `origin/main` 6038531, create-strutvane `origin/main` 60b08dc, skeleton `origin/main` 6ce501a, strutvane-docs `origin/main` 36c7453, framework `origin/main` (`src/console/commands/design.ts`).
 
@@ -42,26 +42,30 @@ createStrata({ icons?, flourish?: 'none' | 'blocks', tilt?: boolean })  // fails
 
 package.json `strutvane` block: `{ kind: 'design', id: 'strata', displayName: 'Strata', description: 'Bold, clear and clean: ink outlines and paper layers (recommended).', category: 'design', tags, compat: '^0.5.0', docs }`. Peer dependencies `@strutvane/ui ^0.5.0`, `react ^19.2.0`.
 
-**Connections.** None new. Strata attaches to ui exactly as Crisp and Vivid do: an app passes `strata` to `<DesignProvider design>`; Strata imports only types and `defineDesign` from `@strutvane/ui/design`. (The ecosystem file still marks "how design packages attach to ui" as unsettled; this RFC does not change that, and the integration map needs a row for it in a separate change.)
+**Connections.** None new. Strata attaches to ui exactly as Crisp and Vivid do: an app passes `strata` to `<DesignProvider design>`; Strata imports only types and `defineDesign` from `@strutvane/ui/design`. This is the one add-on-to-add-on dependency the ecosystem allows: a design depends on `@strutvane/ui` as a peer + dev dependency and imports only `@strutvane/ui/design`; ui never imports a design. It is recorded in [docs/17 §1](../17-integration-map.md) by this RFC (the ecosystem file's "not settled yet" note changes in strutvane-tooling).
 
 **No ui change is needed.** Strata gets its pastels from the chart palette (`--sv-chart-2` … `-7`) and its outline, slab and display colours from per-theme `--strata-*` variables that point at roles (spec §2.6, §3.6). Every colour on screen still comes from a contrast-checked token.
 
 **Contrast.** Every pair the kit checks passes at all 24 brand hues in both themes; Strata adds 18 pairs of its own, tested in its own suite (spec §3.5). Notably: button text on orange is **ink** (white on the portfolio's `#ff5b1f` is 3.1:1 and fails AA).
 
-**Versioning.** First release `0.5.0`, in step with the core train's 0.5 line *(open question 2)*.
+**Versioning.** First release `0.5.0`, in step with the core train's 0.5 line (spec §15.1 answer 2). Strata's peer range `@strutvane/ui ^0.5.0` excludes ui 0.6, so **Strata releases in the same train as ui 0.6** (a 0.6.0 of Strata with `^0.6.0`); the default design must never block or lag the ui train.
 
 ## 4. The default switch
 
-After ADR-0024 is accepted and Strata is on npm:
+After Strata is on npm (ADR-0024's precondition):
 
 | Where | Change |
 |---|---|
-| create-strutvane `src/options.ts` | `DESIGNS = [strata, crisp, vivid]`; the first entry is the default, so `--yes` picks Strata; labels in spec §13 |
+| create-strutvane `src/options.ts` | `DESIGNS = [strata, crisp, vivid]` and an explicit `DEFAULT_DESIGN = 'strata'` (the default is a named field, not "the first entry", so reordering the list can never change it silently); `--yes` picks Strata; labels in spec §13 |
 | create-strutvane `src/version.ts`, `src/data/catalogue.json` | Strata in the core-train lists and the catalogue; Crisp's description loses "(default)" |
 | skeleton `skeleton.json` | `design.values: ["strata", "crisp", "vivid"]`, `default: "strata"`, the `DESIGN_PACKAGE` map, the package entry |
 | skeleton `template/` | default dependency `@strutvane/design-strata`; the `config/ui.ts` comment lists `<strata|crisp|vivid>` |
 | framework `design:use` | `DESIGNS = ['strata', 'crisp', 'vivid']` |
 | strutvane-docs | theme from `@strutvane/design-strata/tokens.css` (spec §12) |
+
+**Release order (a gate, not only acceptance).** design-strata is published first; the skeleton's `@strutvane/design-strata` range must resolve on npm before the skeleton is re-vendored; and **create-strutvane may not release** the switch until the installer e2e from npm (`npm create strutvane@latest app -- --yes`, plan E4) passes against the published packages. Without this order, `--yes` would produce an app whose default dependency does not install.
+
+**Known exception: hard-coded design lists.** The three lists above (installer `DESIGNS`, skeleton `DESIGN_PACKAGE`, framework `design:use`) name packages, which blueprint 18 §3.3 says nothing should do. They predate this RFC (Crisp and Vivid are already listed); Strata extends them rather than introducing the pattern. Today each list is also an **install allowlist**: `design:use` installs only a name it knows. The follow-up derives the lists from catalogue entries with `strutvane.kind: 'design'`, and the derived list is still checked against the catalogue and fails closed, so `design:use` can never install an arbitrary package name. Tracked in [strutvane-framework#83](https://github.com/vishwajit-vm/strutvane-framework/issues/83).
 
 ## 5. Compatibility and migration
 
@@ -82,7 +86,7 @@ After ADR-0024 is accepted and Strata is on npm:
 
 ### 6.3 Accent boundary rule for outlined designs
 
-Today `accent` must reach 3:1 on `surface` at every hue (WCAG 1.4.11 for a fill that is a control's only boundary). Strata's buttons always have a 2 px outline, so the fill is not the boundary. A design could declare `accentIsBoundary: false`, and the kit would then require the outline token instead. This would let Strata rest at the exact portfolio orange. Needs care: the kit must then prove the outline exists on every accent-filled control.
+**Not pursued** (2026-12-28): the resting orange was accepted (spec §15.1 answer 1), and the contract's all-hue 3:1 rule stays, which is the safer accessibility default. Kept here as a record. Today `accent` must reach 3:1 on `surface` at every hue (WCAG 1.4.11 for a fill that is a control's only boundary). Strata's buttons always have a 2 px outline, so the fill is not the boundary. A design could declare `accentIsBoundary: false`, and the kit would then require the outline token instead. This would let Strata rest at the exact portfolio orange. Needs care: the kit must then prove the outline exists on every accent-filled control.
 
 ### 6.4 A motion check
 
@@ -97,6 +101,19 @@ The kit checks that a stylesheet with `animation`/`transition` also contains a `
 | Make Strata a theme of Crisp (`--brand-hue` + overrides) | the four public tokens can't express outlines, slabs, fonts or motion |
 | Wait for §6.1 before building | delays the work; Strata is complete without it |
 
-## 8. Open questions
+## 8. Open questions (answered)
 
-The spec's §15 lists them (resting orange, version number, Crisp's place in the list, docs outlines, docs default theme, the flourish in new apps, visual-regression tooling).
+The spec's §15 listed seven questions; all are answered in spec §15.1 (decision #156) and confirmed at acceptance on 2026-12-28:
+
+1. **Resting orange.** Decision: rest `#d8582e`, hover `#ff5b1f`; §6.3 is not pursued. Why: the contract's all-hue 3:1 rule is the secure-by-default accessibility choice, and the lead accepted the trade.
+2. **First version.** Decision: `0.5.0`, with the core train, and the next line with ui 0.6. Why: designs release with ui.
+3. **Crisp after the switch.** Decision: stays in the installer list as the "dense data" choice. Why: existing users chose it for that; the lead said yes.
+4. **Docs dark outlines.** Decision: chalk `#ada596`. Why: one token source for the docs and the admin.
+5. **Docs default theme.** Decision: follow the reader's `prefers-color-scheme`, keep the switch; light and dark equally finished. Why: the lead asked for both.
+6. **Blocks flourish.** Decision: opt-in, off by default. Why: decoration never ships by default; it costs bundle and motion.
+7. **Visual regression.** Decision: no new heavy tooling (no Playwright); use what Crisp and ui use, or the local Edge headless. Why: browser downloads and install scripts conflict with `strict-allow-scripts`.
+
+## Changelog
+
+- 2026-12-21: draft (with ADR-0024, the spec and the plan).
+- 2026-12-28: accepted on the project lead's delegation after an architecture review. Changes: the design→ui dependency recorded in docs/17 §1; the release order made a gate; an explicit default field; the hard-coded design lists recorded as a known exception with a fail-closed follow-up; the ui 0.6 train rule; §6.3 marked not pursued; §8 answered.

@@ -211,7 +211,7 @@ TSDoc on every export: what, why, an example. `createStrata` validation: unknown
 ### 3.2 Three decisions you must understand
 
 1. **Ink text on orange, never white.** White on `#ff5b1f` is only 3.1:1: it fails WCAG AA for normal text. Ink on orange is 5.98:1. So every orange button carries ink text. This also looks bolder.
-2. **The resting button is a slightly deeper orange.** The contract needs the accent to reach 3:1 against the card surface **at every brand hue**, not only at orange. The portfolio's `#ff5b1f` (L 0.6835) fails that at teal hues (2.28:1). Strata's `accent` is `oklch(0.62 0.17 h)`, which is `#d8582e` at hue 38 and passes every hue (worst 3.05:1). The **exact portfolio orange** is `accentHover`, so a button lights up to `#ff5b1f` while it lifts. That keeps the portfolio's colour on screen exactly when the eye is on it. (Open question 1 asks the lead whether this trade is acceptable.)
+2. **The resting button is a slightly deeper orange.** The contract needs the accent to reach 3:1 against the card surface **at every brand hue**, not only at orange. The portfolio's `#ff5b1f` (L 0.6835) fails that at teal hues (2.28:1). Strata's `accent` is `oklch(0.62 0.17 h)`, which is `#d8582e` at hue 38 and passes every hue (worst 3.05:1). The **exact portfolio orange** is `accentHover`, so a button lights up to `#ff5b1f` while it lifts. That keeps the portfolio's colour on screen exactly when the eye is on it. (The lead accepted this trade: §15.1 answer 1.)
 3. **Orange text is darker than orange fills.** `#ff5b1f` on cream is 2.71:1, which fails even the 3:1 large-text rule. So orange *words* (links, the highlighted word in a headline) use `accentText` (`#a13a16` at hue 38, 5.85:1 on cream) in light, and the bright orange only in dark (5.98:1 on the ink page).
 
 ### 3.3 Dark mode ("ink paper")
@@ -902,11 +902,11 @@ Appearance follows `config/ui.ts` `appearance` (`system` by default) and the use
 
 1. **One source.** Strata's build writes `dist/tokens.css` (`@strutvane/design-strata/tokens.css`): every Strata colour, shadow, radius, font stack and motion token as plain `--strata-*` custom properties, for `:root` (light) and `:root[data-theme='dark']` (dark), generated from `src/tokens.ts` and `src/motion.ts` by `scripts/build-tokens-css.mjs`. (This file contains literals; it is a build output, not `design.stylesheet`, so the kit's scan doesn't apply. Test that it equals the tokens.)
 2. **Docs maps Starlight onto it.** strutvane-docs adds `@strutvane/design-strata` as a dev dependency, imports `tokens.css`, and rewrites the top of `docs.css` so `--sl-color-*`, `--docs-*` and `--pf-*` point at `--strata-*`. The layout stays as it is.
-3. **Align the differences:** outlines 1.6 px → 2 px; radius 18 px → 22 px (cards) and 11 px (small); mono JetBrains Mono → Geist Mono; dark slab `#000` → graphite; dark outline `#d9d1c2` → chalk `#ada596` *(or keep docs' brighter outline if the lead prefers it on long-reading pages: open question 4)*; focus ring as §9.2; motion tokens and the reduced-motion block from §7.5.
+3. **Align the differences:** outlines 1.6 px → 2 px; radius 18 px → 22 px (cards) and 11 px (small); mono JetBrains Mono → Geist Mono; dark slab `#000` → graphite; dark outline `#d9d1c2` → chalk `#ada596` (§15.1 answer 4); focus ring as §9.2; motion tokens and the reduced-motion block from §7.5.
 4. **Landing page:** a custom Starlight hero component: `display-xl` headline with one squiggled word ("Laravel's flow, **typed**." or the lead's wording), `strata-rise` reveal, the "blocks" flourish (`@strutvane/design-strata/flourish`, with a real "Tidy up" button), a butter marquee of packages (`strata-mq`, pauses on hover/focus), and link cards with tilt. All of it off under reduced motion.
 5. **Components:** Starlight overrides that exist today (`Header`, `Sidebar`, `PageTitle`, …) restyle to Strata's buttons, pills, cards and badges; callouts use the badge tones; code blocks keep Expressive Code with a 2 px outline and `slab-5`.
 
-Docs default theme stays **dark** (as today) unless the lead says otherwise (open question 5).
+Docs theme: follows the reader's system setting (`prefers-color-scheme`) and keeps the light/dark switch; light and dark are equally finished (§15.1 answer 5).
 
 ---
 

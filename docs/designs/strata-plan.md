@@ -110,7 +110,7 @@ B1..B13 can start now (local repo).
 | Motion feels heavy on slow machines | jank on big lists | no motion on data screens (spec §10); transform/opacity only; tilt and physics only where allowed |
 | Many installer tests assume `crisp` is the default | C3 takes longer | estimate includes them; change them in one commit |
 | Machine load (16 GB laptop, two heavy gates at once) | gates time out | the slot runner; re-run a timed-out file alone |
-| ui 0.6 changes the contract | Strata needs follow-up work | Strata's peer range is `^0.5.0`; a 0.6 line bump is a normal train change |
+| ui 0.6 changes the contract | Strata needs follow-up work | Strata's peer range `^0.5.0` excludes ui 0.6, so Strata releases in the same train as ui 0.6 (RFC-0028 §3) |
 
 ## Acceptance criteria (Strata is "done" when all hold)
 
