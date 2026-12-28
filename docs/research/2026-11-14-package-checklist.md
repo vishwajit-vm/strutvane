@@ -55,7 +55,7 @@
 - [ ] 29. `@strutvane/oauth-server`: OAuth 2.1 provider, phase 5, status: planned
 - [ ] 30. `@strutvane/mcp-server`: expose the app to AI agents under its policies, phase 5, status: planned
 - [ ] 31. `@strutvane/feature-flags`: typed flags per user, tenant or plan, phase 5, status: in progress, 0.1 built (RFC-0034 accepted 2026-12-28; strutvane-feature-flags#1)
-- [ ] 32. `@strutvane/webhooks`: signed outgoing webhooks with retries; incoming verification, phase 5, status: planned
+- [ ] 32. `@strutvane/webhooks`: signed outgoing webhooks with retries; incoming verification, phase 5, status: in progress, 0.1 built (RFC-0035 accepted 2026-12-29; strutvane-webhooks#1)
 - [ ] 33. `@strutvane/graphql`: GraphQL API generated from models, policies and tenancy, phase 5, status: planned
 
 ### Phase 6: money, realtime and collaboration
