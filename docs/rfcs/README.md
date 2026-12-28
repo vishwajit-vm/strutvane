@@ -57,7 +57,7 @@ You need one for any change to:
 | [0034](0034-feature-flags.md) | `@strutvane/feature-flags` 0.1: typed flags per user, tenant or plan, deterministic rollouts, overrides and an admin API | Accepted (2026-12-28) |
 | [0035](0035-webhooks.md) | `@strutvane/webhooks` 0.1: signed outgoing webhooks with retries (Standard Webhooks), and incoming verification | Accepted (2026-12-29) |
 | [0037](0037-resource-views.md) | `@strutvane/resource-views` 0.1: Kanban boards and calendars over any resource, moves through the resource's own CRUD API | Accepted (2026-12-28) |
-| [0038](0038-notification-channels.md) | `@strutvane/notification-channels` 0.1: Slack, Teams, SMS and web push channels with a preference centre | Draft |
+| [0038](0038-notification-channels.md) | `@strutvane/notification-channels` 0.1: Slack, Teams, SMS and web push channels with a preference centre | Accepted (2026-12-29) |
 | [0040](0040-form-builder.md) | `@strutvane/form-builder` 0.1: admin-designed forms, server-side validation, versioned definitions, submissions with CSV export | Accepted (2026-12-29) |
 
 ## Template
