@@ -40,10 +40,15 @@ You need one for any change to:
 | [0017](0017-activity-log.md) | `@strutvane/activity-log` 0.1: per-record change history and an activity feed | Accepted (2026-12-28) |
 | [0018](0018-settings.md) | `@strutvane/settings` 0.1: typed, database-backed app, tenant and user settings | Accepted (2026-12-28) |
 | [0019](0019-agent-tools.md) | `@strutvane/agent-tools` 0.1: AGENTS.md for the app and a read-only local MCP server | Accepted (2026-12-28) |
+| [0020](0020-relations-to-users.md) | Relations to users through a user directory: author pickers and `?include=author` (acceptance J-06) | Accepted (2026-12-28) |
 | [0021](0021-comments.md) | `@strutvane/comments` 0.1: threaded comments, mentions and reactions on any record | Accepted (2026-12-28) |
 | [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Accepted (2026-12-28) |
 | [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Accepted (2026-12-28) |
 | [0024](0024-api-explorer.md) | `@strutvane/api-explorer` 0.1: an interactive API explorer with same-origin try-it-out | Accepted (2026-12-28) |
+| [0025](0025-social-accounts-binding.md) | Social accounts binding: `SocialAccounts` in the framework, bound by `@strutvane/auth` (acceptance D-12) | Accepted (2026-12-28) |
+| [0026](0026-dev-tool-access-tokens.md) | Access tokens for developer tools: `INSPECTOR_TOKEN`, aligned with `LOG_VIEWER_TOKEN` (acceptance D-07; amends 0004 and 0012) | Accepted (2026-12-28) |
+| [0027](0027-framework-0.5.5-0.5.7-surface.md) | New public surface in framework 0.5.5–0.5.7 (a record of what shipped): migration error codes, `ResourceCatalog` + `ResourceCatalogToken`, the `generatedResources` opt-in, teams generators, `APP_REQUIRE_HTTPS`, browser 404s (amends 0003) | Accepted (2026-12-28) |
+| [0028](0028-design-strata-and-default-switch.md) | `@strutvane/design-strata` (Strata, the official design) and the switch of the default design | Accepted (2026-12-28) |
 | [0029](0029-framework-extension-points.md) | Framework extension points for add-ons: tenancy reads, one tenant error, redaction profiles, model catalog, database settings, process trees, private disks, tenant directory, package-table models | Accepted (2026-12-28) |
 | [0030](0030-auth-kits-optional-auth-and-recovery.md) | Auth kits (`none`/`api`/`headless`/`basic`/`full`), optional auth at install, and `node strut auth:recover` | Accepted |
 | [0031](0031-oauth-server.md) | OAuth server: OAuth 2.1 / OpenID Connect provider (`@strutvane/oauth-server`) | Accepted (2026-12-28) |
