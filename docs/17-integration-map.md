@@ -16,6 +16,7 @@
 ```
 
 - Product packages (`framework`, `auth`, `ui`, `files`, future ones) **never import each other**. They connect only through the six mechanisms in §2.
+- **One recorded exception: design packages** ([ADR-0024](adr/0024-strata-becomes-the-default-design.md), [RFC-0028](rfcs/0028-design-strata-and-default-switch.md) §3). `@strutvane/design-*` packages (Crisp, Vivid, Strata) depend on `@strutvane/ui` as a **peer + dev** dependency and import only `@strutvane/ui/design` (types and `defineDesign`). ui never imports a design; an app passes the design object to `<DesignProvider design>`. A design imports no other add-on.
 - CI enforces this with a dependency check in every repo. The integration repo enforces it across repos.
 
 ## 2. The six connection mechanisms
@@ -34,6 +35,7 @@
 | Token (contract) | Provided by | Used by | If no package provides it |
 |---|---|---|---|
 | `PermissionProvider` | auth | framework (every request; the optional `filterableFields` member narrows client filters, sorts and search), files (downloads), ui-server | `local` env: allow-all with a loud warning banner. Any other env: **boot refuses to start** unless `security.publicApi: true` is set explicitly |
+| `ResourceCatalog` (`ResourceCatalogToken`) *(shipped in framework 0.5.6; recorded by [RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md), Accepted)* | framework (v2 `Application`, a default a provider's binding can replace) | oauth-server (planned, [RFC-0031](rfcs/0031-oauth-server.md): validates its scope map's resource types); auth 0.5.4, only with `generatedResources: 'role-map'` in `config/auth.ts`: the lazy `catalog` option of `createPermissionProvider` reads each policy-less resource's tenant and owner columns, so the role map's tenant-wildcard bound and `{ own: true }` grants apply to generated resources without a policy file. Read lazily, after boot; every description is checked, never trusted (RFC-0027 §3.3.3) | auth treats those resources as having no schema: tenant wildcards and `own` grants never match them (also when the app hasn't opted in). The v1 runtime doesn't bind it; consumers check `container.has()` first |
 | `TenantResolver` | auth | framework, files (key prefix), queue (job context) | Single-tenant mode. Tenant-scoped models refuse to boot |
 | `IdentityEngine` | auth (Better Auth / OIDC / native adapters) | auth only | — (internal to auth) |
 | `AuditSink` | auth (DB table) / logs (future) | framework, files, auth | Audit events are logged as structured log lines (nothing is silently dropped) |
@@ -44,10 +46,13 @@
 | `Queue`, `Cache`, `Mailer` | framework | auth (emails, sessions), files (variants), notify (future) | `sync` / `memory` / `log` drivers in dev |
 | `CacheDriverRegistry` (`CacheDriverRegistryToken`) | framework (built-in `memory`, `file`, `database` drivers) | redis (`extend('redis', …)` in its provider's `register()`, since 0.2.0 of `@strutvane/redis`) | Only the built-in drivers exist. A `config/cache.ts` store naming an unregistered driver stops boot (`unknown_cache_driver`, which suggests `node strut install:redis`). Packages cannot replace the built-in drivers or claim the same name twice (`duplicate_cache_driver`) |
 | `Clock`, `IdGenerator` | core | everyone (testable time, UUIDv7) | Always present (core) |
+| `SocialAccounts` (`SocialAccountsToken`) *(planned for framework 0.6; [RFC-0025](rfcs/0025-social-accounts-binding.md), Accepted)* | auth (always, when installed; an app may bind its own adapter instead) | social-login: resolved per request to find, create, link and unlink users and to start sessions through auth's first-factor completion (2FA and session rotation included) | Every social sign-in fails closed with `social_accounts_unavailable` (503) and social-login warns at boot. A binding with an unknown contract `version` is treated the same |
 | `ScreenRegistry` (`ScreenRegistryToken`) *(proposed, [RFC-0016](rfcs/0016-admin-screens-from-manifest.md), Draft)* | framework (v2 `Application`) | inspector, dashboards and later add-ons: `add()` in a provider's `boot()` to describe admin screens; the framework serves the entries this actor may see in the manifest's `screens` member (mechanism 6), and ui draws them with generic screen types | Always present once implemented. An add-on on an older framework finds no token and registers nothing (its JSON API still works) |
 
 - **`PermissionProvider.filterableFields(actor, resourceType)`** is an optional member of the contract (contracts `c0161e8`). When a provider implements it, the framework intersects the returned set with its own client-queryable fields (which already exclude `hidden` fields) and rejects filters, sorts and search on any other field; when it is absent, the framework uses its own set. `@strutvane/auth` returns exactly the fields the actor may read ([07 §4.2](07-package-auth.md#42-policies-generated-per-model-owned-by-you)).
-- **The role map adds no connection.** `config/auth.ts` roles are compiled inside auth and reach the framework only through this token (`can`, `filterFor`, `filterableFields`); the framework never reads role names.
+- **`ResourceCatalog.describe(type)`** returns a resource's `type`, `table`, comparable `columns`, and optional `tenantColumn` / `ownerColumn` (the owner column is inferred: `owner_id`, else `user_id`, referencing `users`); `undefined` for an unknown or internal table, and for a type two tables share. A missing `tenantColumn` means platform-wide data. Rules may use the reserved aliases `tenantId` and `ownerId`; the framework maps them to those columns both ways ([RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.1).
+- **The role map's decisions add no connection.** `config/auth.ts` roles are compiled inside auth and their decisions reach the framework only through `PermissionProvider` (`can`, `filterFor`, `filterableFields`).
+- **The framework reads two keys of the app's `config/auth.ts`** *(shipped in framework 0.5.6; not one of the six mechanisms of §2; a **time-boxed exception**: [RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.3.4 and §10 Q2 decided it moves in 0.6, [framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84); 0.6 still reads the old key with a deprecation warning, 0.7 stops)*. Read-only, from the `auth` config tree when the app lists it, else by importing the plain-data `config/auth.ts`; never from auth's code: (1) `generatedResources` at boot (`'admin-only'` by default, `'role-map'` to let the provider decide for generated resources without a policy file; any other value stops the boot with `invalid_generated_resources`), and (2) the names of `roles` (admin roles left out) for the `node strut permissions` report. In 0.6 `generatedResources` moves to framework config and role names come from an optional `PermissionProvider` member, so §2 keeps its six mechanisms. This line records what ships, not an allowed pattern to copy.
 
 ## 4. Hooks: where packages plug into each other's pipelines
 
@@ -90,6 +95,7 @@ Auth registers its three handlers (`auth.fieldRead`, `auth.fieldWrite`, `auth.fi
 | `tenant.created`, `tenant.suspended` | auth | files (provision storage prefix), billing *(future)* |
 | `file.uploaded`, `file.scanned`, `file.deleted` | files | files (variants), search, audit |
 | `logs.cleared`, `logs.exported` | logs | audit (who cleared or exported logs) |
+| `auth.social.linked`, `auth.social.unlinked`; `login` with `method: 'social'` *(planned; [RFC-0025](rfcs/0025-social-accounts-binding.md), Accepted)* | auth (when social-login links, unlinks or signs in through `SocialAccountsToken`) | audit, notify ("a new sign-in method was added") |
 
 Events are delivered at-least-once through the outbox. Every consumer must be idempotent, keyed by `idempotencyKey`.
 
@@ -155,7 +161,8 @@ The CLI vets the packages and hands the folders to the command (`ctx.packageMigr
 | framework + ui | Generated UI with no login (dev only). Production boot refuses unless public access is declared. |
 | framework + auth + ui | The full experience ([05](05-developer-experience.md)). |
 | + files | File fields work end-to-end: upload, validation, storage, widgets, secure downloads. |
-| + logs (installed by default) | Every request and error is logged with redaction. Viewer at `/_strutvane/logs`: local-only, or permission-gated with auth. Remove with `sv remove logs`. |
+| + log-viewer | Logging itself is in the framework (ADR-0022): every request and error is logged with redaction. The viewer (`@strutvane/log-viewer`) at `/_strutvane/logs`: local-only, or permission-gated with auth, or with `LOG_VIEWER_TOKEN` in `APP_ENV=local` or the environments the app lists (also from Docker; [RFC-0026](rfcs/0026-dev-tool-access-tokens.md), Accepted). Remove with `node strut remove log-viewer`. |
+| + social-login | Without auth: the app binds its own `SocialAccounts` adapter, or every social sign-in fails closed. With auth: sign-in, sign-up (only where auth's and social-login's registration are both on), linking and unlinking work with no glue code, and always pass auth's second factor ([RFC-0025](rfcs/0025-social-accounts-binding.md), Accepted; planned for framework 0.6 and the matching auth and social-login minors). |
 | ui only (external API) | The UI is built from OpenAPI inference plus `ui.resources.ts`, with OIDC or custom auth through providers. |
 | auth only (in an Express/Nest app) | Identity, policies and tenancy via framework adapters ([07](07-package-auth.md)). |
 
