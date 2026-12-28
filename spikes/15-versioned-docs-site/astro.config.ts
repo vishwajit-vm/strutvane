@@ -53,7 +53,9 @@ export default defineConfig({
     starlight({
       title: siteTitle,
       description: 'The friendly guide to Strutvane, the TypeScript framework for business web apps.',
-      logo: { src: './src/assets/logo.svg', alt: 'Strutvane logo' },
+      // The real Strutvane logo (orange S-arrow on an ink tile), one file per theme so the tile
+      // keeps its edge on the dark page. `replacesTitle` stays off: the wordmark shows beside it.
+      logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', alt: 'Strutvane logo' },
       favicon: '/favicon.svg',
       // Applies the visitor's saved sidebar state (src/components/SidebarToggle.astro) before the first
       // paint, so a collapsed sidebar never flashes open. Inline and tiny on purpose; storage errors
@@ -73,6 +75,7 @@ export default defineConfig({
         '@fontsource-variable/jetbrains-mono',
         '@fontsource-variable/bricolage-grotesque',
         './src/styles/docs.css',
+        './src/styles/dropdown.css',
       ],
       sidebar: settings.sidebar,
       // Content lives outside src/content/docs, so tell Starlight to run its Markdown
@@ -85,6 +88,9 @@ export default defineConfig({
         PageSidebar: './src/components/PageSidebar.astro',
         PageTitle: './src/components/PageTitle.astro',
         Sidebar: './src/components/Sidebar.astro',
+        // A themed light/dark/auto dropdown instead of Starlight's native <select> (whose open
+        // list the OS draws, off-theme). Same storage key and behaviour as Starlight's.
+        ThemeSelect: './src/components/ThemeSelect.astro',
       },
       // Code blocks: copy button and file-name tabs (```ts title="app/models/post.ts") are built in.
       // Their look (radius, fonts, borders) is tuned in src/styles/docs.css through Expressive Code's
