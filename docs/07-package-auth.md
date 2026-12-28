@@ -371,6 +371,9 @@ export default defineAuthConfig({
     // Audit
     'auditEvent',
   ],
+  // The `user` grants above apply only where the app has no class policy for users. The user
+  // directory (/api/users, RFC-0020) asks the app's `UserPolicy`, which decides alone, always inside
+  // auth's tenancy fence (actors without a team see nobody unless they hold a platform-scope role).
   newModelDefaults: 'inherit-role-patterns' as const,   // or 'admin-only' for stricter orgs
   defaultRoles: [] as string[],
   seedAdmin: { email: env.SEED_ADMIN_EMAIL, password: env.SEED_ADMIN_PASSWORD, role: 'admin' },
@@ -414,7 +417,7 @@ For sharing graphs ("viewers of folder X can view its files"), the `Authorizatio
 
 ## 6. User profile data
 
-Accounts, sessions, roles and memberships belong to `@strutvane/auth` and live in its identity store. Apps do **not** get a `User` model: a `defineModel('User')` in the app would be a second, unrelated users table (tenant-scoped when tenancy is on) that sign-up and the seed admin never write to, and `user` is an identity resource that the role map keeps out of wildcards (`wildcardExclude`, §4.4).
+Accounts, sessions, roles and memberships belong to `@strutvane/auth` and live in its identity store. *(v1 text; in v2 the skeleton ships `app/models/user.ts` over the global `users` table, and an app request reaches a user row only through auth's read-only user directory, with a tenancy fence and a field allow-list: [RFC-0020](rfcs/0020-relations-to-users.md), accepted, planned for 0.6.)* In v1, apps do **not** get a `User` model: a `defineModel('User')` in the app would be a second, unrelated users table (tenant-scoped when tenancy is on) that sign-up and the seed admin never write to, and `user` is an identity resource that the role map keeps out of wildcards (`wildcardExclude`, §4.4).
 
 A request knows its user as the **actor**, and `actor.id` is the link. Profile fields go into an app model keyed by that id:
 
