@@ -41,7 +41,7 @@
 ### Phase 4: back-office essentials (1.x)
 - [ ] 18. `@strutvane/activity-log`: per-record change history, activity feed, audit explorer, phase 4, status: planned
 - [ ] 19. `@strutvane/settings`: typed, DB-backed app/tenant/user settings with generated pages, phase 4, status: planned
-- [ ] 20. `@strutvane/media-library`: attachments, conversions, responsive images, media manager, phase 4, status: planned
+- [ ] 20. `@strutvane/media-library`: attachments, conversions, responsive images, media manager, phase 4, status: in progress, 0.1 built (RFC-0033 accepted 2026-12-28; strutvane-media-library#1)
 - [ ] 21. `@strutvane/tags`: tenant-scoped typed tags on any model, phase 4, status: planned
 - [ ] 22. `@strutvane/comments`: threaded comments, mentions and reactions on any record, phase 4, status: planned
 - [ ] 23. `@strutvane/pdf`: PDFs (invoices, reports) from React templates, phase 4, status: planned
@@ -54,7 +54,7 @@
 - [ ] 28. `@strutvane/sso`: per-tenant OIDC/SAML SSO, SCIM, domain verification, phase 5, status: planned
 - [ ] 29. `@strutvane/oauth-server`: OAuth 2.1 provider, phase 5, status: planned
 - [ ] 30. `@strutvane/mcp-server`: expose the app to AI agents under its policies, phase 5, status: planned
-- [ ] 31. `@strutvane/feature-flags`: typed flags per user, tenant or plan, phase 5, status: planned
+- [ ] 31. `@strutvane/feature-flags`: typed flags per user, tenant or plan, phase 5, status: in progress, 0.1 built (RFC-0034 accepted 2026-12-28; strutvane-feature-flags#1)
 - [ ] 32. `@strutvane/webhooks`: signed outgoing webhooks with retries; incoming verification, phase 5, status: planned
 - [ ] 33. `@strutvane/graphql`: GraphQL API generated from models, policies and tenancy, phase 5, status: planned
 
@@ -63,14 +63,14 @@
 - [ ] 35. `@strutvane/invoicing`: issue invoices with numbering, tax, credit notes and PDFs, phase 6, status: planned
 - [ ] 36. `@strutvane/realtime`: WebSocket server, channels and live tables, phase 6, status: planned
 - [ ] 37. `@strutvane/notification-channels`: SMS, Slack, Teams, web push, WhatsApp and a preference centre, phase 6, status: planned
-- [ ] 38. `@strutvane/resource-views`: Kanban board and calendar views over any resource, phase 6, status: planned
+- [ ] 38. `@strutvane/resource-views`: Kanban board and calendar views over any resource, phase 6, status: in progress, 0.1 built (RFC-0037 accepted 2026-12-28; strutvane-resource-views#1)
 - [ ] 39. `@strutvane/mail-templates`: editable, per-tenant transactional mail templates, phase 6, status: planned
 
 ### Phase 7: content, AI and automation
 - [ ] 40. `@strutvane/ai`: LLM calls, structured output, embeddings, policy-bound agent tools, phase 7, status: planned
 - [ ] 41. `@strutvane/workflows`: durable workflows, approvals, timers and state machines, phase 7, status: planned
 - [ ] 42. `@strutvane/translations`: DB-backed UI strings and translatable model content, phase 7, status: planned
-- [ ] 43. `@strutvane/form-builder`: admin-designed forms and tenant custom fields, phase 7, status: planned
+- [ ] 43. `@strutvane/form-builder`: admin-designed forms and tenant custom fields, phase 7, status: in progress, 0.1 built (forms only; RFC-0040 accepted 2026-12-29; strutvane-form-builder#1)
 - [ ] 44. `@strutvane/cms`: pages, blocks, menus, redirects, SEO and sitemap, phase 7, status: planned
 - [ ] 45. `@strutvane/browser-testing`: Playwright fixtures for the real UI, phase 7, status: planned
 
