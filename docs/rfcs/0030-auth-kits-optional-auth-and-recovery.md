@@ -1,6 +1,6 @@
 # RFC-0030: Auth kits, optional auth and account recovery
 
-- Status: Draft (revised after the architecture and security reviews, 2026-12-28)
+- Status: Accepted (by the project lead on 2026-12-28: "yes: RFC-0030, yes from my side"; decision #150). Revised after the architecture and security reviews on 2026-12-28.
 - Created: 2026-12-27
 - Affects: `@strutvane/auth`, `create-strutvane` + skeleton, `@strutvane/framework` (permission fallback, devkit object-key patcher), `@strutvane/ui` (auth detection); hub docs 05, 07, 12, 17
 - Asked for by: the project lead, 27 Dec 2026 ("don't make auth compulsory", "easy to recover admin credentials", "every kind of auth Laravel offers, chosen per need")
@@ -321,7 +321,26 @@ Recovery operations on one account run in order password → second factors → 
 
 ## Open questions
 
+**Answered on acceptance (2026-12-28):** the proposed answer to each question below is adopted. (1) `basic` keeps sign-up **off** by default. (2) `api` has no email-link sign-in, only passwords. (3) `auth:recover` does **not** need `--force` in production. (4) `--create-admin` notifies the existing admins by mail when a mailer is configured.
+
+
 1. Registration: should `basic` default sign-up to **on**, as Breeze does, or keep the B2B default **off** (proposed)?
 2. Should `api` offer email-link sign-in for SPAs (proposed: no, password only)?
 3. Should `auth:recover` refuse in `APP_ENV=production` unless `--force`, like destructive framework commands (`guardDestructive`)? Proposed: no. Recovery is most needed in production, and the terminal is the boundary; the confirmation that names the database, and the audit record, are the guard.
 4. Should `--create-admin` also notify the existing admins by mail (proposed: yes, when a mailer is configured)?
+
+## Implementation notes (2026-12-28)
+
+These are the places where the first implementation differs from the text above. Each has a reason; the code and its docs are the reference.
+
+1. **Installer flag `--auth-kit`, not `--auth`** (create-strutvane#34). `npm create` passes `--auth` to npm itself unless it comes after `--`. `--auth <kit>` still works after `--` or with `npx`, and prints a notice about the new name.
+2. **§3.1: `none` together with the admin UI is refused at install,** instead of allowed after a confirmation. The UI can't detect auth yet (rollout step 5), and the framework's local-request rule (framework#73) isn't released yet. This can be relaxed once both ship.
+3. **§3.2: `install:auth` doesn't yet register `config/auth.ts` in `config/index.ts`.** A `none` app's README tells the developer to add it. Auth should do this itself; that is a follow-up.
+4. **The `full` preset turns on passkeys and browser sessions,** matching auth's own `full` preset. This changes the earlier default, and passkeys need auth 0.5.7 or later.
+5. **`auth:recover` isn't printed by the installer** until it's published, because the installer's printed-commands test refuses commands that don't exist yet.
+6. **§4: the local-only rule applies to `APP_ENV` `local` and `testing`.** `development` isn't a valid `APP_ENV`. In production, an app that serves the admin UI with no permission provider refuses to start (`admin_requires_auth`), with no override.
+7. **Hardening added during review (auth#44):**
+   - every auth command that opens the database refuses to run as root, unless explicitly allowed;
+   - `--password-env` refuses a variable whose name is also defined in a `.env*` file;
+   - a second-factor enrollment that races a recovery is taken back, and only a passkey undo signs the account out again.
+
