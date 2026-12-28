@@ -1,6 +1,6 @@
 # RFC-0029: Framework extension points for add-ons (tenancy reads, one tenant error, redaction profiles, model catalog, database settings, process trees, private disks, tenant directory, package-table models)
 
-- **Status:** Draft (design only; nothing here is implemented)
+- **Status:** Accepted, all items A–L (by the project lead on 2026-12-28; decision #153). Nothing here is implemented yet.
 - **Created:** 2026-12-27
 - **Revised:** 2026-12-27, after the architecture review (see the review log at the end)
 - **Affects:**
@@ -664,6 +664,8 @@ export function packageModel(table: string, options?: PackageModelOptions): AnyM
 | J. `StorageDisk.exposure` + `isPrivate()` | §5.3 | breaking for `StorageManager` implementors | — |
 | K. `TenantDirectory` + token | §8 | additive (contract) | auth implements |
 | L. Prefix-scoped local walk | §5.4 | internal | — |
+
+**Accepted on 2026-12-28 (decision #153):** the project lead accepted every item, A to L. None is deferred. Accepting item E answers §15 question 2 (yes, the type break is accepted). Questions 1 and 3–6 were not answered with the acceptance and stay open for the lead.
 
 ### 11.2 Sequence
 
