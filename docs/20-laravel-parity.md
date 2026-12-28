@@ -103,6 +103,7 @@
 | Read/write splitting, sticky writes | `read` / `write` hosts in `config/database.ts`, `sticky: true` | P3 | 🆕 |
 | `db:show`, `db:table`, `db:monitor` | same commands (`--json`) | P2 | 🆕 |
 | Query builder | ORM builder (Builder → Grammar → Connection) | P1 | ✅ spike 11 |
+| Aggregates (`sum`, `avg`, `min`, `max`), `groupBy`, `select` | ORM builder: scalar aggregates and `aggregate({ by, values })` with a UTC `bucket()`; `selectRows()` returns plain rows (Eloquent's partial-model `select()` is a later step) | P2 *(proposed)* | 🆕 RFC-0014 (Draft) |
 | Pagination: length-aware, simple, cursor | ORM + API | P1 | ✅ spikes 10 and 11 |
 | Migrations: `fresh`, `refresh`, `rollback --step`, `--pretend`, `--isolated` | migration-first runner | P1 | ✅ spike 10 (`migrate`, rollback); 🟡 `fresh`, `refresh`, `--pretend`, `--isolated` |
 | Migration squashing (`schema:dump`) | `schema:dump` per engine | P2 | 🆕 |

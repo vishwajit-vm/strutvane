@@ -5,7 +5,7 @@
 ```bash
 cd spikes/15-versioned-docs-site
 npm install
-npm run dev                      # live preview of the current version: http://localhost:4321/strutvane-docs/docs/0.4.x/introduction/
+npm run dev                      # live preview of the current version: http://localhost:4321/strutvane-docs/docs/0.5.x/introduction/
 npm run dev -- --version 0.1.x   # live preview of another version
 npm run build                    # every version → dist/ (one Astro build per version, then merged)
 npm run preview                  # serve dist/ like GitHub Pages: http://localhost:4321/strutvane-docs/
@@ -113,7 +113,7 @@ Measured on 2026-11-14 on the reference docs site's installation page (1440 × 9
 | Path | What it is |
 |---|---|
 | `versions.json` | The support table (ADR-0020 format): feeds the switcher, banners, the support table and the Versioning page's lines/branches/dist-tags table |
-| `src/data/packages.json` | The package catalogue: every first-party package, its status (available, preview, in development, planned, shelved, retired), phase, since, replacement and docs link. Feeds the Package Catalogue page, one generated page per package (`versions/<branch>/packages/<id>.mdx`, a shell around `PackagePage`, written by `npm run packages:pages`), the Packages menu (generated, grouped by status: Overview, Core, Designs, Coming in 0.3, Planned for 1.0, Later by phase, Retired), the Markdown exports and the What's-new checks |
+| `src/data/packages.json` | The package catalogue: every first-party package, its status (available, preview, in development, planned, shelved, retired), phase, since, replacement and docs link. Feeds the Package Catalogue page, one generated page per package (`versions/<branch>/packages/<id>.mdx`, a shell around `PackagePage`, written by `npm run packages:pages`), the Packages menu (generated, listed in this order: Overview, Core, Designs, released Add-ons, Next up, Planned for 1.0, Later by phase, Retired), the Markdown exports and the What's-new checks |
 | `docs.sources.ts` | Site title, repositories, and where each branch's content comes from |
 | `versions/<branch>/` | Content of one version: `navigation.json` + pages (`.md`/`.mdx`) |
 | `astro.config.ts`, `src/content.config.ts` | One Starlight site, parameterised by `DOCS_VERSION` |
@@ -147,6 +147,8 @@ Hub doc 19 (gate R7) makes the docs part of every change. **Any new feature, dep
 **How 0.3 was actually added (2026-12-06):** no `0.3.x` branch exists in `strutvane-docs` yet, so `versions/0.3.x/` here started as a copy of `versions/0.2.x/` and `docs.sources.ts` reads it as a folder, like the other lines. `versions.json` makes 0.3 current (released 2026-12-05) and marks 0.2 **end of life**, not security-only, because 0.2 was only ever published as `0.2.0-next.N` pre-releases. The 0.2.x pages stay as they were.
 
 **How 0.4 was added (2026-12-07):** the same way. `versions/0.4.x/` started as a copy of `versions/0.3.x/`, and every page was then re-checked against the 0.4.0 packages (framework `v0.4.0`, auth, ui, designs and create-strutvane 0.4.0) and rewritten in friendlier words. `versions.json` makes 0.4 current (released 2026-12-06) and gives 0.3 security fixes until 2027-06-06. The same change took every comparison with another framework out of the site, in every line, including the catalogue's old "equivalent" field. `test/content.test.ts` and `test/site.test.ts` keep it that way.
+
+**How 0.5 was added (2026-12-15):** the same way again. `versions/0.5.x/` started as a copy of `versions/0.4.x/`, and the pages each 0.5 change touches were re-checked against the released packages (framework `v0.5.4`, auth 0.5.2, ui and the designs 0.5.0, create-strutvane 0.5.2, their changelogs and the hub's RFC-0011, RFC-0014 and RFC-0016). `versions.json` makes 0.5 current (released 2026-12-13) and gives 0.4 security fixes until 2027-06-13; 0.3 keeps its window (until 2027-06-06). The five add-ons first published on 2026-12-13, after framework 0.5.0 (charts, search, import-export, log-viewer, queue-dashboard), are marked available since 0.5 in `src/data/packages.json`, and the 0.5 release notes link them. The same pass fixed a few statements that were already wrong in 0.4 (`?include=author` examples: relations to `users` are never included; the `make:model` flags).
 
 ## Findings
 
