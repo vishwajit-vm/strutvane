@@ -1,10 +1,10 @@
 # RFC-0015: `@strutvane/observability` 0.1, OpenTelemetry export and a metrics endpoint
 
-- **Status:** Draft, written with the 0.1 implementation (vishwajit-vm/strutvane-observability#2, branch `feat/observability`). Framework gaps filed as framework#43.
+- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #160). It records shipped behaviour: written with the 0.1 implementation (vishwajit-vm/strutvane-observability#2, branch `feat/observability-0.1`, merged 7a6b540; it replaced #1), released as 0.1.0 on 2026-12-09 (#6); the current line is 0.1.x (0.1.3 on `main` when accepted). Framework gaps filed as framework#40 and framework#43 (still open; framework#43 needs its own RFC).
 - **Created:** 2026-12-09
 - **Affects:** new add-on `@strutvane/observability` only. No framework change; the framework gaps it found are listed in §9.
 - **Blueprint:** hub `docs/21-delivery-plan.md` §4.3 ("observability: OpenTelemetry + metrics dashboard"), package checklist item 13.
-- **Related:** ADR-0022 (logging and redaction live in the framework), RFC-0003 (problem codes), RFC-0006 §12 (queue events), integration map §2–6, RFC-0012 inspector (draft, same seams; its gaps were filed as framework#40–#42).
+- **Related:** ADR-0022 (logging and redaction live in the framework), RFC-0003 (problem codes), RFC-0006 §12 (queue events), integration map §2–6, RFC-0012 inspector (accepted 2026-12-12, decision #147; same seams; its gaps were filed as framework#40–#42), RFC-0016 (add-on screens, decision #148), RFC-0029 (framework extension points, decision #153: the public redactor this package moves to).
 
 ## 1. Summary
 
@@ -32,7 +32,7 @@ The inspector (development, stored in the app's database, browsable) and this pa
 | Job span + `messaging.process.duration` + `strutvane.queue.jobs` | `QueueManager.listen` (RFC-0006 §12): `queue.job.processed`, `failed`, `released` (spans and histogram); every job event (counter) | span kind CONSUMER; histogram (s) by queue, job, outcome; counter by queue, job, event |
 | Self-monitoring `strutvane.observability.dropped` | the package's own queues | counter by signal and reason |
 
-**Not in 0.1:** logs as an OTLP signal (the framework's log pipeline has no record listener: §9), outgoing HTTP client spans and `traceparent` injection (no framework HTTP client seam), cache/mail spans (no events), producer→consumer trace links for jobs (no envelope metadata seam), the `http/protobuf` and gRPC protocols, exemplars, a dashboard UI. The dashboard named in the plan is left to the operator's backend (Grafana over Prometheus/OTLP); a built-in page is a later slice and needs a decision on where screens live.
+**Not in 0.1:** logs as an OTLP signal (the framework's log pipeline has no record listener: §9), outgoing HTTP client spans and `traceparent` injection (no framework HTTP client seam), cache/mail spans (no events), producer→consumer trace links for jobs (no envelope metadata seam), the `http/protobuf` and gRPC protocols, exemplars, a dashboard UI. The dashboard named in the plan is left to the operator's backend (Grafana over Prometheus/OTLP). Where a built-in page would live is already settled: add-ons ship no screens of their own; a later slice would contribute `screens[]` through the `ScreenRegistry` and the manifest, drawn by `@strutvane/ui` (decisions #144 and #148, RFC-0016).
 
 ## 3. Why our own minimal OTLP/HTTP JSON exporter, not the OpenTelemetry JS SDK
 
@@ -48,7 +48,7 @@ Checked on 2026-12-09 against the npm registry (`npm view`):
 
 None has an install script (good for `strict-allow-scripts`), and the project is well maintained. We still don't use it in 0.1:
 
-1. **Weight and boot cost.** Traces plus metrics over OTLP/HTTP pull in roughly ten packages and several megabytes (the transformer alone drags in the logs SDK), loaded at boot by any app that installs the package. The framework just removed boot cost (framework#35); we only need a narrow subset.
+1. **Weight and boot cost.** Traces plus metrics over OTLP/HTTP pull in roughly ten packages and several megabytes (the transformer alone drags in the logs SDK), loaded at boot by any app that installs the package. The framework just removed boot cost (framework#39, which loads heavy CLI dependencies on first use, for issue framework#35); we only need a narrow subset.
 2. **Churn.** The SDK is mid-transition (the `sdk-trace-base` 2.x line and the `sdk-trace` 3.x line coexist on npm this month; the exporters are still 0.x). Pinning across that would mean frequent forced upgrades of a peer of every app.
 3. **The wire format is the stable part.** OTLP 1.x over HTTP with JSON bodies is a stable, versioned protocol that every collector and vendor accepts on port 4318. Speaking it directly is about 300 lines we test end to end against a local collector stub.
 4. **Our rules are stricter than the SDK defaults.** We need redaction of every attribute through the framework's matcher, a header allow-list, SQL without bindings, drop-never-block queues and logging only through the framework logger; with the SDK we would wrap every piece anyway.
@@ -75,7 +75,9 @@ What we give up, on purpose: the `@opentelemetry/api` global tracer (an app's ow
 | `OTEL_BSP_EXPORT_TIMEOUT`, `OTEL_METRIC_EXPORT_TIMEOUT` | export timeout when neither `OTEL_EXPORTER_OTLP_<SIGNAL>_TIMEOUT` nor `OTEL_EXPORTER_OTLP_TIMEOUT` is set | 10,000 ms |
 | `OTEL_METRIC_EXPORT_INTERVAL` | metric push interval | 60,000 ms |
 | `OBSERVABILITY_METRICS_TOKEN` | bearer token for the Prometheus endpoint (≥ 32 characters, no whitespace, at least 10 distinct characters; `openssl rand -hex 32` qualifies) | unset → endpoint closed |
-| `config.acceptTraceparent` | continue an upstream `traceparent` | only when the app trusts proxies (`config('app.trustProxy')` or `TRUST_PROXY` a positive whole number) |
+| `config.acceptTraceparent` | continue an upstream `traceparent` | only when the app trusts proxies (`config('app.trustProxy')` or `TRUST_PROXY` a positive whole number); an operator whose proxy passes outside callers' `traceparent` through unchanged sets it to `false` |
+
+**What the installer writes** (`node strut install:observability`): `config/observability.ts`, the provider registration, and three keys in `.env` and `.env.example`, all **empty**, each with a comment: `OTEL_EXPORTER_OTLP_ENDPOINT` (empty = no export), `OTEL_SERVICE_NAME` (empty = the app name) and `OBSERVABILITY_METRICS_TOKEN` (empty = endpoint closed; never a sample value). It edits no `app/policies/*` file (decision #149) and grants no permission: an app that wants the gate grants `observability.view` in its own role map.
 
 **Invalid values** (a non-number, a malformed URL, a URL with credentials in it, a token shorter than 32 characters or with too little variety) never fail the boot: the affected part stays off and boot logs one warning naming the variable, never its value. Telemetry must not take an app down. An invalid `config/observability.ts` (unknown key, wrong type) does fail the boot, naming the setting: that file is code the developer wrote.
 
@@ -83,7 +85,7 @@ Deviation from the specification: the spec's default protocol is `http/protobuf`
 
 ## 5. Redaction (always on)
 
-- **Span attributes** are built from a fixed list per span type; every string value passes the free-text redactor (`Bearer`/`Basic` credentials, credentials in URLs, sensitive `key=value` pairs, JWTs; the same patterns as the inspector and queue-dashboard, copied because the framework's `redactString` is not exported) and is cut to 1,024 characters (SQL to 2,000).
+- **Span attributes** are built from a fixed list per span type; every string value passes the free-text redactor (`Bearer`/`Basic` credentials, credentials in URLs, sensitive `key=value` pairs, JWTs). 0.1 carries its own copy (`src/redact.ts`), whose comment wrongly says the framework's redactor is not exported: `@strutvane/framework/log` has exported `redactString` since 0.3.0 (RFC-0029 §4.1). Per decision #153 (RFC-0029 item D), the package switches to the framework's redactor in a patch once the parity corpus passes, then deletes the copy and is cut to 1,024 characters (SQL to 2,000).
 - **Paths:** spans and metrics carry the matched **route template** (`/reset-password/{token}`), never the concrete path or the query string. Unmatched requests carry no route (the span is named by the method only).
 - **SQL:** the text is parameterised by the framework; every hand-written literal is replaced by `?` (single-quoted and `E'…'` strings, Postgres dollar-quoted strings, MySQL/MariaDB double-quoted strings with backslash escapes, and numbers; Postgres double-quoted identifiers and `$1`/`?1` placeholders are kept), then the text is redacted and cut. **Bindings are never exported** (only their count).
 - **Headers:** none by default. The app may allow-list request headers (`headers: ['user-agent']`), exported as `http.request.header.<name>`; refused even when listed: `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-csrf-token`, `x-xsrf-token`, `x-api-key`, `x-auth-token`, `x-amz-security-token`, `cf-access-jwt-assertion`, `x-goog-iap-jwt-assertion`; the client-address headers `x-forwarded-for`, `x-real-ip`, `cf-connecting-ip`, `forwarded`, `true-client-ip` (personal data); and any name the framework's sensitive-key matcher flags (`*token*`, `*secret*`, …).
@@ -116,17 +118,21 @@ Deviation from the specification: the spec's default protocol is `http/protobuf`
 Only these, all from the published `@strutvane/framework` (peer + dev dependency):
 
 1. **Contracts** (types): `HttpRequestHookPayload`, `HttpResponseHookPayload`, `Actor`, `PermissionProvider`, `Logger`.
-2. **Container tokens:** `DatabaseConnectionToken`, `QueueManagerToken`, `HooksToken`, `LoggerToken`, `PermissionProviderToken`; its own `ObservabilityMetricsGateToken`, `TelemetryToken`.
-3. **Hooks:** `http.onRequest`, `http.onResponse`.
+2. **Container tokens:** `DatabaseConnectionToken` (`Connection.onQuery`), `QueueManagerToken`, `HooksToken`, `LoggerToken`, `PermissionProviderToken`, `MessageCatalog` (its error catalog); its own `ObservabilityMetricsGateToken`, `TelemetryToken`.
+3. **Hooks:** `http.onRequest` (the timing handler before `auth.identity`; `observability.metrics` after it, answering the metrics path by returning `response`), `http.onResponse`, `errors.register`; and the queue manager's in-process `queue.job.*` events through `QueueManagerToken.listen()`, which RFC-0006 §12 classifies as hooks (connection 3), not outbox domain events.
 4. **Domain events:** none in 0.1.
 5. **Installer:** `node strut install:observability` (package.json `strutvane.installer`).
-6. **HTTP + manifest:** the metrics endpoint, declared in `strutvane.installs.routes`; OTLP/HTTP to the operator's collector (outbound, configured by the operator).
+6. **HTTP + manifest:** the metrics endpoint, declared in `strutvane.installs.routes`.
+
+OTLP/HTTP export and Prometheus scrapes go to systems **outside** Strutvane (the operator's collector and scraper), so they are not package connections and add no seventh mechanism to D23's six; docs/17 notes them under the observability rows (§10 Q3).
 
 It imports no other add-on. Heavy work is lazy: when nothing is configured the provider registers nothing (no hooks, no timers) and the runtime module is never imported.
 
 ## 9. Framework gaps found
 
-Already filed from the inspector/dashboards work (framework#40–#42) and still relevant: no log-record listener (so no OTLP logs), `redactString` not exported (copied here), `QueryEvent` has no connection name, installer patch helpers not in the devkit (copied from the inspector). New in this package:
+Already filed from the inspector/dashboards work (framework#40–#42) and still relevant: no log-record listener (so no OTLP logs), `QueryEvent` has no connection name, installer patch helpers not in the devkit (copied from the inspector). New in this package:
+
+The tracing seams below are filed as framework#43 (open; it needs its own RFC, which RFC-0029 does not cover).
 
 | Gap | Effect on 0.1 | Proposed seam |
 |---|---|---|
@@ -137,11 +143,16 @@ Already filed from the inspector/dashboards work (framework#40–#42) and still 
 | No HTTP client seam | no outgoing spans, no `traceparent` injection | an `http.client` hook or a framework `fetch` wrapper |
 | Hook-answered requests and `x-strutvane-ui-fallthrough` responses skip or bypass `http.onResponse` with no route | such requests have no route template (named by method only) or no span | always run `http.onResponse`, with a `handler` name for hook answers |
 
-## 10. Open questions
+## 10. Open questions (answered 2026-12-28)
 
-1. Accept an app's `@opentelemetry/api` tracer (lazy, optional peer) so manual spans join ours — 0.2.
-2. Where a built-in metrics page lives (this package vs `@strutvane/ui` screens over HTTP + manifest).
-3. Should `strutvane.observability` be added to the hub `docs/17-integration-map.md` as an outbound HTTP connection (OTLP), or is "HTTP + manifest" enough?
+Answered on 2026-12-28 by the coordinator on the project lead's delegation ("wherever you need my permission … I approve"), taking the RFC's own proposal where it had one (decision #160).
+
+1. Accept an app's `@opentelemetry/api` tracer (lazy, optional peer) so manual spans join ours?
+   - **Decision:** yes, in **0.2**, behind its own short RFC: an optional peer, lazy-loaded, offered through a container token. 0.1 keeps zero runtime dependencies. Why: the RFC's own plan; it keeps boot cost and supply-chain surface at zero for apps that don't need it.
+2. Where a built-in metrics page lives.
+   - **Decision:** settled by decisions #144 and #148: the package ships no screens; a later page is contributed as `screens[]` through the `ScreenRegistry` and drawn by `@strutvane/ui`. Until then, the operator's backend (Grafana) is the dashboard.
+3. Add observability to `docs/17-integration-map.md`?
+   - **Decision:** yes, its package connections (tokens, hooks, installer) are listed in docs/17 with this RFC. The outbound OTLP export and Prometheus scrapes are noted there as connections to systems outside Strutvane, not as a new mechanism. Why: D23 allows only listed connections, and the six mechanisms stay six.
 
 ## 11. Threat model
 
@@ -152,9 +163,14 @@ Already filed from the inspector/dashboards work (framework#40–#42) and still 
 | **Metrics endpoint public / enumerable** | closed by default; bearer token ≥ 32 chars, constant-time compare; denied = app's own 404; wildcard grants and tenant actors refused | `test/access.test.ts`, `test/provider.test.ts` ("metrics endpoint (attack-style)") |
 | **Collector down or slow blocks requests** | bounded queue, drop-not-block, one export in flight, timeout, no retries, unref'd timers | `test/exporter.test.ts`, `test/provider.test.ts` ("collector down/slow") |
 | **Memory growth / cardinality explosion** (random paths, methods, job names) | route templates only, normalised methods, `maxSeries` overflow series, nothing held per request, a bounded running-request table | `test/metrics.test.ts`, `test/tracer.test.ts` |
-| **Upstream trace context from untrusted callers** | `traceparent` continued only behind trusted proxies (or by explicit config); the local ratio is always a ceiling, keyed per process; the queue bound caps the cost; malformed headers ignored | `test/traceparent.test.ts` (fuzzed), `test/provider.test.ts`, `test/hardening.test.ts` |
+| **Upstream trace context from untrusted callers** | `traceparent` continued only behind trusted proxies (or by explicit config), and `acceptTraceparent: false` turns it off where the proxy does not strip outside callers' headers; with a ratio sampler (`traceidratio`) the local ratio caps sampling, keyed per process, while the parent-based samplers (the default `parentbased_always_on`) follow the caller's sampled flag as the OpenTelemetry specification defines; the queue bound caps the cost; malformed headers ignored | `test/traceparent.test.ts` (fuzzed), `test/provider.test.ts`, `test/hardening.test.ts` |
 | **Requests not measured** (answered by an earlier hook) | the timing hook runs before `auth.identity` | `test/provider.test.ts` ("requests answered by earlier hooks") |
 | **Shared request ids** | ambiguous ids attach to no request; entries released only by their own request | `test/tracer.test.ts` |
 | **Collector headers in clear text, slow shutdown** | headers only over https or loopback; one shutdown deadline | `test/hardening.test.ts` |
 | **Parser abuse** (`traceparent`, `OTEL_*` lists) | strict grammars, length caps, fuzzed with fast-check | `test/traceparent.test.ts`, `test/settings.test.ts` |
 | **Telemetry breaks the app** | every hook and listener swallows and rate-limits errors; invalid env keeps the part off instead of failing boot | `test/provider.test.ts` |
+
+## Changelog
+
+- 2026-12-09: draft, written with the 0.1 implementation.
+- 2026-12-28: **accepted** on the project lead's delegation (decision #160) after an architecture review, as the record of shipped 0.1.x: status and references corrected (branch, PRs, framework#39, RFC-0012 accepted, framework#43 open); the redactor note follows RFC-0029 (`redactString` is public; the copy goes after the parity corpus); the screens question is settled by #144/#148; §8 lists `Connection.onQuery`, `errors.register` and the queue events as hooks; what the installer writes (empty keys, no policy edits); the `traceparent` row says what the default sampler does; docs/17 lists observability's connections; open questions answered.
