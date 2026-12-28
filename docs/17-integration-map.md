@@ -44,6 +44,8 @@
 | `MessageCatalog` | core (+ every package registers its messages) | framework error handler, ui | Always present (core) |
 | `Logger` | core (default: structured, redacting, stdout); **logs** replaces it with the full implementation (files/DB/OTel, viewer) | every package | Always present (core default). With `@strutvane/logs` absent, logs go to stdout and there is no viewer ([RFC-0004](rfcs/0004-logs-package.md)) |
 | `Queue`, `Cache`, `Mailer` | framework | auth (emails, sessions), files (variants), notify (future) | `sync` / `memory` / `log` drivers in dev |
+| `DatabaseConnectionToken` (`Connection.onQuery`) | framework | observability (a span and a duration per statement; SQL without bindings, [RFC-0015](rfcs/0015-observability.md)), inspector ([RFC-0012](rfcs/0012-inspector.md)) | Always present in a v2 app with a database; without one the add-ons record no queries |
+| `QueueManagerToken` (`listen()`, `size()`) | framework | observability (job spans and counters), inspector, queue-dashboard ([RFC-0006](rfcs/0006-queues-and-background-work.md) §12) | Always present (framework); with no worker running there are no job events |
 | `CacheDriverRegistry` (`CacheDriverRegistryToken`) | framework (built-in `memory`, `file`, `database` drivers) | redis (`extend('redis', …)` in its provider's `register()`, since 0.2.0 of `@strutvane/redis`) | Only the built-in drivers exist. A `config/cache.ts` store naming an unregistered driver stops boot (`unknown_cache_driver`, which suggests `node strut install:redis`). Packages cannot replace the built-in drivers or claim the same name twice (`duplicate_cache_driver`) |
 | `Clock`, `IdGenerator` | core | everyone (testable time, UUIDv7) | Always present (core) |
 | `SocialAccounts` (`SocialAccountsToken`) *(planned for framework 0.6; [RFC-0025](rfcs/0025-social-accounts-binding.md), Accepted)* | auth (always, when installed; an app may bind its own adapter instead) | social-login: resolved per request to find, create, link and unlink users and to start sessions through auth's first-factor completion (2FA and session rotation included) | Every social sign-in fails closed with `social_accounts_unavailable` (503) and social-login warns at boot. A binding with an unknown contract `version` is treated the same |
@@ -65,8 +67,9 @@
 | `resource.after*` (framework) | auth (audit), files (commit or cleanup attached files) *(planned)* | Audit records, file lifecycle |
 | `upload.validated` (framework) | files *(planned)* | Scan, quota check, dedupe |
 | `manifest.build` (framework) | auth (`auth.fieldManifest`); files *(planned)* | Auth adapts each resource to the actor: fields the actor may not read are left out, fields they may not write are marked `readOnly`. Files will add file widgets and limits. A handler that spreads the rest of a resource passes its `relations` (many-to-many, [RFC-0011](rfcs/0011-manifest-many-to-many.md)) through unchanged; the framework re-checks them after every handler |
-| `errors.register` (core) | every package | Register error codes and default messages ([RFC-0003](rfcs/0003-errors-and-messages.md)) |
+| `errors.register` (core) | every package (observability included) | Register error codes and default messages ([RFC-0003](rfcs/0003-errors-and-messages.md)) |
 | `http.onRequest` / `http.onResponse` / `errors.unhandled` (framework) | logs | Automatic request and exception logging (the `route` template from `http.onResponse` when known). The viewer at `/_strutvane/logs` answers through `http.onRequest` by returning `response`; its IP allow-list checks `clientAddress` ([RFC-0004](rfcs/0004-logs-package.md)) |
+| `http.onRequest` / `http.onResponse` (framework); `queue.job.*` through `QueueManagerToken.listen()` (RFC-0006 §12) | observability ([RFC-0015](rfcs/0015-observability.md)) | A timing handler ordered **before** `auth.identity` (start time, incoming `traceparent`) and `observability.metrics` after it, which answers `/_strutvane/metrics` by returning `response` (closed unless a token or gate is set). `http.onResponse` gives the status and route template; job events give job spans. Every handler is fail-soft. The OTLP export and Prometheus scrapes go to systems outside Strutvane: not package connections |
 | `cli.register` (core) | every package *(planned)* | Add `sv` commands (`auth:*`, `files:*`, …). Today packages contribute commands through `strutvane.commands` in their package.json (§6.1) |
 
 **HTTP hook protocol (contracts).** The payloads of `http.onRequest` and `http.onResponse` are defined in `@strutvane/contracts` (`HTTP_HOOKS`, `HttpRequestHookPayload`, `HttpResponseHookPayload`; [RFC-0001](rfcs/0001-contracts-v0.md)), so the framework and every hooking package compile against one definition:
@@ -115,6 +118,8 @@ Install order doesn't matter. Whichever package is installed second adds the con
 | logs | framework | request and exception logging, viewer route `/_strutvane/logs`, `config/logs.ts`, `LOG_*`/`LOGS_*` keys in `.env` + `.env.example` |
 | logs | auth | `logs.view`, `logs.export` and `logs.clear` permissions; tenant-scoped viewer |
 | logs | ui | "Logs" entry in the app menu |
+| observability | framework | `config/observability.ts`, the provider, the metrics route, and `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME`, `OBSERVABILITY_METRICS_TOKEN` in `.env` + `.env.example` (empty values; never a sample token) |
+| observability | auth | nothing written (decision #149): an app that binds `permissionGate()` grants `observability.view` in its own role map |
 
 `sv remove <pkg>` reverses only that package's pieces and keeps every file you edited (it lists them).
 
@@ -165,6 +170,7 @@ The CLI vets the packages and hands the folders to the command (`ctx.packageMigr
 | + social-login | Without auth: the app binds its own `SocialAccounts` adapter, or every social sign-in fails closed. With auth: sign-in, sign-up (only where auth's and social-login's registration are both on), linking and unlinking work with no glue code, and always pass auth's second factor ([RFC-0025](rfcs/0025-social-accounts-binding.md), Accepted; planned for framework 0.6 and the matching auth and social-login minors). |
 | ui only (external API) | The UI is built from OpenAPI inference plus `ui.resources.ts`, with OIDC or custom auth through providers. |
 | auth only (in an Express/Nest app) | Identity, policies and tenancy via framework adapters ([07](07-package-auth.md)). |
+| + observability | Off unless configured: no export without `OTEL_EXPORTER_OTLP_ENDPOINT`, and the metrics endpoint answers the app's 404 until `OBSERVABILITY_METRICS_TOKEN` is set or a gate is bound. Invalid telemetry settings never stop boot ([RFC-0015](rfcs/0015-observability.md)). |
 
 ## 8. Version compatibility
 

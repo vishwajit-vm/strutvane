@@ -35,6 +35,7 @@ You need one for any change to:
 | [0012](0012-inspector.md) | `@strutvane/inspector` 0.1: a request inspector (requests, queries, jobs, notifications, exceptions) | Accepted (2026-12-12) |
 | [0013](0013-dashboards.md) | `@strutvane/dashboards` 0.1: declared admin dashboards computed on the server | Accepted (2026-12-12) |
 | [0014](0014-query-aggregates.md) | Query aggregates, group by, time buckets, row selection and `AbortSignal` (framework#41) | Accepted (2026-12-12) |
+| [0015](0015-observability.md) | `@strutvane/observability` 0.1: OpenTelemetry traces and metrics, and a Prometheus endpoint | Accepted (2026-12-28) |
 | [0016](0016-admin-screens-from-manifest.md) | Admin screens from the manifest: generic `table-timeline` and `widget-grid` screens for add-ons (decision #144, framework#42) | Accepted (2026-12-12) |
 | [0017](0017-activity-log.md) | `@strutvane/activity-log` 0.1: per-record change history and an activity feed | Accepted (2026-12-28) |
 | [0018](0018-settings.md) | `@strutvane/settings` 0.1: typed, database-backed app, tenant and user settings | Accepted (2026-12-28) |
