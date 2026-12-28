@@ -1,6 +1,6 @@
 # RFC-0033: `@strutvane/media-library` 0.1, media attached to any record
 
-- **Status:** Accepted (2026-12-28, delegated by the project lead). Accepted with the amendments of the architecture review folded in (decision #165, which also resolves catalogue conflict C7 and amends D21); the implementation changes they need are listed in §17.
+- **Status:** Accepted (2026-12-28, delegated by the project lead). Accepted with the amendments of the architecture review folded in (decision #165, which also resolves catalogue conflict C7 and amends D21); the implementation changes they need are listed in §17. §18 records where 0.1.0 as built differs.
 - **Created:** 2026-12-28
 - **Affects:** new add-on `@strutvane/media-library`; D21 in `docs/00-executive-summary.md` (amended). No framework change; the framework gaps it found are listed in §11 (framework#90, #91, #92 filed).
 - **Blueprint:** hub package checklist item 20 ("attachments, conversions, responsive images, media manager", phase 4); `docs/research/2026-11-14-package-catalogue-v2.md` §20, conflict **C7** (`files` = disk drivers + upload pipeline + scan + quotas; `media-library` = model attachments, conversions and the media manager), extension points F5, F6, F12 and U4.
@@ -91,6 +91,8 @@ RFC-0002 put attachments, image variants, EXIF stripping and signed download URL
 Tags chose one pure pivot per taggable model, because a tag links to many records and a pivot gets real foreign keys (RFC-0022 §3). Media is different: **each media row belongs to exactly one record**, and its **files** live outside the database, so a database cascade can't remove them anyway (deleting the record must also delete bytes on a disk). A per-model foreign-key column would buy referential integrity for the row and still leave the files behind. 0.1 therefore uses one polymorphic table, like spatie's `media`, keyed by the **table name** (a stable alias from `config/media.ts`, never a class name), and makes the lifecycle (§9) responsible for files and orphans.
 
 **Which class and policy guard a record (decided).** With `ModelCatalogToken` bound (framework 0.6+), the record is loaded with `forTable(table).model` and authorized with that class's policy only (RFC-0029 §6.3). If `forTable` answers `undefined` (unknown, ambiguous or admin-only table), the table is refused: a boot warning, `404 media_not_found` on every route and `MediaError('media_invalid_collection')` in app code. `models.<table>.model` is then only checked against the catalog, and a mismatch stops the boot. On framework 0.5.8 the app either registers its class (`media().register(Product)`, deprecated on arrival and removed once the catalog ships, as RFC-0029 §6.4 does for tags) or sets `models.<table>.plainRows: true` (the class's global scopes then don't apply); without either, the boot fails naming the table. A record decided only by auth's role map (no policy file) can't have media in 0.1: every route denies.
+
+*As built (0.1.0):* a catalog/config mismatch refuses the table at request time instead of stopping the boot (§18.1).
 
 **`media`** (migration `create_media_table`, written by the installer, `{ internal: true }`):
 
@@ -294,7 +296,7 @@ add():   insert row (status pending) ─► put file(s) on the disk ─► statu
 delete:  status deleting ─► delete every file (original + conversions) ─► delete the row
 ```
 
-- **The row comes first**, so a file on the disk always has a row that knows its key: a crash between the two leaves a `pending` (or `deleting`) row, never an untracked file. `add()` writes the pending row in its **own short transaction** (never the caller's), so the row is committed before any byte is written; if the caller's transaction later rolls back, the item is a normal row whose record doesn't exist, and the orphan sweep removes it.
+- **The row comes first**, so a file on the disk always has a row that knows its key: a crash between the two leaves a `pending` (or `deleting`) row, never an untracked file. `add()` writes the pending row in its **own short transaction** (never the caller's), so the row is committed before any byte is written; if the caller's transaction later rolls back, the item is a normal row whose record doesn't exist, and the orphan sweep removes it. *As built (0.1.0):* this applies only when there is no caller transaction; inside one, the pending row joins it (§18.2).
 - `media().delete(item)` and the `DELETE` route mark the row `deleting`, delete every file of the item (the derived original, every derivable conversion key, and whatever the disk lists under `media/<uuid>/`, rebuilt under that folder; idempotent: a missing file is fine), then delete the row. A disk failure leaves the row `deleting` (hidden from every list and route) for `media:clean` to retry.
 - `media().clear(record, collection?)` deletes a record's media; apps call it where they delete the record (gap 2).
 - **Single-file collections:** the previous item is deleted only after the new one is `ready`, so a failed replacement keeps the old file.
@@ -427,3 +429,10 @@ UI widgets (U4); morph relations and `hasMedia()` behaviour once F5/F6 exist; au
 - The other gaps in §11 (morph relations, `isPrivate()`, `TenantDirectory`, `lockForUpdate`, ranged reads, mounting disk signed-link routes, the RFC-0029 helpers) follow RFC-0029 or need their own issue.
 
 **files:** its docs point galleries and conversions to media-library (§15 Q1).
+
+## 18. As built (0.1.0)
+
+Two places where the released 0.1.0 differs from §4 and §9. Both keep the guarantees those sections exist for.
+
+1. **Catalog/config mismatch (§4).** §4 says a `models.<table>.model` that disagrees with `ModelCatalogToken` stops the boot. `ModelCatalogToken.forTable()` throws when called before the kernel boots, so the package can't compare the two during its own `boot()`. As built, the comparison runs at the first request that needs the table: on a mismatch the table is refused (`404 media_not_found` on every route for it, the same answer as an unknown table) and one warning naming the table and both classes is logged. The table is still never served under the wrong class or policy; only the moment of refusal moves from boot to request time.
+2. **The pending row inside a caller's transaction (§9).** §9 says `add()` writes the pending row in its own short transaction, never the caller's. As built, when the caller already has a transaction open, the pending row joins that transaction, and the files written for it are removed if that transaction rolls back. The separate short transaction is used only when there is no caller transaction. The ordering guarantee is unchanged: the row exists before any byte is written. On rollback the row goes with the transaction and the package deletes the files it wrote.
