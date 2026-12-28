@@ -191,7 +191,7 @@ Two internal tables, because the framework classifies every table as tenant-scop
 - **`tenant_feature_flag_overrides`** (with tenancy only; `t.tenant()` + `{ internal: true }`, so the framework adds the RESTRICTIVE, forced RLS policy on PostgreSQL and makes the unique index `(tenant, flag, scope_type, scope_id)`): the same columns, `scope_type` `tenant` | `user`.
 - Both are written only through this package (never routed by the generated CRUD API, never in the manifest's resources).
 - **Writes are upserts:** read the row, update it, or insert it in its own savepoint; a lost race on the unique index re-reads and updates (idempotent: setting the same value twice is one row and two `changed` events with equal `value` and `previous`).
-- **The memory store** (`store: 'memory'`, for tests and `APP_ENV=testing`) keeps the same rows in a process-local map keyed by tenant, with the same uniqueness and the same tenant guard. It is refused when `APP_ENV=production` (boot error), because it forgets every override on restart.
+- **The memory store** (`store: 'memory'`, for tests and `APP_ENV=testing`) keeps the same rows in a process-local map keyed by tenant, with the same uniqueness and the same tenant guard. It is refused unless `APP_ENV` is `testing`, `local` or `development` (boot error): elsewhere a toggle would change one process only and vanish on restart.
 
 ## 7. HTTP API
 
@@ -199,7 +199,7 @@ Mounted with `app.addRoutes` under `path` (default `/api/_features`, last segmen
 
 ### 7.1 For the browser
 
-`GET {path}` → `{ "data": { "new-checkout": true, "checkout-theme": "blue" } }`, the caller's resolved values of the flags declared `client: true`, and nothing else. The scope comes from the request only: the signed-in user's id, the request's tenant, the plan resolver. No query parameters. Guests get `401` unless `clientGuests: true` (then they get the global scope: no user, no tenant). No permission is needed: these are the caller's own flags.
+`GET {path}` → `{ "data": { "new-checkout": true, "checkout-theme": "blue" } }`, the caller's resolved values of the flags declared `client: true`, and nothing else. The scope comes from the request only: the signed-in user's id, the request's tenant, the plan resolver. No query parameters. Guests get `401` unless `clientGuests: true` (then they get the global scope: no user, no tenant, no plan, even on a tenant's host, so a signed-out visitor never sees a tenant's overrides or, through plan-based flags, its plan). A signed-in user whose id has a shape user overrides can't hold (§4) is answered without a user (logged at most once a minute) instead of failing every request. No permission is needed: these are the caller's own flags.
 
 ### 7.2 For operators
 
@@ -215,7 +215,7 @@ Mounted with `app.addRoutes` under `path` (default `/api/_features`, last segmen
 **Who may do what (deny by default):**
 
 1. No actor → `401`. No `PermissionProvider` bound → every admin check denies (one boot warning in every environment, `local` included).
-2. The permission comes first, so a caller without it can't tell an existing flag from a missing one (`403`). `PUT` and `DELETE` check only the *shape* of the body or query first (so the check can see the scope; a malformed one is `422`/`400`, which reveals nothing about flags). A provider that throws, answers anything but `{ allowed: true }`, or takes longer than 2 s is a refusal. The check is `can(actor, 'feature_flags.view' | 'feature_flags.update', undefined, { flag, scope })`, so a role map or policy can limit it per flag or scope. The names are configurable (`permissions: { view, update }`); they are two-part `<resource>.<action>`, the only shape auth's role maps grant.
+2. The permission comes first, so a caller without it can't tell an existing flag from a missing one (`403`). `PUT` and `DELETE` check only the *shape* of the body or query first (so the check can see the scope; a malformed one is `422`/`400`, which reveals nothing about flags). A provider that throws, answers anything but `{ allowed: true }`, or takes longer than 2 s is a refusal. The check is `can(actor, 'feature_flags.view' | 'feature_flags.update', undefined, { flag, scope })` (on `GET /admin/overrides` the well-formed `flag` / `scope` filters), so a provider that reads the context can limit it per flag or scope. `@strutvane/auth` 0.5's provider ignores the context (gap 10). Grant both permissions by exact name: a platform role with a resource wildcard (`*.update`) would reach them, and a global override switches a feature for every tenant; with auth, list `feature_flags` in `wildcardExclude` (the installer says so). The names are configurable (`permissions: { view, update }`); they are two-part `<resource>.<action>`, the only shape auth's role maps grant.
 3. **Context decides the scopes:**
    - a **platform** request (no request tenant, and an actor not bound to a tenant) may set and clear `global` and `plan` overrides, and `user` overrides when tenancy is off;
    - a **tenant** request may set and clear only `tenant` (its own: an `id` is refused) and `user` overrides, stored under the request's tenant;
@@ -291,6 +291,7 @@ Docs/17 needs: §3 rows for `FeatureFlagsToken` (provided by feature-flags; used
 | 7 | Two `TenantRequiredError` classes (RFC-0029 §3, not released) | matched by name and code | one exported error |
 | 8 | The installer can't ask whether tenancy is on (RFC-0018 gap 3) | `config/tenancy.ts` is read as text | an `InstallContext.app` view |
 | 9 | No tenant-prefixed, tagged cache (catalogue F16) | no cross-request cache in 0.1 (§4.3) | F16 |
+| 10 | `@strutvane/auth`'s `PermissionProvider.can` drops the `context` argument | per-flag or per-scope grants work only with a custom provider | auth forwards `context` to policies / role rules |
 
 ## 12. Failure scenarios
 
