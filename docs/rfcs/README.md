@@ -43,6 +43,7 @@ You need one for any change to:
 | [0022](0022-tags.md) | `@strutvane/tags` 0.1: tenant-scoped typed tags on any model | Accepted (2026-12-28) |
 | [0023](0023-privacy.md) | `@strutvane/privacy` 0.1: personal-data export, erasure, consent and retention | Accepted (2026-12-28) |
 | [0024](0024-api-explorer.md) | `@strutvane/api-explorer` 0.1: an interactive API explorer with same-origin try-it-out | Accepted (2026-12-28) |
+| [0027](0027-framework-0.5.5-0.5.7-surface.md) | New public surface in framework 0.5.5–0.5.7 (a record of what shipped): migration error codes, `ResourceCatalog` + `ResourceCatalogToken`, the `generatedResources` opt-in, teams generators, `APP_REQUIRE_HTTPS`, browser 404s (amends 0003) | Accepted (2026-12-28) |
 | [0028](0028-design-strata-and-default-switch.md) | `@strutvane/design-strata` (Strata, the official design) and the switch of the default design | Accepted (2026-12-28) |
 | [0029](0029-framework-extension-points.md) | Framework extension points for add-ons: tenancy reads, one tenant error, redaction profiles, model catalog, database settings, process trees, private disks, tenant directory, package-table models | Accepted (2026-12-28) |
 | [0030](0030-auth-kits-optional-auth-and-recovery.md) | Auth kits (`none`/`api`/`headless`/`basic`/`full`), optional auth at install, and `node strut auth:recover` | Accepted |
