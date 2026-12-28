@@ -1,6 +1,6 @@
 # RFC-0019: `@strutvane/agent-tools` 0.1, help for AI coding assistants
 
-- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Written with the 0.1 implementation (vishwajit-vm/strutvane-agent-tools branch `feat/agent-tools-0.1`).
+- **Status:** Accepted (by the project lead on 2026-12-28; decision #155). Open questions answered on 2026-12-28, delegated by the project lead (decision #162). Written with the 0.1 implementation (vishwajit-vm/strutvane-agent-tools branch `feat/agent-tools-0.1`).
 - **Created:** 2026-12-13
 - **Affects:** new add-on `@strutvane/agent-tools` only. No framework change; the framework gaps it found are in §9.
 - **Blueprint:** hub `docs/21-delivery-plan.md` §4.2 (order 3: "AGENTS.md, skills, local MCP docs server", 6 h), package catalogue v2 item 15, `docs/research/2026-11-14-package-catalogue.md` §4.14, `docs/research/2026-11-14-beyond-laravel.md` §4.8 (P1: "a minimal dev-only MCP server"), doc 20 (Laravel Boost parity).
@@ -135,14 +135,20 @@ It registers no provider, no route, no migration and no env key, and imports no 
 
 ## 8. Open questions
 
-The RFC was accepted on 2026-12-28 (decision #155) without answers to these questions; they stay open.
+The RFC was accepted on 2026-12-28 (decision #155) without answers to these questions. They were answered the same day by the coordinator on the project lead's delegation ("wherever you need my permission … I approve"), taking the RFC's own position where it had one and the most conservative option otherwise (decision #162).
 
 1. Support MCP `2026-07-28` (new lifecycle) once clients use it.
+   - **Decision:** yes, in a later minor, through protocol-version negotiation: the server keeps answering the version 0.1 speaks and adds `2026-07-28` once a mainstream client ships it, tested against both. Why: additive and negotiated, so no client breaks.
 2. A read-only database query tool (rolled-back transaction, RLS tenant session, row and column limits, redaction): needs a framework seam (§9) and a decision on personal data in agent context.
+   - **Decision:** not in 0.x until the framework seam (`db.readOnly(fn, { tenant })`) exists with its own RFC, and then only behind an explicit opt-in that is off by default, with a written decision on personal data in agent context. Why: query results can carry personal data into a third-party model's context; 0.1 stays read-only over code and metadata.
 3. Skills: copy packages' `ai/skills/` into `.claude/skills/` (and other agents' folders) on `agents:sync`?
+   - **Decision:** no automatic copy. `search_docs` already indexes `ai/**/*.md`; writing into agent configuration folders, if ever wanted, comes as an explicit opt-in flag in a later RFC. Why: those folders change what an assistant does, so the developer adds to them on purpose.
 4. Commit `.mcp.json` (0.1 writes it and leaves the choice to the developer) or git-ignore it?
+   - **Decision:** keep 0.1's behaviour: the file is written, not added to `.gitignore`, and the developer decides whether to commit it. It never holds a secret or an absolute path (a test asserts both). Why: nothing in it is sensitive, and committing project MCP servers is a team choice that clients already ask the user to trust.
 5. Docker mode: `node strut agents:mcp` on the host forwards into the app container; whether `strut.js`'s forwarder keeps stdin open for a long-running stdio server is not verified *(unverified)*.
+   - **Decision:** verify it with an end-to-end test against a real Docker-mode app ([strutvane-agent-tools#8](https://github.com/vishwajit-vm/strutvane-agent-tools/issues/8)); until it passes, the README documents the MCP server for the non-Docker mode only. Why: never claim what is not verified.
 6. Command names: the catalogue says `agents:sync`; the brief suggested `agent:mcp`. 0.1 uses one group, `agents:sync` and `agents:mcp`.
+   - **Decision:** keep one group, `agents:sync` and `agents:mcp`, as shipped. Why: renaming a released command breaks scripts for no gain.
 
 ## 9. Framework gaps found
 
@@ -151,7 +157,7 @@ The RFC was accepted on 2026-12-28 (decision #155) without answers to these ques
 | The route table of a booted app (`app.routes`, `actionLabel`, `routeMiddleware`) and `listAppRoutes` are not exported for add-ons | `list_routes` runs `node strut route:list --json` in a child process (slower: one boot per call) | export `listAppRoutes`/`RouteListRow` from `/console`, or `app.routeList()` |
 | `migrate:status`'s v2 implementation (`statusV2`, `migrationStatus`) is internal | `migration_status` runs the CLI in a child process | export a `migrationStatus(root)` helper |
 | No read-only query seam (a transaction that always rolls back, under the RLS session, with limits) | no database query tool (open question 2) | `db.readOnly(fn, { tenant })` |
-| `redactString` (the framework's free-text secret patterns) is not exported from `/core` | a copy of the inspector's patterns lives in `src/redact.ts` (third copy: queue-dashboard, inspector, agent-tools) | export it next to `sensitiveKeyMatcher` |
+| *(corrected 2026-12-28)* `redactString` is exported, from `@strutvane/framework/log` (public since 0.3.0, RFC-0029 §4.1), not from `/core` as first assumed | a copy of the inspector's patterns lives in `src/redact.ts` | none needed: switch to `/log`'s `redactString` in a patch after the parity corpus (decision #153, RFC-0029 item D), then delete the copy |
 | `.strutvane/resources.json`'s types (`AppMetadata`, `ResourceMetadata`) and `appModels()` are not exported | the reader in `src/project/resources.ts` validates the file itself, defensively | export `readAppMetadata` and its types from `/console` or `/devkit` |
 | The JSON envelope type (`JsonEnvelope`) is not exported from `/console` | `src/project/strut.ts` declares the fields it reads | export `JsonEnvelope` |
 | `node strut install:<name>` (ECOSYSTEM rule 3, the inspector's and this README's first draft) is not a command in framework 0.4.2: `node strut add <name>` runs a package's installer (found in the end-to-end run against a real app) | the README says `node strut add agent-tools` | add `install:<name>` as an alias of `add` for installed packages, or change the ecosystem docs |
