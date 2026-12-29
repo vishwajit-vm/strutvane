@@ -95,6 +95,10 @@ APP_ENV=production with an APP_URL that is not https (http://app.example.com): s
 
 In 0.5 the app still starts, so an `npm update` never stops a running deployment. Set `APP_REQUIRE_HTTPS=true` to get the 0.6 behaviour now: the app then refuses to start (`insecure_configuration`) before the port opens. `node strut security:check` and `node strut doctor` (check `app-url-https`) fail with the same text. Only the address's origin is ever printed, so a password pasted into `APP_URL` never reaches a log. The scheme counts in any letter case (`HTTPS://…` is https too).
 
+:::caution[Coming in 0.6]
+From framework 0.6 the refusal is the default: the start stops with `app_url_not_https`, `http://localhost` included. The opt-out is `APP_REQUIRE_HTTPS=false` (or `0`, `no`, `off`), only for a proxy that rewrites the scheme and makes the cookies `Secure` itself. See the [Upgrade Guide](../upgrade/#production-refuses-an-app_url-that-isnt-https).
+:::
+
 Want to commit production settings safely? `node strut env:encrypt --env production` encrypts `.env.production` so the encrypted file can live in Git; the server decrypts it with a key you keep in the host's secrets. See [Configuration](../configuration/#committing-an-encrypted-envproduction).
 
 ## Step 3: migrate safely

@@ -3,12 +3,65 @@ title: Upgrade Guide
 description: Move an app to the newest Strutvane line, one step at a time. Every change that can affect you, how likely it is, what to do, and why it changed.
 ---
 
-This guide walks you from one Strutvane line to the next. Each change says how likely it is to affect you, what to do, and why it changed. The newest move, **0.4 to 0.5**, comes first. The moves from 0.3 to 0.4 and from 0.2 to 0.3 are further down, for apps that are a line or two behind: do them in order.
+This guide walks you from one Strutvane line to the next. Each change says how likely it is to affect you, what to do, and why it changed. The newest released move, **0.4 to 0.5**, comes first, after a preview of what 0.6 will ask of you. The moves from 0.3 to 0.4 and from 0.2 to 0.3 are further down, for apps that are a line or two behind: do them in order.
 
 :::tip[In short]
 Move `@strutvane/framework`, `@strutvane/auth`, `@strutvane/ui` and your design to the new range **together**, run `npm install`, then run `node strut migrate`.
 Work from the top of each section: high impact first.
 :::
+
+## Upgrading to 0.6 from 0.5 (upcoming)
+
+:::caution[Coming in 0.6]
+Framework 0.6.0 is not released yet; 0.5 is the current line. This preview lists the 0.6 changes that are already decided, so you can prepare a 0.5 app now. The full section, with every 0.6 change and the upgrade time, replaces it when 0.6.0 ships.
+:::
+
+**Before you start:** on framework 0.5.7 or later, run `node strut doctor` (check `app-url-https`) or `node strut security:check` against your production `.env`. They fail on exactly the deployments that 0.6 refuses to start.
+
+### High impact changes in 0.6
+
+- [Production refuses an `APP_URL` that isn't https](#production-refuses-an-app_url-that-isnt-https)
+
+### Production refuses an `APP_URL` that isn't https
+
+**Likelihood of impact: High** for apps whose production `APP_URL` isn't `https://`; none for the others.
+
+**What changes.** With `APP_ENV=production` (an unset `APP_ENV` counts as production) and an `APP_URL` that isn't an `https://` address, `node strut start` and `node strut dev` **stop** after the app boots and before the port opens, with the code `app_url_not_https` (exit code 3). 0.5.7 only logs an error line and starts. Loopback addresses are refused too: `http://localhost`, `http://127.0.0.1`, `http://[::1]` and `*.localhost`. Other environments (`local`, `testing`, `staging`…) are not checked, and commands such as `migrate` still run.
+
+**Why.** The session, CSRF and maintenance-bypass cookies get `Secure` and the `__Host-` prefix only from an `https://` `APP_URL`. With anything else they travel in clear text, and an error line on a busy server is easy to miss.
+
+**Who is affected.** Apps that run production with an `http://` `APP_URL`, with no `APP_URL` at all, or with a development `.env` that was deployed by mistake.
+
+**What to do:**
+
+1. Set `APP_URL` in the production `.env` to the `https://` address people open.
+2. Behind a TLS-terminating proxy (a load balancer, nginx, a platform's router), `APP_URL` is still that `https://` address, and `TRUST_PROXY` is the number of proxies in front. That needs no opt-out.
+3. Only when a proxy in front rewrites the scheme and makes the cookies `Secure` itself, so the app must keep an `http://` `APP_URL`, set the opt-out. The app then starts and logs a warning on every start, and `doctor` and `security:check` keep failing, because the app's own cookies are still not `Secure`.
+4. To try a production build on your machine, use an `https://localhost` address or the opt-out.
+5. If a deploy script matches the code of 0.5.7's opt-in refusal, change `insecure_configuration` to `app_url_not_https`.
+
+```ini title=".env (production)"
+APP_URL=https://app.example.com
+TRUST_PROXY=1
+# Only for a proxy that rewrites the scheme and makes the cookies Secure itself:
+# APP_REQUIRE_HTTPS=false
+```
+
+| | 0.5 | 0.6 |
+|---|---|---|
+| Production with an `APP_URL` that isn't https | one error line, the app starts | the start stops with `app_url_not_https` |
+| `APP_REQUIRE_HTTPS` | off unless `true` | **on unless** `false`, `0`, `no` or `off` (any letter case); a typo keeps it on |
+
+**What you'll see** if `APP_URL` still isn't https (only the address's origin is printed, never a password, path or query):
+
+```text
+The app refuses to start: APP_ENV=production with an APP_URL that is not https (http://app.example.com): session and CSRF cookies can't be Secure.
+Set APP_URL to the public https URL people open. Behind a TLS-terminating proxy that is still the https URL (and set TRUST_PROXY to the number of proxies). Only if a proxy in front rewrites the scheme and makes the cookies Secure itself, set APP_REQUIRE_HTTPS=false to start anyway.
+```
+
+See [Deployment](../deployment/#step-2-production-settings) for every production setting.
+
+---
 
 ## Upgrading to 0.5 from 0.4
 
@@ -739,6 +792,15 @@ node strut queue:table, then node strut migrate
 
 **Why:** the app uses the `database` queue connection (the default outside tests), and its tables don't exist yet.
 **Fix:** run the two commands above, or set `QUEUE_CONNECTION=sync`.
+
+### The app won't start: `app_url_not_https` (0.6)
+
+**Why:** `APP_ENV` is `production` (or unset) and `APP_URL` isn't an `https://` address. From 0.6 that stops the start instead of only logging an error.
+**Fix:** set `APP_URL` to the `https://` address people open, with `TRUST_PROXY` behind a proxy, as in [Production refuses an `APP_URL` that isn't https](#production-refuses-an-app_url-that-isnt-https). Check it before you deploy:
+
+```bash
+node strut security:check
+```
 
 ### npm says no version matches `@next`
 
