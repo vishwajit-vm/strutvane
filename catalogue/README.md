@@ -74,7 +74,7 @@ Pre-release versions (`0.2.0-next.0`) are compared at the release-line level for
 
 | Path | What |
 |---|---|
-| `source.json` | The hand-edited source (63 entries; statuses and framework ranges as of 2026-12-29, the npm snapshot of 2026-12-29). |
+| `source.json` | The hand-edited source (64 entries; statuses and framework ranges as of 2026-12-29, the npm snapshot of 2026-12-29). |
 | `catalogue.json` | The built index (format 2; `repo` added as an optional field). Never edit by hand. |
 | `snapshots/npm.json`, `snapshots/repos.json` | The recorded live state the offline mode replays. Never edit by hand. |
 | `schema/` | Generated JSON Schemas: manifest v1, catalogue v2, source v1. |

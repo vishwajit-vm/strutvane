@@ -1,5 +1,25 @@
 # NEXT: hub `catalogue/` (branch `feat/catalogue`)
 
+## `catalogue/1229-strata` (2026-12-29, agent for the account A coordinator): PR into `catalogue/1229-released-addons`, not merged
+
+Goal: the Strata default switch (ADR-0024, RFC-0028 §4) takes Strata's catalogue entry from this source,
+not from a hand-added entry in create-strutvane (create-strutvane#33 copies `catalogue.json` from here).
+
+- **`source.json`:** new `strata` design (`@strutvane/design-strata`, released since `0.5`, framework
+  `^0.5`, "Bold, clear and clean: ink outlines on paper (default)"). Crisp's description drops
+  "(default)" and says what it is for: "Clean, minimal and business-first; good for dense data".
+- **Live `build`** (npm, 2026-12-29 evening): adds design-strata 0.5.0 to `snapshots/npm.json`, and
+  framework 0.5.9 (released 2026-12-29, GitHub Release v0.5.9) moves the 0.5 line to 0.5.9.
+  50 packages (34 published), 6 in history.
+- **design-strata 0.5.0's `strutvane` block** has catalogue fields without `"manifestVersion": 1`, so
+  the source speaks for it (its description, 67 characters, would also be too long). `check` reports
+  it; fix in design-strata's next release.
+- **`snapshots/repos.json`** is not refreshed here: a live `check` run with a maintainer's `gh` login also
+  records the org's private repositories, which must not land in this public snapshot. So offline `check`
+  reports `strutvane-design-strata` as missing from the org until the nightly job (public repos only)
+  records it. Every other `check` finding is unchanged, apart from design-strata's manifest note above.
+- Gate: see the PR.
+
 ## `catalogue/1229-released-addons` (2026-12-29, agent for the account A coordinator): PR into `catalogue/1215-search`, not merged
 
 Goal: create-strutvane offers the add-ons released on 2026-12-28/29 (question 22 showed them only with

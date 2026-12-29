@@ -1077,6 +1077,41 @@
         }
       }
     },
+    "@strutvane/design-strata": {
+      "distTags": {
+        "latest": "0.5.0",
+        "reserved": "0.0.0-reserved.0"
+      },
+      "versions": {
+        "0.5.0": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.5.2",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "strata",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-strata#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "bold",
+              "clear",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.5.0",
+            "category": "design",
+            "description": "Bold, clear and clean: ink outlines and paper layers (recommended).",
+            "displayName": "Strata"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-strata.git"
+        },
+        "0.0.0-stage": {},
+        "0.0.0-reserved.0": {
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-strata.git"
+        }
+      }
+    },
     "@strutvane/design-vivid": {
       "distTags": {
         "latest": "0.5.0",
@@ -1247,10 +1282,23 @@
     },
     "@strutvane/framework": {
       "distTags": {
-        "latest": "0.5.8",
+        "latest": "0.5.9",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.9": {
+          "peerDependencies": {
+            "@electric-sql/pglite": ">=0.5.16",
+            "@libsql/client": ">=0.18.0",
+            "mysql2": ">=3.27.0",
+            "pg": ">=8.23.0"
+          },
+          "strutvane": {
+            "compat": "^0.5.0",
+            "commands": "./dist/commands.mjs"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-framework.git"
+        },
         "0.5.8": {
           "peerDependencies": {
             "@electric-sql/pglite": ">=0.5.16",
