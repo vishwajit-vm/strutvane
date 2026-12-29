@@ -7,7 +7,30 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2026-12-28 ~23:10 IST — **run continues overnight; the lead set a strict stop at 70% weekly (stop protocol from 67%) and delegated pending decisions at ~22:00** ("wherever you need my permission … I approve"). Weekly ~41% at this save. Checked by the coordinator with `npm view` / `gh`._
+_Last updated: 2026-12-29 ~06:10 IST — **overnight run (the lead asleep; strict stop at 70% weekly, stop protocol from 67%; pending decisions delegated by the lead on 28 Dec ~22:00).** Weekly 65% at the stop (started early so the save finishes before 70%). Merges checked with `gh`; gate numbers marked "coordinator" were re-run by the coordinator 3× in a row, everything else is *(agent-reported)*._
+- **Staged for the lead's approval (npm 2FA):** oauth-server **0.1.0** `9a90e3e7-73a9-4882-af10-c4a3738b7d8e`. Release runs still in flight (ids captured in the next save): tags 0.1.0, privacy 0.1.0, media-library 0.1.0 (version PR #6), feature-flags 0.1.0, settings 0.1.0, files 0.1.0 (**npm 403 again** on run 52239856507 at 04:33 — needs the lead's npm support reply), activity-log 0.1.0 (already staged earlier, E409 on re-run).
+- **Add-on RFCs accepted on the lead's delegation (29 Dec):** RFC-0034 feature-flags #163, RFC-0037 resource-views #164, RFC-0033 media-library #165 (+ as-built note hub#103), RFC-0040 form-builder #166, RFC-0035 webhooks #167, RFC-0038 notification-channels #168, RFC-0039 translations #169, RFC-0041 workflows #170, RFC-0032 pdf #171. RFC-0036 mail-templates (hub#89) waits for review fixes (take #172+).
+- **New add-ons (package PR `feat/<name>-0.1` #1 each):**
+  - media-library: merged a72cb59 (coordinator gate 3× green at d2757e7, 213 tests); version PR #6 → 0.1.0.
+  - feature-flags: coordinator gate 3× green at a76b6db (180 tests); first-release chain running.
+  - workflows: coordinator gate 3× green at fb2a381 (152 tests) before acceptance; RFC follow-ups (14, incl. two blockers) partly done (stopped; see NEXT.md).
+  - form-builder: RFC follow-ups done, coordinator gate 3× green at 648f06b (186 tests); needs the lead's npm trusted publisher. Residual risk (public forms: many valid addresses can use up hourly budgets) accepted, to note in RFC-0040 §13.
+  - notification-channels: RFC follow-ups done at c3accbc (213 tests, agent-reported); coordinator gate + first release chained (shell job, left running).
+  - webhooks: RFC follow-ups 1–7 pushed (9ce4408), 8–11 not done (stopped).
+  - pdf: RFC follow-ups done at 410a788 (309 tests, agent-reported); coordinator gate + first release chained (shell job, left running).
+  - translations: RFC follow-ups partly done, WIP pushed at ea45c8b (stopped mid-way; see the branch's NEXT.md).
+  - mail-templates: independent-review findings all fixed at 831fd5c (361 tests, agent-reported); RFC-0036 (hub#89) updated, acceptance not finished (stopped) — take decision #172+; coordinator gate queued.
+  - resource-views: 2dc18bb matches RFC-0037; held until framework 0.6.0 is on npm.
+  - translations, form-builder, workflows need the lead's npm trusted publisher before their first release.
+- **Full stop by the lead at ~05:55 ("stop now"): every background job was stopped too** (no watchers run). So these are NOT merged/staged yet and the next session must re-run them: version PRs media-library#6, pdf#2, notification-channels#2 (packages merged: a72cb59, b8545b5, 1f15fee); feature-flags#1 (coordinator gate 3× green at a76b6db) → first release; settings#4 → first release; framework #78/#80/#88/#103/#104; the remaining tooling sync PRs. Also coordinator gate 3× green: mail-templates 831fd5c, pdf 410a788, notification-channels c3accbc. privacy#9 merged.
+- **Docker cleanup at the stop (the lead, 29 Dec):** removed 18 Strutvane test database volumes (2.68 GB), 8 test images (postgres 18, mysql 8.4, mariadb 11.4, node 24, meilisearch, typesense, mailpit; 5.48 GB), 3 test-app networks and all unused build cache (5.13 GB): ~13.3 GB freed inside Docker. Other projects' containers, volumes and images untouched. The Docker disk file `docker_data.vhdx` is still 189.5 GB on C: and shrinks only when the lead compacts it with Docker Desktop stopped.
+- **Merged since the last save:** backup#8 (59b4f10), api-explorer#7 (3da5f7b), privacy#9 (coordinator gate 3× green at ca61405), hub#96/#93/#95/#97/#99/#94/#103/#101, 13 of 31 tooling sync PRs (loop continues).
+- **framework:** 0.5.9 still waits for #78, #80, #88 (+ two hardening PRs) on macOS runners, then the version PR. 0.6.0 = #76 + #81, plus #100 (#90 ISO-BMFF types) and #105 (#91 model-deleted `keyText`) — merge after 0.5.9. New framework issues from the RFC reviews: #95–#99, #101, #102.
+- **auth#41:** merged 103703d (coordinator gate 3× green at 6488864). Next: auth version PR (0.5.8) with a full gate incl. integration.
+- **tooling#17** merged f6c6190 (sync targets for the ten new add-ons; coordinator gate 3×). Eight new add-ons carry pre-tooling#16 action pins → sync PR after each first merge.
+- **ui:** board/calendar screen renderers for resource-views (hub#102) started, stopped before a PR (branch `feat/board-calendar-screens`, check its NEXT.md).
+
+_Previous update: 2026-12-28 ~23:10 IST — **run continues overnight; the lead set a strict stop at 70% weekly (stop protocol from 67%) and delegated pending decisions at ~22:00** ("wherever you need my permission … I approve"). Weekly ~41% at this save. Checked by the coordinator with `npm view` / `gh`._
 - **Live on npm 28 Dec (the lead approved; each `npm view` gitHead = merge commit, GitHub Release created):**
   - auth **0.5.7** (2ca1122)
   - comments **0.1.0** (4bd7880)
