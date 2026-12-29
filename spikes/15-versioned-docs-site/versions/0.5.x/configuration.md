@@ -351,7 +351,7 @@ You don't edit the Docker values by hand: the installer writes the values that m
 ## The files next to `.env`
 
 - **`strutvane.json`** (committed) records every installer answer, defaults included, so `node strut add <name>` later knows what you picked. It **never holds a secret**.
-- **`config/ui.ts`** (full-stack apps) names your design (`design: 'crisp'`), the default appearance and the UI languages. See [Designs](../designs/).
+- **`config/ui.ts`** (full-stack apps) names your design (`design: 'strata'`), the default appearance and the UI languages. See [Designs](../designs/).
 - **`.strutvane/`** (committed) holds generated types, metadata and SQL.
 - **`.strutvane/local/`** (git-ignored) holds this computer's own state, such as the installer's progress, so `npm run setup` can skip what's done. It holds no secret either.
 

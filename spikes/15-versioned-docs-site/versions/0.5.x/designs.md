@@ -1,14 +1,14 @@
 ---
 title: Designs
-description: Pick the look of your admin UI when you create the app (Crisp or Vivid), restyle it with your own brand colour, font, corners and density, and switch to another design later with one command.
+description: Pick the look of your admin UI when you create the app (Strata, Crisp or Vivid), restyle it with your own brand colour, font, corners and density, and switch to another design later with one command.
 ---
 
 Your app's screens (lists, forms, detail pages, the sidebar) come from `@strutvane/ui`. How they **look** comes from a separate **design package**. You pick one when you create the app, adjust it in one small file you own, and can swap it for another design later without touching a single screen.
 
 :::tip[In short]
-Pick Crisp (the default) or Vivid when you create the app.
+Pick Strata (the default), Crisp or Vivid when you create the app.
 Put your brand colour, font, corners and density in `resources/ui/theme.css`; that file is yours and survives every switch and upgrade.
-Switch later with `node strut design:use vivid`.
+Switch later with `node strut design:use crisp` (or `vivid`).
 :::
 
 ## What a design is
@@ -18,22 +18,23 @@ A Strutvane admin is split into two parts:
 | Part | Package | What it holds |
 |---|---|---|
 | **Behaviour** | `@strutvane/ui` | The CRUD screens, tables, forms, filters, the sidebar, the command palette, keyboard shortcuts and accessibility. No colours or layout chrome of its own. |
-| **Look** | a **design package**, such as `@strutvane/design-crisp` | **Tokens** (named values for colour, type, spacing, radius and density, in light and dark), fonts, the **shell** (sidebar, top bar and the sign-in layout), component skins, the chart palette and empty-state illustrations. |
+| **Look** | a **design package**, such as `@strutvane/design-strata` | **Tokens** (named values for colour, type, spacing, radius and density, in light and dark), fonts, the **shell** (sidebar, top bar and the sign-in layout), component skins, the chart palette and empty-state illustrations. |
 
 A **token** is a named setting, written as a CSS variable such as `--radius`, that every component reads instead of a hard-coded value. Change the token and every button, card and input follows.
 
 Why the split: the screens never mention a colour, so a design can change everything you see without changing what any screen does. That's also why switching designs later is one command.
 
-## The two designs
+## The three designs
 
 Each design is named with one short word describing its feel, so you choose by look:
 
 | Design | Package | Feel | Good for |
 |---|---|---|---|
-| **Crisp** (default) | `@strutvane/design-crisp` | Clean and minimal: quiet neutrals, one confident accent, hairlines instead of shadows, dense readable tables | Back office, ERP, finance, B2B SaaS admin |
+| **Strata** (default) | `@strutvane/design-strata` | Bold, clear and clean: a warm cream ground, paper sheets with 2 px ink outlines, one orange accent, big readable headings | Most apps: the official Strutvane look |
+| **Crisp** | `@strutvane/design-crisp` | Clean and minimal: quiet neutrals, one confident accent, hairlines instead of shadows, dense readable tables | Dense data work: back office, ERP, finance, B2B SaaS admin |
 | **Vivid** | `@strutvane/design-vivid` | Colourful: soft-shadow cards, gradient charts, roomier spacing | Analytics, customer-facing dashboards, product consoles |
 
-Both have a light and a dark mode, and both are at 0.5.0, matching `@strutvane/ui` 0.5. Since 0.5, both also style what ui 0.5 adds: the admin pages that add-ons register (timeline tables and dashboards with stat, chart and table cards) and the list of a record's many-to-many links with its "add a link" picker.
+All three have a light and a dark mode and pass the same [design contract](#the-design-contract). Strata 0.5.0 needs `@strutvane/ui` 0.5.2 or later, which new apps get; Crisp and Vivid are at 0.5.0, matching `@strutvane/ui` 0.5. Since 0.5, Crisp and Vivid also style what ui 0.5 adds: the admin pages that add-ons register (timeline tables and dashboards with stat, chart and table cards) and the list of a record's many-to-many links with its "add a link" picker.
 
 ## Choosing a design when you create the app
 
@@ -47,23 +48,26 @@ npm create strutvane@latest my-app
 
 ```text
 ? Which design should your app use?
-❯ Crisp   Clean, minimal and business-first (recommended)
+❯ Strata  Bold, clear and clean: ink outlines and paper layers (recommended)
+  Crisp   Clean, minimal and business-first
   Vivid   Colourful, modern dashboards
 ```
 
 The final "Ready" box includes a line like this, so you know where to go next:
 
 ```text
-   Restyle:     resources/ui/theme.css, or switch: node strut design:use vivid
+   Restyle:     resources/ui/theme.css, or switch: node strut design:use crisp
 ```
 
 ### Choosing without questions
 
-Every question has a flag. `--design` takes `crisp` or `vivid`; `--yes` (and CI, or no terminal) picks **Crisp**:
+Every question has a flag. `--design` takes `strata`, `crisp` or `vivid`; `--yes` (and CI, or no terminal) picks **Strata**:
 
 ```bash
-npm create strutvane@latest my-app -- --design vivid --yes
+npm create strutvane@latest my-app -- --design crisp --yes
 ```
+
+Strata became the default in the installer release after create-strutvane 0.5.7, which picked Crisp. A script that relied on that passes `--design crisp`. Apps made before keep their design.
 
 Remember the `--` before the installer's options: without it, npm keeps the flags for itself. See [Installation](../installation/).
 
@@ -84,15 +88,15 @@ Three places, each with one job.
 
 ```ts title="config/ui.ts"
 // The look of the React UI. The screens come from @strutvane/ui (behaviour only); the design
-// package @strutvane/design-crisp gives them their colours, fonts, layout shell and component styles.
+// package @strutvane/design-strata gives them their colours, fonts, layout shell and component styles.
 //
 // Switch design later with one command (it swaps the package and updates this file):
-//   node strut design:use <crisp|vivid>
+//   node strut design:use <strata|crisp|vivid>
 //
 // Your own brand colour, font or corner radius? Do not edit the design package: put overrides in
 // resources/ui/theme.css. That file is yours, so it stays when you switch or upgrade the design.
 export default {
-  design: 'crisp',
+  design: 'strata',
   /** light, dark or system (each user can still switch in the app). */
   appearance: 'system',
   /** UI languages; add more any time. */
@@ -192,12 +196,12 @@ Your screens don't change, because they only use `@strutvane/ui` components, and
 
 With Docker, type the command on your computer as usual: it runs inside the app container, like every `node strut` command. See [Docker](../docker/).
 
-## Strata, a third design
+## Strata, the default design
 
-**Strata** (`@strutvane/design-strata`) is a third first-party design. Its feel is bold, clear and clean: a warm cream background, paper "sheets" with 2 px ink outlines and hard offset shadows, pill-shaped controls, Bricolage Grotesque headings with Inter for text, one orange accent and six pastel colours for categories. It has a light and a dark theme, and it passes the same [design contract](#the-design-contract) as Crisp and Vivid.
+**Strata** (`@strutvane/design-strata`) is the default design for new apps. Its feel is bold, clear and clean: a warm cream background, paper "sheets" with 2 px ink outlines and hard offset shadows, pill-shaped controls, Bricolage Grotesque headings with Inter for text, one orange accent and six pastel colours for categories. It has a light and a dark theme, and it passes the same [design contract](#the-design-contract) as Crisp and Vivid.
 
 :::note
-`@strutvane/design-strata` 0.5.0 is on npm. It needs `@strutvane/ui` 0.5.2 or later (`^0.5.2`) and React 19.2. Crisp stays the default. In 0.5, the installer's `--design` and `node strut design:use` know only `crisp` and `vivid`, so you switch to Strata by hand (below).
+`@strutvane/design-strata` 0.5.0 is on npm. It needs `@strutvane/ui` 0.5.2 or later (`^0.5.2`) and React 19.2; new apps get both. In 0.5, `node strut design:use` knows only `crisp` and `vivid`: it switches a Strata app to either, but to move an older app to Strata you switch by hand (below).
 :::
 
 ### Switching an app to Strata by hand

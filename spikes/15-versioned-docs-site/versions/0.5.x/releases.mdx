@@ -102,7 +102,7 @@ const rows = await Invoice.query().aggregate({
 - [Webhooks](../packages/catalogue/#pkg-webhooks) (`@strutvane/webhooks`): signed webhooks with retries and a delivery log, and checks for the ones you receive. See [Webhooks](../webhooks/).
 - [Feature flags](../packages/catalogue/#pkg-feature-flags) (`@strutvane/feature-flags`): typed flags per user, team or plan, with percentage rollouts and a kill switch. See [Feature Flags](../feature-flags/).
 - [Mail templates](../packages/catalogue/#pkg-mail-templates) (`@strutvane/mail-templates`): transactional mails each team can reword per language, with preview, publish and rollback. See [Mail Templates](../mail-templates/).
-- [Strata](../packages/catalogue/#pkg-design-strata) (`@strutvane/design-strata`) 0.5.0: a third design for the admin. Crisp stays the default, and you switch to Strata by hand. See [Strata, a third design](../designs/#strata-a-third-design).
+- [Strata](../packages/catalogue/#pkg-design-strata) (`@strutvane/design-strata`) 0.5.0: a third design for the admin, and since the installer release after create-strutvane 0.5.7 the default for new apps (Crisp and Vivid stay). See [Strata, the default design](../designs/#strata-the-default-design).
 
 **The inspector and dashboards get admin pages.** [Inspector](../inspector/) 0.2 and [Dashboards](../dashboards/) 0.2 need framework 0.5 and show up in the admin: the inspector as a timeline at `/inspector`, each dashboard at `/dashboards/<name>`. [Observability](../observability/) 0.1.2 works with 0.5 too.
 

@@ -20,7 +20,7 @@ Every kit is the same framework with more or fewer files, so you can still chang
 
 ## The smallest example
 
-Take the defaults and you get the full kit with admin screens, in the Crisp design:
+Take the defaults and you get the full kit with admin screens, in the Strata design:
 
 ```bash
 npm create strutvane@latest my-app -- --yes
@@ -97,16 +97,17 @@ The API lives under `/api`. Want versioned URLs such as `/api/v1/posts`? That's 
 
 API clients authenticate with tokens: `Authorization: Bearer …`. See [Authentication](../authentication/) and [API Tokens](../api-tokens/).
 
-## The look: Crisp or Vivid
+## The look: Strata, Crisp or Vivid
 
-The full kit comes in one of two **designs**. A design is a package that gives every screen its colours, fonts, layout and component styles; the screens themselves stay the same.
+The full kit comes in one of three **designs**. A design is a package that gives every screen its colours, fonts, layout and component styles; the screens themselves stay the same.
 
 | Design | Feel | Good for |
 |---|---|---|
-| **Crisp** (default) | Clean, minimal, quiet colours, dense readable tables | Back office, ERP, finance, B2B SaaS admin |
+| **Strata** (default) | Bold, clear and clean: ink outlines on paper, one orange accent | Most apps: the official Strutvane look |
+| **Crisp** | Clean, minimal, quiet colours, dense readable tables | Dense data work: back office, ERP, finance, B2B SaaS admin |
 | **Vivid** | Colourful, soft-shadow cards, gradient charts, roomier spacing | Analytics, customer-facing dashboards, product consoles |
 
-Both have light and dark modes and pass the same accessibility checks. Switch any time with `node strut design:use vivid`; your own `theme.css` stays. See [Designs](../designs/).
+All three have light and dark modes and pass the same accessibility checks. Switch any time with `node strut design:use crisp` (or `vivid`); your own `theme.css` stays. See [Designs](../designs/).
 
 ## Sign-in screens
 
