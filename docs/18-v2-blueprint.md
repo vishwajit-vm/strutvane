@@ -56,7 +56,7 @@ Every question has a flag, so `--yes` (or CI, or no terminal) takes the defaults
 |---|---|---|---|---|
 | 1 | Project | ★ Project name / folder | `[folder]` | — |
 | 2 | App | ★ What are you building? | **Full app (API + admin UI)**, API only | — |
-| 3 | App | ★ Design (full app only) | **Crisp**, Vivid; **Strata** becomes the default once it ships (§5.1, ADR-0024) | `@strutvane/design-*` |
+| 3 | App | ★ Design (full app only) | **Crisp**, Vivid; **Strata** (on npm since 2026-12-29) becomes the default in a later installer release (§5.1, ADR-0024) | `@strutvane/design-*` |
 | 4 | App | UI starter | **Admin screens from your models**, blank React app | `@strutvane/ui` |
 | 5 | Sign-in | ★ How do people sign in? | **Email and password**, email link only (passwordless), no sign-in | `@strutvane/auth` |
 | 6 | Sign-in | Extra sign-in security (multi-select) | **two-factor (authenticator app + recovery codes)**, **email verification**, passkeys, public registration (off by default) | `@strutvane/auth` |
@@ -280,7 +280,7 @@ Everything lives in the GitHub org **`vishwajit-vm`**, one repo per role, exactl
 | `laravel/docs` | `strutvane-docs` (one branch per version) | — |
 | Fortify + Sanctum | `strutvane-auth` | `@strutvane/auth` |
 | Filament / Nova | `strutvane-ui` | `@strutvane/ui` (behaviour; no look of its own) |
-| (starter-kit looks) | `strutvane-design-strata` (the default once published, ADR-0024), `strutvane-design-crisp` (default until then), `strutvane-design-vivid` | `@strutvane/design-crisp`, `@strutvane/design-vivid` (§5.1) |
+| (starter-kit looks) | `strutvane-design-strata` (published 0.5.0; the installer's default after the switch, ADR-0024), `strutvane-design-crisp` (the default until then), `strutvane-design-vivid` | `@strutvane/design-strata`, `@strutvane/design-crisp`, `@strutvane/design-vivid` (§5.1) |
 | Horizon, Telescope, Cashier, Scout, Socialite… | `strutvane-log-viewer` (from today's logs), `strutvane-files`, later one repo per add-on | `@strutvane/<name>` |
 | (governance) | `strutvane`: the ecosystem hub (blueprint, ADRs, RFCs, roadmap, spikes, package index) | — |
 
@@ -305,6 +305,7 @@ The original monorepo plan below is superseded by this table:
 - **First-party packages** depend only on the framework, as a peer, and install with `node strut install:<x>`:
   - **Phase 1:** `auth` (Fortify + Sanctum: sign-in features, tokens, 2FA, passkeys, teams, owned screens), `ui` (React kit plus the auto CRUD admin and sidebar), `create-strutvane`, `strutvane` (a small `npx` guard) and `log-viewer`.
   - **Later:** files, redis, queue-dashboard, inspector, observability, search, import-export, agent-tools, social-login, sso, oauth-server, mcp-server, feature-flags, webhooks, billing, realtime, notification-channels, dashboards, ai, workflows, browser-testing, backup. See the package catalogue.
+  - **On npm by 2026-12-29** (each package's own repo, `vishwajit-vm/strutvane-<name>`): log-viewer, redis, queue-dashboard, inspector, observability, health, search, import-export, charts, dashboards, social-login, agent-tools, api-explorer, activity-log, settings, media-library, tags, comments, pdf, privacy, backup, oauth-server (client credentials only), feature-flags, webhooks, notification-channels and mail-templates, plus the three designs. Built but not on npm yet: files (npm refuses the publish), resource-views, translations, form-builder and workflows. Versions: the [package checklist](research/2026-11-14-package-checklist.md); live status: [STATE.md](../STATE.md).
 - **All catalogue packages will be built** (project lead, 2026-11-14). No package is dropped. The master list is `docs/research/2026-11-14-package-checklist.md`: the 28 above plus the catalogue v2 additions, such as `charts` and `graphql`.
 - **Merged into framework:** contracts, core, cli, devkit, and the logs pipeline (the viewer becomes `log-viewer`). Old npm names get `npm deprecate` with a pointer.
 - **Retired** (marked obsolete, never deleted): the registry compiler, the CLI field-spec parser, the three-way merge engine and `upgrade`, the separate launcher and release-channel logic, polyrepo sync tooling, and Better Auth as the default engine.
@@ -409,15 +410,15 @@ The admin UI is split into **what it does** and **what it looks like**:
   - empty-state illustrations;
   - its own `DESIGN.md`.
 
-Two first-party designs at launch, and a third, **Strata**, that becomes the default once it is published ([ADR-0024](adr/0024-strata-becomes-the-default-design.md), [RFC-0028](rfcs/0028-design-strata-and-default-switch.md); existing apps never switch). Each is named with one short word describing its feel, so people choose by look:
+Two first-party designs at launch, and a third, **Strata**, published as `@strutvane/design-strata` 0.5.0 on 2026-12-29. Strata becomes the default once the installer switches ([ADR-0024](adr/0024-strata-becomes-the-default-design.md), [RFC-0028](rfcs/0028-design-strata-and-default-switch.md); existing apps never switch). Each is named with one short word describing its feel, so people choose by look:
 
 | Design | Package | Feel | Good for | Mockup |
 |---|---|---|---|---|
-| **Strata** (the default once published) | `@strutvane/design-strata` | bold, clear and clean: ink outlines, paper layers, hard "slab" shadows | the official look of the docs and new apps | [spec](designs/strata.md) |
-| **Crisp** (default until Strata ships; then the "dense data" choice) | `@strutvane/design-crisp` | clean, minimal, quiet colours, dense readable tables, business-first | back office, ERP, finance, B2B SaaS admin | spike 19 |
+| **Strata** (on npm; the default after the installer switch) | `@strutvane/design-strata` | bold, clear and clean: ink outlines, paper layers, hard "slab" shadows | the official look of the docs and new apps | [spec](designs/strata.md) |
+| **Crisp** (the installer's default until the switch; then the "dense data" choice) | `@strutvane/design-crisp` | clean, minimal, quiet colours, dense readable tables, business-first | back office, ERP, finance, B2B SaaS admin | spike 19 |
 | **Vivid** | `@strutvane/design-vivid` | colourful, soft-shadow cards, gradient charts, roomier spacing | analytics, customer-facing dashboards, product consoles | spike 17 |
 
-**Installer** (full stack only; flag `--design crisp|vivid`, plus `strata` once published; `--yes` picks Crisp until Strata ships, then Strata, RFC-0028 §4):
+**Installer** (full stack only; flag `--design crisp|vivid`, and `--yes` picks Crisp. The switch release adds `strata` and makes it the `--yes` default, RFC-0028 §4; create-strutvane 0.5.7 doesn't offer Strata yet):
 
 ```text
 ? Which design should your app use?
@@ -568,6 +569,8 @@ HTTP hardening; RLS tenancy and `tenancyAudit`; the policy→SQL compiler and NU
 | **2 Background work (0.3)** | Queue, mail drivers, notifications (+ the bell), scheduler, cache, redis, queue-dashboard, **social-login and agent-tools (moved up: the installer asks about them)** | |
 | **3 Data and ops → 1.0** | Files, search, import-export, inspector, observability, health, charts, dashboards; external security audit | |
 | **4–8** | As in the package catalogue v2 §5.1: back-office essentials; identity and integration; money, realtime and collaboration; content, AI and automation; demand-driven | |
+
+Progress against these phases (what is on npm): [14 roadmap](14-roadmap.md#releases-on-npm-updated-2026-12-29). The phase 1–3 packages shipped while the core train moved from 0.2 to 0.5, except files (not on npm yet); phase 3's external security audit is still open, and every phase 4 add-on and several phase 5–6 ones shipped early (three phase 7 add-ons are built, not on npm yet).
 
 **Priority rule.** Build in this order, and within a phase in this order:
 1. what every app needs on day one (framework, auth, ui, installer);

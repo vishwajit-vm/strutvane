@@ -1,7 +1,7 @@
 # Strutvane — Technical Blueprint
 
-> **Status:** Planning and research phase. No implementation code yet.
-> **Last updated:** 2026-11-13.
+> **Status:** early 0.x releases are on npm; the live status is [STATE.md](../STATE.md). The v2 blueprint ([18](18-v2-blueprint.md)) is being recorded as ADRs. Until then, where it disagrees with [00](00-executive-summary.md) or an accepted ADR, those win; report the conflict rather than picking one.
+> **Last updated:** 2026-12-29 (index).
 > **Brand:** **Strutvane** (`@strutvane` on npm). Pending legal clearance; see [03](03-naming-and-brand.md).
 
 This folder is the blueprint for **Strutvane**, a TypeScript framework and package ecosystem for enterprise B2B applications.
@@ -18,7 +18,7 @@ This folder is the blueprint for **Strutvane**, a TypeScript framework and packa
 
 | # | Document | Answers |
 |---|----------|---------|
-| 00 | [Executive summary & decisions](00-executive-summary.md) | What, why, and decisions D1–D20 |
+| 00 | [Executive summary & decisions](00-executive-summary.md) | What, why, and decisions D1–D24 |
 | 01 | [Vision, principles & challenged assumptions](01-vision-principles-assumptions.md) | Who it's for, principles, where we pushed back on the brief |
 | 02 | [Competitive analysis](02-competitive-analysis.md) | Laravel, NestJS, AdonisJS, Payload, Amplication, Prisma, Refine, React Admin, Directus, Strapi, Redwood + 8 more |
 | 03 | [Naming & brand](03-naming-and-brand.md) | Why "Strutvane", with npm/GitHub/domain evidence and legal next steps |
@@ -36,11 +36,15 @@ This folder is the blueprint for **Strutvane**, a TypeScript framework and packa
 | 15 | [Risks & trade-offs](15-risks-and-tradeoffs.md) | Risk register, decided trade-offs, open questions |
 | 16 | [Docs & ecosystem strategy](16-docs-and-ecosystem-strategy.md) | Public docs structure, governance, sustainability, future packages |
 | 17 | [Integration map](17-integration-map.md) | Exactly how every package connects: contracts, providers, hooks, events, installers, scenarios |
+| 18 | [v2 blueprint](18-v2-blueprint.md) | Laravel's flow in TypeScript: the installer, `node strut`, the repo layout, designs, phases |
+| 19 | [Production readiness](19-production-readiness.md) | Gates R1–R9 that 1.0 and later must pass to reach `latest` (binding) |
+| 20 | [Laravel parity matrix](20-laravel-parity.md) | Where every Laravel feature lives in Strutvane, and which add-ons are on npm |
+| 21 | [Delivery plan](21-delivery-plan.md) | Order, hours and dates; the dashboard updated at every stop |
 
 **Supporting material:**
 
 - [`adr/`](adr/): Architecture Decision Records. One decision per file; immutable once accepted.
-- [`designs/`](designs/): detailed specs of the first-party UI designs ([Strata](designs/strata.md), the proposed default, and its [plan](designs/strata-plan.md)).
+- [`designs/`](designs/): detailed specs of the first-party UI designs: [Strata](designs/strata.md) (the official design; on npm since 2026-12-29, the installer's default after the switch) and its [plan](designs/strata-plan.md).
 - [`rfcs/`](rfcs/): RFCs for public APIs and shared contracts. The [index](rfcs/README.md) lists every RFC with its status.
 - [`research/`](research/): dated raw evidence ([naming checks](research/naming-checks-2026-11-13.md), [stack snapshot](research/stack-snapshot-2026-11.md)).
 

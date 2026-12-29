@@ -1,6 +1,6 @@
 # 20. Laravel parity matrix
 
-- **Status:** Active checklist (2026-11-15). Phase 1 and 2 framework work must tick every row assigned to it.
+- **Status:** Active checklist (2026-11-15). Released-package marks (📦) updated 2026-12-29. Phase 1 and 2 framework work must tick every row assigned to it.
 - **Goal:** everything Laravel offers has a home in Strutvane, or a stated reason why not.
 - **Sources:** Laravel docs table of contents (12.x, as recalled on 2026-11-15; *unverified* against the live site); [18 blueprint](18-v2-blueprint.md); [package catalogue v2](research/2026-11-14-package-catalogue-v2.md).
 
@@ -10,7 +10,8 @@
 - ✅ proven in a spike;
 - 🟡 planned;
 - 🆕 **gap found on 2026-11-15, now added**;
-- ➖ not applicable, with the reason.
+- ➖ not applicable, with the reason;
+- 📦 **released on npm** (version checked with `npm view` on 2026-12-29; the live status is [STATE.md](../STATE.md)).
 
 ## Getting started
 
@@ -78,10 +79,10 @@
 | Localization: lang files, JSON strings, pluralisation, per-request locale | message catalogues (RFC-0003) + `t()` with ICU plurals | P1 | 🟡 |
 | Mail: mailers, attachments, queueing, local dev inbox | framework mail core (SMTP + dev inbox) | P1 | 🟡 |
 | Markdown mail, mail preview in the browser, failover/round-robin mailers | React mail templates, `/_strutvane/mail/preview/<mailable>`, `failover` and `roundrobin` transports | P2 | 🆕 |
-| Notifications: mail, database, broadcast, on-demand | framework (P2) + `notification-channels` (SMS, Slack, Teams, push) | P2 / P6 | 🟡 |
+| Notifications: mail, database, broadcast, on-demand | framework (P2) + `notification-channels` (SMS, Slack, Teams, push) | P2 / P6 | 🟡 framework; 📦 [`notification-channels`](https://github.com/vishwajit-vm/strutvane-notification-channels) 0.1.0 (Slack, Teams, SMS, web push, preference centre; WhatsApp in 0.2) |
 | Package development, `vendor:publish` | installer protocol + `node strut publish <package> [--tag=config\|migrations\|views]` | P1 | 🆕 `publish` |
 | Processes (`Process::run`, pool, pipe, fake) | `Process.run()` with no shell, timeouts, a pool and a fake | P2 | 🆕 |
-| Queues: database/redis/SQS, middleware, chains, batches, unique jobs, rate-limited jobs, failed jobs, backoff, timeouts, `queue:monitor` | framework queue core + `redis` + `queue-dashboard`; SQS later | P2 | 🟡; 🆕 chains, batches, unique jobs, job middleware and `queue:monitor` named explicitly |
+| Queues: database/redis/SQS, middleware, chains, batches, unique jobs, rate-limited jobs, failed jobs, backoff, timeouts, `queue:monitor` | framework queue core + `redis` + `queue-dashboard`; SQS later | P2 | 🟡; 🆕 chains, batches, unique jobs, job middleware and `queue:monitor` named explicitly; 📦 [`queue-dashboard`](https://github.com/vishwajit-vm/strutvane-queue-dashboard) 0.1.0 |
 | Rate limiting | framework limiter (§5.2) | P1 | ✅ spike 12 |
 | Task scheduling: cron, no overlap, one server, hooks, `schedule:work` | framework scheduler | P2 | 🟡 |
 
@@ -108,7 +109,7 @@
 | Migrations: `fresh`, `refresh`, `rollback --step`, `--pretend`, `--isolated` | migration-first runner | P1 | ✅ spike 10 (`migrate`, rollback); 🟡 `fresh`, `refresh`, `--pretend`, `--isolated` |
 | Migration squashing (`schema:dump`) | `schema:dump` per engine | P2 | 🆕 |
 | Seeding | seeders tracked once, auto-registered | P1 | ✅ spike 10 |
-| Redis | `@strutvane/redis` | P2 | 🟡 |
+| Redis | `@strutvane/redis` | P2 | 📦 [`redis`](https://github.com/vishwajit-vm/strutvane-redis) 0.2.2 |
 | MongoDB | ➖ relational focus; demand-driven later | — | ➖ |
 
 ## Eloquent → the Strutvane ORM
@@ -143,21 +144,21 @@
 
 | Laravel | Strutvane | Phase | Status |
 |---|---|---|---|
-| Breeze / starter kits | installer + designs | P1 | 🟡 |
-| Fortify, Sanctum | `@strutvane/auth` | P1 | ✅ spike 20 |
+| Breeze / starter kits | installer + designs | P1 | 📦 [`create-strutvane`](https://github.com/vishwajit-vm/create-strutvane) 0.5.7, designs Crisp, Vivid and Strata 0.5.0 |
+| Fortify, Sanctum | `@strutvane/auth` | P1 | ✅ spike 20; 📦 [`auth`](https://github.com/vishwajit-vm/strutvane-auth) 0.5.7 |
 | Sail | Docker mode (everything in containers) | P1 | ✅ spike 13 |
 | Prompts | console prompts API | P1 | 🆕 |
 | Precognition (live validation using backend rules) | shared Zod schemas, plus a `Precognition` request header that runs only server-side rules (`unique`, `exists`) without saving | P1 | 🆕 |
 | Pint | Biome config in every generated app + `node strut lint` / `format` | P1 | 🆕 commands |
-| Socialite | `social-login` | P2 | 🟡 |
-| Boost | `agent-tools` | P2 | 🟡 |
-| Horizon | `queue-dashboard` | P2 | 🟡 |
-| Telescope | `inspector` | P3 | 🟡 |
-| Pulse, Nightwatch | `observability` (self-hosted) | P3 | 🟡 |
-| Scout | database full-text in the framework + `search` (engines) | P3 | 🟡 |
+| Socialite | `social-login` | P2 | 📦 [`social-login`](https://github.com/vishwajit-vm/strutvane-social-login) 0.3.2 |
+| Boost | `agent-tools` | P2 | 📦 [`agent-tools`](https://github.com/vishwajit-vm/strutvane-agent-tools) 0.1.0 |
+| Horizon | `queue-dashboard` | P2 | 📦 [`queue-dashboard`](https://github.com/vishwajit-vm/strutvane-queue-dashboard) 0.1.0 |
+| Telescope | `inspector` | P3 | 📦 [`inspector`](https://github.com/vishwajit-vm/strutvane-inspector) 0.2.1 |
+| Pulse, Nightwatch | `observability` (self-hosted) | P3 | 📦 [`observability`](https://github.com/vishwajit-vm/strutvane-observability) 0.1.3 |
+| Scout | database full-text in the framework + `search` (engines) | P3 | 📦 [`search`](https://github.com/vishwajit-vm/strutvane-search) 0.1.2 |
 | Octane | ➖ Node servers are long-running already; 🆕 `node strut serve --workers=N` cluster mode | P3 | 🆕 |
-| Passport | `oauth-server` | P5 | 🟡 |
-| Pennant | `feature-flags` | P5 | 🟡 |
+| Passport | `oauth-server` | P5 | 📦 [`oauth-server`](https://github.com/vishwajit-vm/strutvane-oauth-server) 0.1.0: client credentials only; authorization code, refresh tokens and OpenID Connect in 0.2 |
+| Pennant | `feature-flags` | P5 | 📦 [`feature-flags`](https://github.com/vishwajit-vm/strutvane-feature-flags) 0.1.0 |
 | MCP | `mcp-server` | P5 | 🟡 |
 | Cashier | `billing` | P6 | 🟡 |
 | Reverb + Echo | `realtime` (server + client) | P6 | 🟡 |
@@ -169,9 +170,31 @@
 | Inertia, Livewire | ➖ the React SPA is owned by the app | — | ➖ |
 | Forge, Vapor, Cloud (hosting) | ➖ hosting products, not framework features; deploy recipes cover the targets | — | ➖ |
 
+## Popular Laravel ecosystem packages (added 2026-12-29)
+
+Not first-party Laravel, but what B2B Laravel apps commonly add. The Laravel equivalent is the one the package's README ("in the spirit of …") or RFC names, unless marked *(unverified)*.
+
+| Laravel ecosystem | Strutvane | Phase | Status |
+|---|---|---|---|
+| spatie/laravel-activitylog | `activity-log` ([RFC-0017](rfcs/0017-activity-log.md)) | P4 | 📦 [`activity-log`](https://github.com/vishwajit-vm/strutvane-activity-log) 0.1.0 |
+| spatie/laravel-settings | `settings` ([RFC-0018](rfcs/0018-settings.md)) | P4 | 📦 [`settings`](https://github.com/vishwajit-vm/strutvane-settings) 0.1.0 |
+| spatie/laravel-medialibrary | `media-library` ([RFC-0033](rfcs/0033-media-library.md)) | P4 | 📦 [`media-library`](https://github.com/vishwajit-vm/strutvane-media-library) 0.1.0 |
+| spatie/laravel-tags | `tags` ([RFC-0022](rfcs/0022-tags.md)) | P4 | 📦 [`tags`](https://github.com/vishwajit-vm/strutvane-tags) 0.1.0 |
+| spatie/laravel-backup | `backup` | P4 | 📦 [`backup`](https://github.com/vishwajit-vm/strutvane-backup) 0.1.0 |
+| barryvdh/laravel-dompdf | `pdf` ([RFC-0032](rfcs/0032-pdf.md)): React templates, no headless browser | P4 | 📦 [`pdf`](https://github.com/vishwajit-vm/strutvane-pdf) 0.1.0 |
+| spatie/laravel-database-mail-templates | `mail-templates` ([RFC-0036](rfcs/0036-mail-templates.md)) | P6 | 📦 [`mail-templates`](https://github.com/vishwajit-vm/strutvane-mail-templates) 0.1.0 |
+| spatie/laravel-webhook-server, spatie/laravel-webhook-client | `webhooks` ([RFC-0035](rfcs/0035-webhooks.md)): Standard Webhooks signatures | P5 | 📦 [`webhooks`](https://github.com/vishwajit-vm/strutvane-webhooks) 0.1.0 |
+| comments packages (several; no single standard) *(unverified)* | `comments` ([RFC-0021](rfcs/0021-comments.md)) | P4 | 📦 [`comments`](https://github.com/vishwajit-vm/strutvane-comments) 0.1.0 |
+| personal-data export and erasure (several; no single standard) *(unverified)* | `privacy` ([RFC-0023](rfcs/0023-privacy.md)) | P4 | 📦 [`privacy`](https://github.com/vishwajit-vm/strutvane-privacy) 0.1.0 |
+| API docs with try-it-out (Scribe, Scramble) *(unverified)* | `api-explorer` ([RFC-0024](rfcs/0024-api-explorer.md)) | P4 | 📦 [`api-explorer`](https://github.com/vishwajit-vm/strutvane-api-explorer) 0.1.0 |
+| spatie/laravel-translatable, spatie/laravel-translation-loader | `translations` ([RFC-0039](rfcs/0039-translations.md)) | P7 | 🟡 built, not on npm yet |
+| Filament Kanban, filament-fullcalendar | `resource-views` ([RFC-0037](rfcs/0037-resource-views.md)) | P6 | 🟡 built, not on npm yet |
+| spatie/laravel-model-states, laravel-workflow, laravel-process-approval | `workflows` ([RFC-0041](rfcs/0041-workflows.md)) | P7 | 🟡 built, not on npm yet |
+| Filament form-builder plugins | `form-builder` ([RFC-0040](rfcs/0040-form-builder.md)) | P7 | 🟡 built, not on npm yet |
+
 ## Beyond Laravel (already decided)
 
-Generated CRUD API and UI on `migrate`, the two designs, the package catalogue for 100+ packages, policies compiled to SQL, PostgreSQL RLS tenancy, the "Copy as Markdown for AI" error page, `security:check`, typed routes/config end to end, and the production readiness protocol (doc 19).
+Generated CRUD API and UI on `migrate`, the three designs (Crisp, Vivid, Strata), the package catalogue for 100+ packages, policies compiled to SQL, PostgreSQL RLS tenancy, the "Copy as Markdown for AI" error page, `security:check`, typed routes/config end to end, and the production readiness protocol (doc 19).
 
 ## How this is used
 

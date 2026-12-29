@@ -85,6 +85,21 @@
 - ✅ **End-to-end local journey** (`node scripts/e2e-local.mjs` in the hub): create a project from the local packages, install, generate, migrate and serve. Green.
 - **Pending:** publishing the `next` pre-releases to npm ([ADR-0016](adr/0016-release-flow-version-on-main.md)); framework hardening still in progress; Gate 1 (tutorial and cross-OS check).
 
+### Releases on npm (updated 2026-12-29)
+
+Since the v2 redesign the phases are those of [18 §10](18-v2-blueprint.md#10-phases); the v1 phase list on this page is kept for history. Releases are plain `0.x` on npm `latest` (decisions #131, #137); 1.0 waits for gates R1–R9 ([19](19-production-readiness.md)). Versions below were checked with `npm view` on 2026-12-29; the live status, with gate evidence, is [STATE.md](../STATE.md).
+
+| Line | On npm |
+|---|---|
+| Core train | `@strutvane/framework` 0.5.9 (the admin is never served without sign-in outside `local`/`testing`, [RFC-0030](rfcs/0030-auth-kits-optional-auth-and-recovery.md) §4), `@strutvane/auth` 0.5.7 (auth kits and `auth:recover`, RFC-0030), `@strutvane/ui` 0.5.2, `create-strutvane` 0.5.7, `strutvane` 0.2.1 |
+| Designs | `@strutvane/design-crisp` 0.5.0 (the installer's default today), `@strutvane/design-vivid` 0.5.0, `@strutvane/design-strata` 0.5.0 (first released 2026-12-29; the installer's switch to Strata, [RFC-0028](rfcs/0028-design-strata-and-default-switch.md) §4, is still to come) |
+| Add-ons released before 28 Dec | log-viewer 0.1.1, redis 0.2.2, queue-dashboard 0.1.0, inspector 0.2.1, observability 0.1.3, health 0.2.1, search 0.1.2, import-export 0.1.0, charts 0.1.3, dashboards 0.2.2, social-login 0.3.2 |
+| Add-ons first released 28–29 Dec at 0.1.0 | agent-tools ([RFC-0019](rfcs/0019-agent-tools.md)), api-explorer ([RFC-0024](rfcs/0024-api-explorer.md)), comments ([RFC-0021](rfcs/0021-comments.md)), backup, oauth-server ([RFC-0031](rfcs/0031-oauth-server.md) milestone A: client credentials only), tags ([RFC-0022](rfcs/0022-tags.md)), privacy ([RFC-0023](rfcs/0023-privacy.md)), activity-log ([RFC-0017](rfcs/0017-activity-log.md)), settings ([RFC-0018](rfcs/0018-settings.md)), media-library ([RFC-0033](rfcs/0033-media-library.md)), notification-channels ([RFC-0038](rfcs/0038-notification-channels.md)), pdf ([RFC-0032](rfcs/0032-pdf.md)), webhooks ([RFC-0035](rfcs/0035-webhooks.md)), feature-flags ([RFC-0034](rfcs/0034-feature-flags.md)), mail-templates ([RFC-0036](rfcs/0036-mail-templates.md)) |
+| Built, not on npm yet | files (0.1.0 built; npm refuses the publish), resource-views ([RFC-0037](rfcs/0037-resource-views.md)), translations ([RFC-0039](rfcs/0039-translations.md)), form-builder ([RFC-0040](rfcs/0040-form-builder.md)), workflows ([RFC-0041](rfcs/0041-workflows.md)) |
+| In progress | framework 0.6.0: the add-on extension points of [RFC-0029](rfcs/0029-framework-extension-points.md) (`ModelCatalog`, `TenantDirectory` and more; framework#76), not released |
+
+Every package with its phase and status: the [package checklist](research/2026-11-14-package-checklist.md). How the add-ons connect: [17](17-integration-map.md).
+
 ## Phase 2 — Auth → `0.2.0-alpha` (months 3–5)
 
 - Identity adapter + Better Auth default:
