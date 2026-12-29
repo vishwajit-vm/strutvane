@@ -1,5 +1,30 @@
 # NEXT: hub `catalogue/` (branch `feat/catalogue`)
 
+## `catalogue/1229-released-addons` (2026-12-29, agent for the account A coordinator): PR into `catalogue/1215-search`, not merged
+
+Goal: create-strutvane offers the add-ons released on 2026-12-28/29 (question 22 showed them only with
+`--preview-catalogue`).
+
+- **Live `build`** (`snapshots/npm.json` recorded from npm on 2026-12-29, 55 names): the 0.5 framework
+  line now ends at 0.5.8; newer versions of auth, ui, charts, dashboards, inspector, log-viewer,
+  observability, redis, search, social-login, strutvane and create-strutvane are listed with their own ranges.
+- **`source.json`:** 15 add-ons `released` since `0.5`, `framework` = the range each 0.1.0 declares
+  (`npm view <name> peerDependencies strutvane`): activity-log, agent-tools, api-explorer, backup,
+  privacy, settings `^0.4.0 || ^0.5.0`; comments, feature-flags, media-library, notification-channels,
+  oauth-server, tags, webhooks `^0.5.0`; mail-templates, pdf `^0.5.8`. The agent-tools description now
+  says what 0.1 installs: "AGENTS.md from your app and a local read-only MCP server" (no skills).
+- **`src/source/merge.ts` `fallsBackToSource`:** media-library and notification-channels 0.1.0 publish
+  `installs.env` as bare strings, and oauth-server 0.1.0 has two key names that the secret rule reads as
+  credentials (`OAUTH_SERVER_ACCESS_TOKEN_TTL`, `OAUTH_SERVER_KEY_ROTATION_DAYS`) without `"secret": true`.
+  Each one stopped the whole build. A manifest whose problems are all under `strutvane.installs` (or
+  display length) now falls back to the source, like N-07: source text, nothing installed, a build
+  warning. Any other problem still fails closed. **The three packages should fix their `strutvane` block
+  in their next release** (`check` keeps reporting it).
+- **Not added:** design-strata. create-strutvane#33 adds its catalogue entry together with the default
+  switch; the hub source should get a `strata` entry once that is decided.
+- Result: 49 entries, 33 published. Gate (Windows): `npm run ci` 285 passed; `build --offline --check`
+  exit 0 *(agent-reported)*.
+
 ## `catalogue/1215-search` (2026-12-15, agent for the account A coordinator): PR into `feat/catalogue`, not merged
 
 Goal: the hub tool builds exactly what create-strutvane 0.5.2 ships (`src/data/catalogue.json`), with

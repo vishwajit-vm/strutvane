@@ -15,6 +15,13 @@
  *   installer's own rule since create-strutvane 0.5.1). That release is listed as if it had no
  *   catalogue manifest (the curated source text below), with a warning naming the release, so its
  *   long text never reaches a picker. Any other problem in the same manifest still fails the build.
+ * - **What a manifest says it installs never hides a released package either.** The same fallback
+ *   applies when every remaining problem sits under `strutvane.installs` (an env key written as a
+ *   bare string, a key name that looks like a credential without `"secret": true`, …). The fallback
+ *   lists nothing the refused manifest installs, so no part of it reaches the index: the installer
+ *   only offers the package, and the package's own installer (`node strut add`) does the work.
+ *   Problems anywhere else (identity, docs, questions, unknown keys) still fail the build, and
+ *   `check` keeps reporting every problem until a release fixes it.
  * - **Otherwise the source speaks for the package.** A release without a catalogue manifest, or a
  *   package with no release at all, gets a manifest made from its source entry (name, description,
  *   category, docs, …, with nothing installed and no questions). Its framework range comes from,
@@ -118,6 +125,22 @@ export function fullReleases(versions: Readonly<Record<string, NpmVersion>>): st
 export const listedEntries = (source: Source): SourceEntry[] =>
   source.packages.filter((entry) => (entry.kind === 'package' || entry.kind === 'design') && LISTED_STATUSES.has(entry.status) && entry.npm !== null)
 
+/** Where a manifest lists what it installs: the fallback leaves all of it out (see the module docs). */
+const INSTALLS_PATH = /^strutvane\.installs(?:$|[.[ ])/
+
+/**
+ * Can this refused manifest fall back to its source entry? Yes when every problem is display text
+ * that is too long ({@link onlyDisplayLength}) or sits under `strutvane.installs`, the part the
+ * fallback leaves out entirely. An empty list is not (nothing to forgive).
+ *
+ * @example
+ * fallsBackToSource([{ path: 'strutvane.installs.env[0]', message: 'is missing' }]) // true
+ * fallsBackToSource([{ path: 'strutvane.docs', message: 'must use https' }]) // false
+ */
+export function fallsBackToSource(problems: readonly ManifestProblem[]): boolean {
+  return problems.length > 0 && problems.every((problem) => onlyDisplayLength([problem]) || INSTALLS_PATH.test(problem.path))
+}
+
 /**
  * The builder's inputs.
  *
@@ -148,6 +171,9 @@ export function mergeSource(
         if (!checked.ok && onlyDisplayLength(checked.problems)) {
           const where = [...new Set(checked.problems.map((problem) => problem.path))].join(', ')
           warnings.push(`npm:${name}@${version}: display text too long (${where}); listed with the source's text. Shorten it in the next release`)
+        } else if (!checked.ok && fallsBackToSource(checked.problems)) {
+          const where = [...new Set(checked.problems.map((problem) => problem.path))].join(', ')
+          warnings.push(`npm:${name}@${version}: manifest problems in what it installs or in display text (${where}); listed with the source's text and nothing installed. Fix the strutvane block in the next release`)
         } else packageJson = own
       }
       const deprecated = meta.deprecated !== undefined

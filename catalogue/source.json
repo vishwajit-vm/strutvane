@@ -81,8 +81,7 @@
       "kind": "package",
       "npm": "@strutvane/activity-log",
       "repo": "strutvane-activity-log",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "back-office",
       "tags": [
         "audit",
@@ -90,17 +89,17 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-activity-log#readme",
-      "framework": "^1.0"
+      "framework": "^0.4.0 || ^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "agent-tools",
       "name": "AI coding assistants",
-      "description": "AGENTS.md, skills and a local docs MCP server",
+      "description": "AGENTS.md from your app and a local read-only MCP server",
       "kind": "package",
       "npm": "@strutvane/agent-tools",
       "repo": "strutvane-agent-tools",
-      "status": "planned",
-      "phase": 2,
+      "status": "released",
       "category": "developer",
       "tags": [
         "ai",
@@ -109,7 +108,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-agent-tools#readme",
-      "framework": "^1.0"
+      "framework": "^0.4.0 || ^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "ai",
@@ -137,8 +137,7 @@
       "kind": "package",
       "npm": "@strutvane/api-explorer",
       "repo": "strutvane-api-explorer",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "data",
       "tags": [
         "openapi",
@@ -146,7 +145,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-api-explorer#readme",
-      "framework": "^1.0"
+      "framework": "^0.4.0 || ^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "auth",
@@ -175,8 +175,7 @@
       "kind": "package",
       "npm": "@strutvane/backup",
       "repo": "strutvane-backup",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "operations",
       "tags": [
         "backup",
@@ -184,7 +183,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-backup#readme",
-      "framework": "^1.0"
+      "framework": "^0.4.0 || ^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "billing",
@@ -268,8 +268,7 @@
       "kind": "package",
       "npm": "@strutvane/comments",
       "repo": "strutvane-comments",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "content",
       "tags": [
         "comments",
@@ -277,7 +276,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-comments#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "create-strutvane",
@@ -339,8 +339,7 @@
       "kind": "package",
       "npm": "@strutvane/feature-flags",
       "repo": "strutvane-feature-flags",
-      "status": "planned",
-      "phase": 5,
+      "status": "released",
       "category": "integrations",
       "tags": [
         "flags",
@@ -348,7 +347,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-feature-flags#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "files",
@@ -539,8 +539,7 @@
       "kind": "package",
       "npm": "@strutvane/mail-templates",
       "repo": "strutvane-mail-templates",
-      "status": "planned",
-      "phase": 6,
+      "status": "released",
       "category": "integrations",
       "tags": [
         "email",
@@ -548,7 +547,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-mail-templates#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.8",
+      "since": "0.5"
     },
     {
       "id": "mcp-server",
@@ -575,8 +575,7 @@
       "kind": "package",
       "npm": "@strutvane/media-library",
       "repo": "strutvane-media-library",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "back-office",
       "tags": [
         "media",
@@ -584,7 +583,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-media-library#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "notification-channels",
@@ -593,8 +593,7 @@
       "kind": "package",
       "npm": "@strutvane/notification-channels",
       "repo": "strutvane-notification-channels",
-      "status": "planned",
-      "phase": 6,
+      "status": "released",
       "category": "integrations",
       "tags": [
         "sms",
@@ -603,7 +602,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-notification-channels#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "oauth-server",
@@ -612,8 +612,7 @@
       "kind": "package",
       "npm": "@strutvane/oauth-server",
       "repo": "strutvane-oauth-server",
-      "status": "planned",
-      "phase": 5,
+      "status": "released",
       "category": "identity",
       "tags": [
         "oauth",
@@ -621,7 +620,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-oauth-server#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "observability",
@@ -666,8 +666,7 @@
       "kind": "package",
       "npm": "@strutvane/pdf",
       "repo": "strutvane-pdf",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "back-office",
       "tags": [
         "pdf",
@@ -675,7 +674,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-pdf#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.8",
+      "since": "0.5"
     },
     {
       "id": "privacy",
@@ -684,8 +684,7 @@
       "kind": "package",
       "npm": "@strutvane/privacy",
       "repo": "strutvane-privacy",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "back-office",
       "tags": [
         "gdpr",
@@ -693,7 +692,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-privacy#readme",
-      "framework": "^1.0"
+      "framework": "^0.4.0 || ^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "queue-dashboard",
@@ -795,8 +795,7 @@
       "kind": "package",
       "npm": "@strutvane/settings",
       "repo": "strutvane-settings",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "back-office",
       "tags": [
         "settings",
@@ -804,7 +803,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-settings#readme",
-      "framework": "^1.0"
+      "framework": "^0.4.0 || ^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "social-login",
@@ -868,8 +868,7 @@
       "kind": "package",
       "npm": "@strutvane/tags",
       "repo": "strutvane-tags",
-      "status": "planned",
-      "phase": 4,
+      "status": "released",
       "category": "content",
       "tags": [
         "tags",
@@ -877,7 +876,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-tags#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "translations",
@@ -941,8 +941,7 @@
       "kind": "package",
       "npm": "@strutvane/webhooks",
       "repo": "strutvane-webhooks",
-      "status": "planned",
-      "phase": 5,
+      "status": "released",
       "category": "integrations",
       "tags": [
         "webhooks",
@@ -950,7 +949,8 @@
       ],
       "popular": true,
       "docs": "https://github.com/vishwajit-vm/strutvane-webhooks#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "workflows",

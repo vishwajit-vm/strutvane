@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CatalogueBuildError, serializeCatalogue } from '../src/catalogue/build.ts'
 import { parseCatalogueIndex } from '../src/catalogue/index-schema.ts'
 import { npmSnapshotSchema } from '../src/live/npm.ts'
-import { buildFromSource, mergeSource, onlyDisplayLength } from '../src/source/merge.ts'
+import { buildFromSource, fallsBackToSource, mergeSource, onlyDisplayLength } from '../src/source/merge.ts'
 import { parseSource, type Source } from '../src/source/schema.ts'
 import { pkg, root, shuffled } from './helpers.ts'
 import { entry, frameworkEntry, npm, npmPackage, source } from './source-helpers.ts'
@@ -115,6 +115,43 @@ describe('merging the source with npm', () => {
     const problems = buildProblems(src, snapshot).join('\n')
     expect(problems).toContain('strutvane.docs: must use https')
     expect(problems).toContain('strutvane.description: is too long')
+  })
+
+  it('lists a release whose manifest problems are all in what it installs with the source text and nothing installed, and warns', () => {
+    const src = source([frameworkEntry(), entry('billing', { status: 'released', category: 'data' })])
+    // Bare-string env keys (media-library 0.1.0) and a credential-looking key name without
+    // "secret": true (oauth-server 0.1.0): the fallback copies none of it into the index.
+    const bad = {
+      ...(pkg('billing', { installs: { config: ['config/billing.ts'], env: ['BILLING_DISK', { key: 'BILLING_TOKEN_TTL', secret: false, description: 'Seconds' }] } })['strutvane'] as Record<string, unknown>),
+      description: 'A description that is much longer than one line of the installer picker can show',
+    }
+    const snapshot = npm(src, { '@strutvane/billing': npmPackage({ '0.1.0': { strutvane: bad } }, { latest: '0.1.0' }) })
+    const { index, warnings } = buildFromSource(src, snapshot)
+    const billing = index.entries.find((e) => e.id === 'billing')
+    expect(billing).toMatchObject({ published: true, status: 'available', version: '0.1.0', description: src.packages.find((p) => p.id === 'billing')?.description })
+    expect(billing?.installs.config).toEqual([])
+    expect(billing?.installs.env).toEqual([])
+    expect(warnings.join('\n')).toMatch(/npm:@strutvane\/billing@0\.1\.0: manifest problems in what it installs or in display text \(.*strutvane\.installs\.env\[0\].*\); listed with the source's text and nothing installed/)
+  })
+
+  it('still fails closed when an installs problem comes with a problem anywhere else', () => {
+    const src = source([frameworkEntry(), entry('billing', { status: 'released' })])
+    const bad = { ...(pkg('billing', { installs: { env: ['BILLING_DISK'] } })['strutvane'] as Record<string, unknown>), docs: 'http://example.com/' }
+    const snapshot = npm(src, { '@strutvane/billing': npmPackage({ '0.1.0': { strutvane: bad } }, { latest: '0.1.0' }) })
+    const problems = buildProblems(src, snapshot).join('\n')
+    expect(problems).toContain('strutvane.docs: must use https')
+    expect(problems).toContain('strutvane.installs.env[0]')
+  })
+
+  it('falls back to the source only for installs paths and display length', () => {
+    expect(fallsBackToSource([{ path: 'strutvane.installs.env[0]', message: 'is missing' }])).toBe(true)
+    expect(fallsBackToSource([{ path: 'strutvane.installs.env[2] ("A_TOKEN_TTL").secret', message: 'looks like a credential' }])).toBe(true)
+    expect(fallsBackToSource([{ path: 'strutvane.installs', message: 'must be an object' }])).toBe(true)
+    expect(fallsBackToSource([{ path: 'strutvane.description', message: 'is too long (at most 60 characters)' }])).toBe(true)
+    expect(fallsBackToSource([])).toBe(false)
+    expect(fallsBackToSource([{ path: 'strutvane.installsExtra', message: 'is not a known key' }])).toBe(false)
+    expect(fallsBackToSource([{ path: 'strutvane.questions[0] ("q").label', message: 'asks for a secret' }])).toBe(false)
+    expect(fallsBackToSource([{ path: 'strutvane.description', message: 'contains a control character' }])).toBe(false)
   })
 
   it('forgives only length, and only on the description and env descriptions', () => {

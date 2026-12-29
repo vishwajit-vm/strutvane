@@ -34,6 +34,7 @@ source.json + snapshots/npm.json                   ┘
 - **The hub owns which packages exist and where they stand** (`source.json`). Status changes without a release, most packages are not published yet, and a name squatted on npm must never reach the installer.
 - **Each package owns what it installs** through the `strutvane` block it publishes. A release whose block carries `manifestVersion: 1` is used as is, under every manifest rule. Otherwise the source speaks for it (no questions, nothing installed), with the framework range taken from `strutvane.compat`, then `peerDependencies["@strutvane/framework"]`, then the source.
 - **Wording never hides a released package.** A published manifest whose *only* problems are display text that is too long (its one-line `description`, an env key's `description`) is listed with the source's text instead, and the build warns (`display text too long …; listed with the source's text`). Any other problem in that manifest still fails the build, and `check` keeps reporting the long text until a release shortens it. This is the installer's own rule since create-strutvane 0.5.1 (acceptance N-07); without it, inspector, observability and queue-dashboard would not be offered.
+- **Nor does what a manifest says it installs.** The same fallback applies when every remaining problem sits under `strutvane.installs` (an env key written as a bare string, a key name that looks like a credential without `"secret": true`, …): the release is listed with the source's text and nothing installed, so no part of the refused manifest reaches the index, and the build warns (`manifest problems in what it installs or in display text …`). The installer only offers the package; the package's own installer (`node strut add`) does the work. Problems anywhere else (identity, docs, questions, unknown keys) still fail the build, and `check` reports every problem until a release fixes it. Without this, media-library, notification-channels and oauth-server 0.1.0 (released 2026-12-28/29) would stop the whole build.
 - **Online and offline see the same thing.** The online build records exactly what it read in `snapshots/`; `--offline` replays it. Pull requests are deterministic and never hit the registry.
 
 ## `source.json`
@@ -73,7 +74,7 @@ Pre-release versions (`0.2.0-next.0`) are compared at the release-line level for
 
 | Path | What |
 |---|---|
-| `source.json` | The hand-edited source (63 entries; statuses and framework ranges as of 2026-12-15, the npm snapshot of 2026-12-13). |
+| `source.json` | The hand-edited source (63 entries; statuses and framework ranges as of 2026-12-29, the npm snapshot of 2026-12-29). |
 | `catalogue.json` | The built index (format 2; `repo` added as an optional field). Never edit by hand. |
 | `snapshots/npm.json`, `snapshots/repos.json` | The recorded live state the offline mode replays. Never edit by hand. |
 | `schema/` | Generated JSON Schemas: manifest v1, catalogue v2, source v1. |

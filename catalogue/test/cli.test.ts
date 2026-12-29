@@ -46,7 +46,8 @@ describe('catalogue command', { timeout: 90_000 }, () => {
     expect((await cli(['build', '--offline', '--check', '--out', stale])).code).toBe(2)
 
     const source = JSON.parse(await readFile(join(rootPath, 'source.json'), 'utf8')) as { packages: { status: string }[] }
-    const first = source.packages[0]
+    // A planned package has no release on npm, so marking it released is status drift.
+    const first = source.packages.find((entry) => entry.status === 'planned')
     if (first !== undefined) first.status = 'released' // released without a release on npm
     const badSource = join(dir, 'source.json')
     await writeFile(badSource, JSON.stringify(source))
