@@ -3,7 +3,7 @@
  * sink (the framework logger in real life).
  */
 import { SiteLayout } from '../app/layout.tsx'
-import { eagerResolver } from '../app/pages.ts'
+import { eagerResolver } from '../app/pages.server.ts'
 import { apiRoutes, webRoutes } from '../app/routes.ts'
 import type { Actor } from '../src/server/data.ts'
 import type { PageAssets } from '../src/server/render.tsx'

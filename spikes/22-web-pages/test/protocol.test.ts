@@ -164,6 +164,25 @@ describe('serialising the page object', () => {
     expect(JSON.parse(text)).toEqual(value)
   })
 
+  it('fuzz: 5,000 random strings never contain a raw <, >, &, U+2028/9, and always round-trip', () => {
+    // Characters that matter for breaking out of HTML/JS, plus random code points.
+    const alphabet = ['<', '>', '&', '/', '!', '-', '"', "'", '\\', '\u2028', '\u2029', '\u0000', 's', 'c', 'r', 'i', 'p', 't']
+    let seed = 22
+    const random = (n: number): number => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648
+      return seed % n
+    }
+    for (let i = 0; i < 5000; i += 1) {
+      let text = ''
+      const length = random(40)
+      for (let j = 0; j < length; j += 1)
+        text += random(4) === 0 ? String.fromCodePoint(random(0x2_ffff)) : (alphabet[random(alphabet.length)] ?? '')
+      const out = serializeForScript({ text })
+      expect(out).not.toMatch(/[<>&\u2028\u2029]/)
+      expect((JSON.parse(out) as { text: string }).text).toBe(text)
+    }
+  })
+
   it('refuses a value JSON cannot represent', () => {
     expect(() => serializeForScript(undefined)).toThrow(/not JSON-serialisable/)
   })

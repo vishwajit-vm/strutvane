@@ -2,7 +2,7 @@
 import { boot } from '../src/client/boot.tsx'
 import './design.css'
 import { SiteLayout } from './layout.tsx'
-import { lazyResolver } from './pages.ts'
+import { lazyResolver } from './pages.client.ts'
 
 void boot({
   document,

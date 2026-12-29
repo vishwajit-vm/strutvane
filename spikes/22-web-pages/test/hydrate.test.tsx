@@ -6,7 +6,7 @@
 import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { SiteLayout } from '../app/layout.tsx'
-import { eagerResolver } from '../app/pages.ts'
+import { eagerResolver } from '../app/pages.server.ts'
 import { boot, readPageObject } from '../src/client/boot.tsx'
 import type { VisitDeps } from '../src/client/router.tsx'
 import { HTML, makeApp } from './support.ts'
