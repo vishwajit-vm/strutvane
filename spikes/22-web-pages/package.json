@@ -1,0 +1,30 @@
+{
+  "name": "spike-22-web-pages",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Spike 22: can a Strutvane app serve public, server-rendered React pages (marketing, blog, customer portal) next to the admin SPA and the API on one Hono port, with data loaded through deny-by-default policies and tenancy, the session/CSRF model of the API, the per-response CSP nonce, Vite dev with hot reload and a production build?",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "tsc --noEmit -p . && vitest run",
+    "bench": "node scripts/bench.ts"
+  },
+  "dependencies": {
+    "hono": "4.13.28",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  }
+}
