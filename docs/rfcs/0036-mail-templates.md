@@ -1,10 +1,10 @@
 # RFC-0036: `@strutvane/mail-templates` 0.1, editable per-tenant transactional mail templates
 
-- **Status:** Draft
+- **Status:** Accepted (2026-12-29, delegated by the project lead), decision #172. Written with the 0.1 implementation (vishwajit-vm/strutvane-mail-templates branch `feat/mail-templates-0.1`, strutvane-mail-templates#1). The architecture review's amendments are folded into §2–§14; the package changes they need are §17. Built ahead of phase 6 as part of the lead's delegated batch of add-ons (RFC-0032 to RFC-0041).
 - **Created:** 2026-12-28
-- **Affects:** new add-on `@strutvane/mail-templates` only. No framework change; the framework gaps it found are listed in §10.
+- **Affects:** new add-on `@strutvane/mail-templates` only. No framework change; the framework gaps it found are listed in §10 (framework#106, plus #76, #95 and #99). The integration map (docs/17) rows listed in §15 are added with this RFC's acceptance.
 - **Blueprint:** hub package checklist item 39 ("editable, per-tenant transactional mail templates", phase 6), `docs/research/2026-11-14-package-catalogue-v2.md` row 39 (and F9 `MailTemplateResolver`, F20 one hardened sanitiser, U9), `docs/18-v2-blueprint.md`.
-- **Related:** RFC-0007 and its mail amendment (the framework's `Mailable`, `{{ placeholder }}` templates, header rules), ADR-0007 (tenancy and RLS), ADR-0008 (policy semantics), RFC-0003 (problem codes and catalogs), RFC-0016 (admin screens from the manifest), RFC-0022 (tags: the add-on this one follows in shape), integration map §2–6.
+- **Related:** the framework's `/mail` module (docs/06 §1: `Mailable`, `renderMailable`, `{{ placeholder }}` templates with the `@{{` escape, `escapeHtml`, the `html` tag and `trustedHtml()`, the header rules; read from framework 0.5.8), RFC-0006 (the mailable registry `queue()` needs, gap 6), RFC-0029 (framework extension points), ADR-0007 (tenancy and RLS), ADR-0008 (policy semantics), RFC-0003 (problem codes and catalogs), RFC-0016 (admin screens from the manifest), RFC-0022 (tags: the add-on this one follows in shape), integration map §2–6.
 
 ## 1. Summary
 
@@ -77,7 +77,7 @@ Defaults that keep it safe:
 | preview with sample data | `POST …/preview` (§7) |
 | send-test | `POST …/test`: one address the policy allows, sample data only, `[Test]` subject, rate-limited (§7) |
 | locale variants and a fallback chain | `de-AT` → `de` → `fallbackLocale` (§6) |
-| admin screens through the manifest | a `table-timeline` history screen ui draws today, and a `template-editor` screen entry for ui's future editor (§8) |
+| admin screens through the manifest | a read-only `table-timeline` history screen ui draws today (§8); no editor screen until ui has a type for it (gap 4) |
 | installer | `node strut install:mail-templates` (§9) |
 
 **Not in 0.1:** a WYSIWYG or block editor in ui (no form or editor screen type exists yet, §10 gap 4); layouts shared by several templates; attachments in templates; per-user (rather than per-team) wording; app-wide overrides in a tenancy app (the code default is the app-wide wording); queueing (the framework's `queue()` for mailables is not bound yet, §10 gap 6); markdown mail; template import/export between environments; scheduled publishing; approvals (two-person publish).
@@ -138,7 +138,7 @@ defineMailTemplate({
 | `text` | string | `{{ name }}` |
 | `number` | finite number or bigint | `{{ total }}` (format money and dates in code, then pass `text`) |
 | `boolean` | boolean | sections only: `{{#trial}}…{{/trial}}`, `{{^trial}}…{{/trial}}` |
-| `url` | an absolute `https:` or `http:` URL (`mailto:` too) | `{{ startUrl }}`, and the only kind allowed to start an `href` or `src` |
+| `url` | an absolute `https:` URL or a `mailto:` address (`http:` only with `allowHttp`, §9) | `{{ startUrl }}`, and the only kind allowed to start an `href` or `src` |
 | `html` | `SafeHtml` from the framework's `html` tag or `trustedHtml()` (code only) | `{{ table }}`: inserted unescaped, then sanitised like the rest (§5) |
 | `list` | an array (≤ `maxListItems`, default 200) of records of `text`/`number`/`boolean`/`url` fields | `{{#steps}}{{ title }}{{/steps}}`; `{{^steps}}none{{/steps}}` |
 
@@ -187,8 +187,8 @@ The template's own markup is written by team admins, so it is untrusted input sh
 | Removed with their content | raw-text elements (`script style iframe noscript textarea title xmp plaintext noembed noframes`) and `template object applet svg math select head frameset audio video canvas` (so an `option` goes with its `select`) |
 | Other elements | the tag is removed, its text is kept (escaped); void elements (`embed`, `frame`, `input`, `link`, …) have no content to keep |
 | Attributes (all elements) | `style` (CSS allowlist below), `class` (names of letters, digits, `_` and `-`, at most 20, each prefixed `mt-`: the mail has no style sheet, so a class could only match the mail client's own styles), `title`, `dir` (`ltr`/`rtl`/`auto`), `lang`, `align`, `valign`, `width`, `height`, `bgcolor`, `border`, `cellpadding`, `cellspacing`, `colspan`, `rowspan` |
-| `a` | `href` (`https:`, `http:`, `mailto:`, or `#fragment`), `target` (`_blank` only; the sanitiser then adds `rel="noopener noreferrer"`) |
-| `img` | `src` (`https:`, `http:` or `cid:`), `alt` |
+| `a` | `href` (`https:`, `mailto:`, or `#fragment`; `http:` only with `allowHttp`, §9), `target` (`_blank` only; the sanitiser then adds `rel="noopener noreferrer"`) |
+| `img` | `src` (`https:` or `cid:`; `http:` only with `allowHttp`), `alt` |
 | URLs | entities are decoded and ASCII whitespace/control characters removed before the scheme is read (`java&#x09;script:` is `javascript:`); relative URLs, `data:`, `javascript:`, `vbscript:` and unknown schemes are removed; a named entity the sanitiser doesn't know inside an attribute removes the attribute (it could hide a `:`); an attribute whose decoded value has an invisible character (§4.4) is removed |
 | CSS (`style`) | known properties only (colour, background colour, font, text, spacing, border, size, display and table layout); values from a small character set; no negative lengths (they pull text over other text or off the edge; for margins, indent and spacing a `-` may only join letters, so not through `calc()` either); `url(`, `expression(`, `@import`, `\`, `/*`, `<`, `>`, `{`, `}` and unbalanced quotes remove the declaration |
 | Comments, `<!doctype>`, `<?…>`, CDATA, conditional comments | removed |
@@ -237,12 +237,14 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_mail-templates', grou
 - **Policies:** the target is `{ name: 'MailTemplate' }` (`app/policies/mail-template.policy.ts`, written by the installer, denying everything until edited). `view`, `update` and `publish` receive `{ key, locale }` (locale absent for `view` of a whole template); `sendTest` also receives `to`, with its domain lower-cased and in punycode (the form the mailer sends to), so a policy comparing strings can't be passed by case or Unicode. Only a literal `true` allows; a policy that throws denies.
 - **Same 404, no enumeration:** an unknown key, a key the caller may not `view`, a locale outside `locales`, a missing version and another team's version all answer `404 mail_templates_not_found`.
 - **Publishing is its own ability**, so an app can let writers draft and only owners publish (`publish: true` in a save needs both).
-- **Send-test can't become a mail relay or a data leak:** one recipient, validated by the framework's strict address rules; the policy sees the address (the stub's example allows only addresses at the app's own domain, and its comment shows the user's own address from the app's user model; the contracts' actor has no email address; open question 4); the mail is rendered with sample data only, the subject gets a `[Test] ` prefix, and each user, and each recipient address across users and teams, may get at most `testMailsPerMinute` (default 5) per process (with the app's API rate limit on top). The response echoes the recipient, the subject and the version, never the transport's answer.
-- **Tenancy:** both tables carry the tenant column in tenancy apps: the ORM scopes every read and write, PostgreSQL enables the ADR-0007 RLS policies, and the composite key refuses a version of another team's template. A request without a team gets `403 mail_templates_tenant_required` before anything else.
+- **Send-test can't become a mail relay or a data leak:** one recipient, validated by the framework's strict address rules; the policy sees the address (the installer's stub denies; its comment suggests allowing only the signed-in user's own address, from the app's user model, or the app's own domain; the contracts' actor has no email address; open question 4); the mail is rendered with sample data only, the subject gets a test prefix (a `mail-templates.*` catalog key, `[Test] ` in English, in the template's locale), and each user, and each recipient address across users and teams, may get at most `testMailsPerMinute` (default 5) in any minute (with the app's API rate limit on top). The counters live in the framework's `RateLimitStoreToken` store (shared when the app's cache is) under keys derived with `KeyringToken.derive('mail-templates.rate-limit')`, an HMAC of the normalised address, so no raw address is kept; a per-process store gets one boot warning. The response echoes the recipient, the subject and the version, never the transport's answer.
+- **Tenancy:** both tables carry the tenant column in tenancy apps: the ORM scopes every read and write, PostgreSQL enables the ADR-0007 RLS policies (MySQL, MariaDB and SQLite rely on the ORM scope and the composite key, as ADR-0007 states), and the composite key refuses a version of another team's template. A request without a team gets `403 mail_templates_tenant_required` before anything else. Tenancy is read the runtime's way (the app's `tenancy` config, RFC-0029's tenancy reads once they ship); a current team while tenancy reads as off is refused, never served from app-wide rows.
 - **Mass assignment:** bodies are checked against exact key lists (`unknown_key`, including `__proto__`, `tenant_id`, `author_id`, `version`); inserts are built from validated fields; the author is the request's actor.
 - **Strict parsing:** unknown or repeated query parameters, `limit` outside 1–100, malformed cursors, keys, locales and version numbers are `400 mail_templates_invalid_query`.
 - **Bounds:** subject source ≤ 255 code points, HTML and text sources ≤ `maxTemplateBytes` (default 100,000 bytes, at most 1,000,000), ≤ 2,000 tags and nesting ≤ 8 per part, rendered parts ≤ `maxRenderedBytes`, the framework's body limit.
-- **Problems** are RFC 9457 with lowercase `snake_case` codes from one catalog (`src/errors.ts`); `422 mail_templates_validation_failed` carries every issue (`path`, `field`, `code`, `message`, and for template errors `params.line`/`params.column`); messages never echo input.
+- **Problems** are RFC 9457 with lowercase `snake_case` codes fixed in `src/errors.ts`; titles, hints and issue messages are `mail-templates.*` catalog keys registered with `app.addMessages` (D22, RFC-0003), never hard-coded text; `422 mail_templates_validation_failed` carries every issue (`path`, `field`, `code`, `message`, and for template errors `params.line`/`params.column` as message arguments); messages never echo input.
+- **Responses** carry `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, previews included.
+- **Logs:** one info line per save, publish, unpublish and test send through the framework logger (module `mail-templates`, ADR-0022): key, locale, version and actor id, never a subject, body, value or recipient.
 
 | Code | Status | When |
 |---|---|---|
@@ -262,12 +264,13 @@ Routes are added with `app.addRoutes(…, { prefix: '/api/_mail-templates', grou
 
 ## 8. Admin screens (through the manifest only)
 
-The add-on ships no UI code. In its provider's `boot()` it registers, through the framework's `ScreenRegistryToken` (RFC-0016), when the token exists:
+The add-on ships no UI code. In its provider's `boot()` it registers one screen through the framework's `ScreenRegistryToken` (RFC-0016) with `for('@strutvane/mail-templates')`, when the token exists:
 
-1. **`mail-templates.history`**, a `table-timeline` screen (type version 1) that ui draws today: every saved version of the team, newest first, with filters `key` and `locale`, a "Published" tab, and a detail panel with the subject, the text part and the HTML source (format `code`, so the HTML is shown as text, never rendered). Permission `mail-templates.view`, audience `any`.
-2. **`mail-templates.editor`**, a `template-editor` screen (type version 1) describing the editor: the list, definition, versions, save, preview, publish and test endpoints. The framework passes unknown screen types through (checking their addresses), and ui ignores types it doesn't know, so the entry is inert until ui ships the type (gap 4). Permission `mail-templates.update`, audience `any`.
+1. **`mail-templates.history`**, a read-only `table-timeline` screen (type version 1) that ui draws today: every saved version of the team, newest first, with filters `key` and `locale`, a "Published" tab, and a detail panel with the subject, the text part and the HTML source (format `code`, so the HTML is shown as text, never rendered). Permission `mail_templates.view` (configurable: `permissions: { view }`) plus a `visible` check that the `MailTemplate` policy allows `viewAny`; audience `tenant` in a tenancy app (the API refuses requests without a team), `any` without tenancy; its path is under `uiPath` (default `/mail-templates`), because RFC-0016 §3.4 stops the boot when a screen path meets a resource's UI path.
 
-The screen permissions only decide what the sidebar shows; every API call is still checked against the `MailTemplate` policy. Labels are `mail-templates.*` catalog keys registered with `app.addMessages`. **The preview is part of the editor entry's contract:** the entry carries `preview: { frame: 'iframe', sandbox: '', csp, required: true }` (exported as `PREVIEW_SANDBOX`): a UI shows a rendered preview only in an `<iframe sandbox="" srcdoc="…">` with that CSP (no scripts, no forms, only https and `cid:` images, inline styles), never in the admin's own page, where sanitised markup could still pose as admin controls; a UI that can't, shows the HTML as code (gap 4).
+The screen permission only decides what the sidebar shows; every API call is still checked against the `MailTemplate` policy. With auth present nothing is written to `config/auth.ts` (decision #149); the app grants `mail_templates.view` in its role map. Labels are `mail-templates.*` catalog keys registered with `app.addMessages`.
+
+**No editor screen in 0.1** (decided at acceptance). An editor writes (save, publish, test send), and RFC-0016 as amended by decision #164 keeps every screen type other than `resource-board` and `resource-calendar` read-only; screen actions need their own RFC (#148 Q8). Editing goes through the JSON API (§7) until an editor or generic form screen type is accepted as an RFC-0016 amendment (gap 4). **The preview contract stays:** the package exports `PREVIEW_SANDBOX` (`{ frame: 'iframe', sandbox: '', csp }`): an app's own page, or a later UI, shows a rendered preview only in an `<iframe sandbox="" srcdoc="…">` with that CSP (no scripts, no forms, only https and `cid:` images, inline styles), never in the admin's own page, where sanitised markup could still pose as admin controls; a page that can't, shows the HTML as code.
 
 ## 9. Config and installer
 
@@ -282,33 +285,38 @@ The screen permissions only decide what the sidebar shows; every API call is sti
 | `maxTemplateBytes` | `100000` | per HTML or text source, 1,000–1,000,000 |
 | `maxRenderedBytes` | `1000000` | per rendered part, 10,000–10,000,000 |
 | `maxListItems` | `200` | items of one list variable at send time, 1–10,000 |
-| `testMailsPerMinute` | `5` | per user, and per recipient address, per process, 1–60 |
+| `testMailsPerMinute` | `5` | per user, and per recipient address, 1–60, counted in the framework's rate-limit store (§7) |
 | `testMailer` | `null` | the mailer test mails use; `null` is the default mailer |
+| `allowHttp` | `false` | accept `http:` links and images in team markup and `http:` values in `url` variables; `true` outside `APP_ENV=local` logs a boot warning, and code defaults are checked against the same rule at boot (Q6) |
 | `path` | `'/api/_mail-templates'` | where the API is served (last segment starts with `_`) |
 | `routes` | `true` | serve the API |
+| `uiPath` | `'/mail-templates'` | where the screen is placed in the admin (§8) |
+| `permissions` | `{ view: 'mail_templates.view' }` | the screen permission (§8) |
 
 **No `.env` keys:** nothing here differs between environments; the mail transport's keys (`MAIL_*`) stay the framework's.
 
 `node strut install:mail-templates [--tenancy | --no-tenancy]`:
 
 1. writes `config/mail-templates.ts` and `app/policies/mail-template.policy.ts` (deny-all, with what each ability guards), never overwriting the app's;
-2. writes the migration `create_mail_templates_tables` (fixed name: installing twice never makes a second copy), with the tenant column when `config/tenancy.ts` says `enabled: true` (or `--tenancy`);
+2. writes the migration `create_mail_templates_tables` (fixed name: installing twice never makes a second copy), with the tenant column when `config/tenancy.ts` says `enabled: true` (or `--tenancy`); it refuses when an app table already uses `mail_templates` or `mail_template_versions`, and refuses a computed `enabled` in `config/tenancy.ts` without `--tenancy` / `--no-tenancy` (RFC-0029), so a tenancy app never gets tables without the tenant column by accident;
 3. lists `MailTemplatesServiceProvider` in `bootstrap/providers.ts` and `mailTemplates` (config keys there are identifiers) in `config/index.ts` through the devkit's `AppPatcher`.
 
 Idempotent and order-independent. Uninstall removes the provider and the config entry and keeps the files and tables (dropping data is a migration's decision).
 
 ## 10. Framework gaps found (0.5.8)
 
+Filed at acceptance: gaps 1, 2, 3 and 6 → framework#106; gaps 5 and 7 → RFC-0029 / framework#76; gap 8 → framework#95; gaps 4 and 9 → framework#99 (items 3 and 2). **Time-boxed exceptions** to the no-duplication rule (ECOSYSTEM §5, the decision #165 pattern): the add-on's own template parser (gap 2) and sanitiser (gap 3) are deleted when the framework's shared modules ship, and the add-on switches to them in its next minor.
+
 | # | Gap | Effect on 0.1 | Proposed seam |
 |---|---|---|---|
 | 1 | No `MailTemplateResolver` capability token (catalogue F9) | only mailables that extend `TemplatedMailable` can be edited; the framework's own mails (notifications' `mail` channel, auth's mails) can't be | a `MailTemplateResolverToken` the framework's `renderMailable` asks for `(mailable, locale)` when bound |
 | 2 | `renderTemplate` (the `{{ placeholder }}` renderer) is not exported, and has no sections | this add-on has its own parser; the framework's renderer and this one share the escaping (`escapeHtml` is exported and used) | one logic-less template module in `/core` with sections and declared variables |
 | 3 | No shared HTML sanitiser (catalogue F20) | the add-on carries an allowlist sanitiser (§5) that comments, cms and form-builder will need too | one hardened sanitiser in the framework, with this allowlist as its "email" profile |
-| 4 | ui has no form or editor screen type (RFC-0016 has `table-timeline` and `widget-grid` only) | editing happens through the JSON API; the `template-editor` entry is inert until ui ships it | a `template-editor` (or generic `form`) screen type in ui and RFC-0016 |
+| 4 | ui has no form or editor screen type (RFC-0016 has `table-timeline` and `widget-grid` only) | editing happens through the JSON API; no editor screen is registered in 0.1 (§8) | an editor (or generic `form`) screen type in ui, through an RFC-0016 amendment |
 | 5 | The tenant helpers and `TenantRequiredError` are internal or duplicated (RFC-0029 items 1–2) | the tenancy check and the tenant-error match are copied from tags | RFC-0029's `tenantColumn()`, one error class |
 | 6 | The mail queue binding is still missing (`MailQueueToken` unbound) | `queue()` of a `TemplatedMailable` fails like any mailable's | RFC-0006 §14's mailable registry; a templated mailable is plain data (key, locale, values), so it fits that registry well |
 | 7 | No `packageModel(table)` (RFC-0029 item 8) | the one audited `Model` cast of tags (`src/orm.ts`) is reused | RFC-0029's `packageModel` |
-| 8 | No row lock in the query builder | the version cap is applied after the insert in one transaction; two racing saves may leave one version over the cap until the next save. A prune re-reads the published version and a publish re-checks its version after its update: correct on PostgreSQL (READ COMMITTED) and SQLite; on MySQL/MariaDB (REPEATABLE READ) the re-reads see the transaction's snapshot, so a publish racing a prune can still point at a deleted version, and sends then fall back to the code default with a warning (threat model T10) | `Builder.lockForUpdate()` |
+| 8 | No row lock in the query builder | the version cap is applied after the insert in one transaction; two racing saves may leave one version over the cap until the next save. A prune re-reads the published version and a publish re-checks its version after its update: correct on PostgreSQL (READ COMMITTED) and SQLite; on MySQL/MariaDB (REPEATABLE READ) the re-reads see the transaction's snapshot, so a publish racing a prune can still point at a deleted version, and sends then fall back to the code default with a warning (§11; MySQL coverage is follow-up 7) | `Builder.lockForUpdate()` |
 | 9 | No per-request locale on `HttpContext` | the API takes the locale in the path; a mailable takes it as an option | a request locale (Accept-Language / user preference) in the context |
 
 ## 11. Threat model
@@ -331,11 +339,13 @@ Idempotent and order-independent. Uninstall removes the provider and the config 
 | **Spoofing the mail client's or the admin's UI** (invisible bidi characters, classes matching a web mail's styles, negative margins, a preview drawn in the admin page) | invisible characters refused also as references; class names prefixed; no negative lengths; previews only in a sandboxed frame (§8) | `test/send-safety.test.ts` |
 | **Phishing by a team admin** (a link to another site in the team's own mail) | not preventable by the add-on: a team admin may write any `https:` link into its own team's mails. Publishing is a separate ability, and every version records its author | — (documented) |
 
+**Residual risks (documented, accepted for 0.1):** remote `https:` images in team markup let the image host see when a mail is opened (an image-host allowlist is for later); the CSS allowlist includes `display`, so a team can hide text in its own mail; `cid:` images show only when the mailable's code attaches the file; RLS applies on PostgreSQL only (ADR-0007), other engines rely on the ORM scope and the composite key.
+
 ## 12. Test plan
 
 - **Unit:** settings (every key, every bound, unknown keys), names (keys, locales, variable names), definitions (every refusal), the parser (every tag, every error with line/column, depth and tag limits), the static checker, the renderer (every kind, escaping, lists, bounds), the subject rules, the sanitiser (every element and attribute rule, URL schemes with entity and whitespace tricks, CSS rules, comments, raw-text elements, unclosed tags).
 - **Fuzz (fast-check):** the parser never throws anything but its own error and never takes super-linear time; render(parse(t)) is deterministic; the sanitiser is idempotent (`s(s(x)) = s(x)`), and parse5's reading of its output contains only allowlisted elements, attributes and URL schemes (differential check), for random markup built from a hostile alphabet (`<`, `>`, quotes, `&#`, `/`, `=`, backticks, NUL, `javascript:`).
-- **Real engines:** the service on SQLite and PGlite (save, version numbers, cap, publish, rollback, unpublish, races, conflicts), RLS as a non-owner role, composite tenant keys refusing a cross-team version in raw SQL.
+- **Real engines:** the service on SQLite, PGlite and MySQL 8.4 (or MySQL marked unsupported in the 0.1 README, follow-up 7) (save, version numbers, cap, publish, rollback, unpublish, races, conflicts), RLS as a non-owner role, composite tenant keys refusing a cross-team version in raw SQL.
 - **HTTP through a real booted `Application`:** deny by default, every ability, the same 404, tenancy, validation, preview, send-test with `Mail.fake()`, rate limit, attack-style bodies.
 - **Mailable:** resolution order, locale chain, stale versions, database failure fallback, `Mail.fake()` sees the rendered subject and parts.
 - **Screens:** registration through a real app's screen registry; the history list answers `ListResult`.
@@ -343,15 +353,59 @@ Idempotent and order-independent. Uninstall removes the provider and the config 
 - **Type-level:** `TemplatedMailable<typeof def>` rejects missing, extra and mistyped values; `defineMailTemplate` rejects unknown kinds.
 - **Coverage:** 90/90/85/90.
 
-## 13. Open questions (with the recommended default)
+## 13. Open questions (decided at acceptance, 2026-12-29)
 
 1. **Locale before source, or source before locale?** Recommended: locale first (team `de`, code `de`, then team `en`, code `en`): a recipient should get their language before a team's custom wording in another language.
+   - **Decision:** locale first, as recommended. **Why:** a recipient never gets a foreign language because a team edited only `en`; the code defaults per locale are reviewed text.
 2. **App-wide overrides in a tenancy app** (a platform admin rewording a mail for every team without touching code). Recommended: not in 0.1; the code default is the app-wide wording. A later `scope: 'app'` row outside any tenant needs a global table next to the tenant one.
+   - **Decision:** not in 0.1. **Why:** the code default is already the app-wide wording; a global table must be writable only from a platform request, which needs its own design (the RFC-0039 pattern) rather than a flag.
 3. **A line break in a subject value: refuse or replace with a space?** Recommended: refuse (the framework's rule for every header), so a broken name is visible instead of silently changed.
+   - **Decision:** refuse, as recommended. **Why:** it matches the framework's rule for every header and never changes a value silently; the README tells apps to validate names when they are stored, so one user's value can't stop another user's mail.
 4. **Should send-test default to "the signed-in user's own address only"?** The actor has no email address in the contracts. Recommended: the policy decides; its stub's example allows only the app's own domain, and its comment shows how to allow only the user's own address from the app's user model.
+   - **Decision:** the policy decides, and the stub denies everything. **Why:** deny by default (ADR-0008); the package can't know the user's address without importing auth. The stub's comment shows the signed-in user's own address first and the app's own domain as the alternative; sample data only, the test prefix and the shared, keyed rate limits (§7) bound the rest.
 5. **Cache resolved templates?** Done in 0.1 for the expensive part: compiled published versions are cached in memory per process (bounded by count and size, keyed by row and checked against the stored parts, never filled by previews or test mails), so a send skips the save-time checks; the two indexed reads per send remain. Open: once the framework has a tagged, tenant-prefixed cache (F16), cache the resolution until the next publish.
+   - **Decision:** keep only the bounded in-memory cache of compiled versions in 0.1; no cache of the resolution until F16. **Why:** a cross-process resolution cache without tenant-prefixed invalidation could send a stale or another team's wording; two indexed reads per send are cheap.
 6. **Keep `http:` links and images?** Recommended: yes for 0.1 (some apps still have them); an `httpsOnly` switch later.
+   - **Decision:** refused by default; `allowHttp: true` opts in, with a boot warning outside `APP_ENV=local` (overrides the recommendation, as webhooks decision #167 Q6). **Why:** secure by default, and loosening later is compatible while tightening after 0.1.0 would break saved templates.
 
 ## 14. Later
 
 ui's editor (gap 4); shared layouts (header and footer per team); the resolver token so framework and auth mails become editable (gap 1); queueing once the mailable registry exists (gap 6); app-wide overrides in tenancy apps; scheduled publishing and two-person publish; import/export between environments; a UTS #39 confusable check on link text versus link target (phishing hints).
+
+## 15. Connections (integration map)
+
+No new connection type. Every connection is one of the six mechanisms of docs/17 §2:
+
+| # | Mechanism | What mail-templates uses |
+|---|---|---|
+| 1 | Contracts | `Actor`, `Problem`, `ValidationIssue`, `ListResult`, `Logger`, the screen registration types (types from `@strutvane/framework`) |
+| 2 | Container tokens consumed | `ScreenRegistryToken` (through `for('@strutvane/mail-templates')`, only when present), `PolicyRegistryToken` (the app's `MailTemplate` policy), `MailManagerToken` (the mailer, or `testMailer`, for test sends only; nothing queued in 0.1), `RateLimitStoreToken` and `KeyringToken` (test-mail limits, §7), `LoggerToken`, `ClockToken` |
+| 2 | Container token provided | `MailTemplateServiceToken`: **app code only** (`mailTemplates()`, `TemplatedMailable`). No add-on may consume it, and framework, auth and notification mails can't use it until a mail template resolver capability exists in the framework (gap 1, framework#106). If the provider is missing, `mailTemplates()` throws `mail_templates_not_installed` and a `TemplatedMailable` still sends its code default |
+| 3 | Hooks | `errors.register` (docs/17 §4, "every package"): its problem codes and `mail-templates.*` messages (RFC-0003; follow-up 1) |
+| 4 | Domain events | none in 0.1 (a `mail_templates.published` event waits for the RFC-0006 outbox) |
+| 5 | Installer | `strutvane.installer` in package.json (`node strut install:mail-templates`, §9); the migration is written by the installer |
+| 6 | HTTP + manifest | `app.addRoutes` at `/api/_mail-templates` (the app's `api` group), and the history screen in the manifest's `screens` member |
+
+**Not used:** `ModelCatalogToken` (no records of the app's models are read), `StorageManager` (no files) and the tenant directory (no cross-tenant command). Imports such as `escapeHtml`, `SafeHtml`, `Mailable`, `defineMessages` and `token` are framework imports through its subpaths (ECOSYSTEM §4.1), not connections.
+
+docs/17 edits in this RFC's PR: a `MailTemplateServiceToken` row (app code only); mail-templates in the `ScreenRegistry`, `PolicyRegistry`, `PermissionProvider`, `Queue, Cache, Mailer`, `Keyring` and `RateLimitStore` rows; §6 rows `mail-templates | framework`, `mail-templates | auth`, `mail-templates | ui` and `mail-templates | notification-channels, form-builder, translations`; a §7 scenario.
+
+## 16. Scope
+
+Package checklist item 39 is phase 6. It is built now as part of the lead's delegated batch of add-ons (RFC-0032 to RFC-0041, decisions #163 onward) and never takes core-train gate capacity.
+
+## 17. Follow-ups
+
+**Package (strutvane-mail-templates#1, before 0.1.0 is released).** The acceptance amended this RFC; the implementation adopts each amendment with its tests:
+
+1. Messages (§7): problem titles, hints and every issue message become `mail-templates.*` catalog keys registered with `app.addMessages`, and the codes through `errors.register`; the test-mail prefix too, rendered in the template's locale (D22; no exception).
+2. Editor screen (§8): stop registering `mail-templates.editor`; keep `PREVIEW_SANDBOX` exported and documented.
+3. History screen (§8): permission `mail_templates.view` (configurable), a `visible` check of `viewAny`, audience `tenant` with tenancy, paths under `uiPath`.
+4. Test-mail limits (§7): count in `RateLimitStoreToken` under keys from `KeyringToken.derive('mail-templates.rate-limit')`; boot warning for a per-process store.
+5. `allowHttp` (§4.1, §5, §9, Q6): `http:` refused by default in markup, placeholder checks and `url` values; code defaults checked at boot.
+6. Installer and tenancy (§7, §9): refuse table-name clashes and a computed tenancy `enabled` without a flag; a current team while tenancy reads as off is refused.
+7. MySQL 8.4 in CI, or the 0.1 README marks MySQL unsupported (§10 gap 8, §12).
+8. One info log line per save, publish and unpublish (§7).
+9. Raise the `@strutvane/framework` peer floor to `^0.5.8` (only 0.5.8 is tested), or add a CI leg at the lowest supported version.
+
+**Framework:** framework#106 (gaps 1, 2, 3, 6), RFC-0029 / framework#76 (gaps 5, 7), framework#95 (gap 8), framework#99 (gaps 4, 9).
