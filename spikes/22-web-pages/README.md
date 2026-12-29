@@ -1,12 +1,12 @@
 # Spike 22: web pages beside the admin
 
-**Question:** can a Strutvane app serve public, server-rendered React pages (a marketing site, a blog, a customer portal) on the same port as the API and the admin, through the same policies, tenancy, session and CSRF rules, with fast dev reloads, without the framework importing React? (Hub [RFC-0043](../../docs/rfcs/0043-web-pages.md).)
+**Question:** can a Strutvane app serve public, server-rendered React pages (a marketing site, a blog, a customer portal) on the same port as the API and the admin, through the same policies, tenancy, session and CSRF rules, with fast dev reloads, without the framework importing React? (Hub [RFC-0045](../../docs/rfcs/0045-web-pages.md).)
 
 **Answer:** **yes**, with an Inertia-shaped page protocol and in-process React 19 streaming SSR inside a Hono app. A page is just a web route: its loader picks props, `kit.page()` answers HTML on the first load and JSON on in-app visits, and the client router swaps components. Three findings change the design: the page registries must be two modules (F1), a site Vite rooted at the project serves server code (F2), and Vite's `fs.allow` does not stop it from serving a server module the SSR runner already loaded, so the framework needs its own path guard in front of Vite (F3).
 
 **Evidence:** see [REPORT.md](REPORT.md) (tests, timings, bundle sizes and what each number is worth).
 
-**Decision:** RFC-0043 (draft) recommends this design (Option B) and lists the framework seams it needs.
+**Decision:** RFC-0045 (draft) recommends this design (Option B) and lists the framework seams it needs.
 
 ```bash
 npm ci

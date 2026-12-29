@@ -7,7 +7,7 @@ Date: 2026-12-29. Machine: the project's Windows 11 laptop, shared with other se
 - **Gate:** `npm test` (`tsc --noEmit` + 5 Vitest files) ran **3× in a row, 96/96 passed each time** (2026-12-30 01:05–01:07 IST, in the shared CPU-capped lane c; Vitest durations 19.3 / 20.1 / 19.8 s). Run by the spike's author, so the count is *(agent-reported)* until the coordinator re-runs it.
 - **Timings** come from single runs of `test/vite.test.ts` (written to `.tmp/results.json`) on a busy machine. They are indicative, not a benchmark. Where two runs differed a lot, both are given.
 - **Bundle sizes** were measured outside Vitest with `NODE_ENV=production npx vite build`, because Vitest builds with `NODE_ENV=test`, which bundles development React (the in-test `clientJsBytes` of ~440 KB is that artefact).
-- **Session and CSRF** code is a stand-in for the framework behaviour RFC-0043 §5.6 proposes. Its tests show that the proposed rules work, not that the framework does this today (it does not; RFC T13).
+- **Session and CSRF** code is a stand-in for the framework behaviour RFC-0045 §5.6 proposes. Its tests show that the proposed rules work, not that the framework does this today (it does not; RFC T13).
 
 ## What works (each line has tests)
 
@@ -59,7 +59,7 @@ Date: 2026-12-29. Machine: the project's Windows 11 laptop, shared with other se
 - **F5: HMR on Windows.** In one full run of four, a page edited ~ms after it was created was not picked up (the two watcher events merged). The test now waits 300 ms between creating and editing; real edits are seconds apart.
 - **Hono typing:** `c.json(body, 419)` does not type-check (419 is not in Hono's status union), so the spike returns a plain `Response`.
 
-## What the framework needs (RFC-0043 §5, §9)
+## What the framework needs (RFC-0045 §5, §9)
 
 1. `ctx.page()`, `ctx.notFoundPage()`, `router.page()` and the protocol (headers, 409, `Vary`, private JSON), with the props checks.
 2. `PageRendererToken` (implemented by `@strutvane/pages`), so the framework never imports React.

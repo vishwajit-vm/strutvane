@@ -1,5 +1,5 @@
 /**
- * Page props must be plain JSON data, picked by the loader (RFC-0043 §5.5). Checked before
+ * Page props must be plain JSON data, picked by the loader (RFC-0045 §5.5). Checked before
  * anything is sent, in every environment, failing closed with a message that names the prop:
  *
  * - allowed: plain objects (prototype `Object.prototype` or `null`), arrays, strings, finite

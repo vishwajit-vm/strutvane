@@ -63,7 +63,7 @@ You need one for any change to:
 | [0039](0039-translations.md) | `@strutvane/translations` 0.1: database-backed UI strings and translatable model content | Accepted (2026-12-29) |
 | [0040](0040-form-builder.md) | `@strutvane/form-builder` 0.1: admin-designed forms, server-side validation, versioned definitions, submissions with CSV export | Accepted (2026-12-29) |
 | [0041](0041-workflows.md) | `@strutvane/workflows` 0.1: state machines, durable workflows and approvals | Accepted (2026-12-29) |
-| [0043](0043-web-pages.md) | Web pages: public routes and pages beside the admin (server-rendered React, the page protocol, `@strutvane/pages`) | Draft |
+| [0045](0045-web-pages.md) | Web pages: public routes and pages beside the admin (server-rendered React, the page protocol, `@strutvane/pages`) | Draft |
 
 ## Template
 

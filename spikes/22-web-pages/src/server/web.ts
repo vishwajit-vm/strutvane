@@ -2,7 +2,7 @@
  * The spike's "framework" part: one Hono app that serves, on one port,
  *
  * - **web pages** (`kit.page()`): server-rendered React on the first load, the page object as JSON
- *   on in-app visits, 409 when the client's asset version is stale (RFC-0043 §5.3);
+ *   on in-app visits, 409 when the client's asset version is stale (RFC-0045 §5.3);
  * - **the admin SPA** under its own path (`/admin`), from its built `index.html`;
  * - **the API** under `/api` (problem+json, never HTML).
  *
@@ -12,7 +12,7 @@
  *
  * The session, CSRF and CSP pieces are **stand-ins** that model the RFC's proposed behaviour (a
  * guest form is protected by browser signals before any session check; JSON visits are never
- * shared-cacheable). They are not the framework's code; RFC-0043 §5.6 lists what changes there.
+ * shared-cacheable). They are not the framework's code; RFC-0045 §5.6 lists what changes there.
  *
  * @module
  */
@@ -125,7 +125,7 @@ const SHARED_KEYS: ReadonlySet<string> = new Set(['auth', 'csrfToken', 'flash', 
 
 /**
  * The CSP for pages: the framework's `page` preset (`secure-headers.ts`), nonce-based scripts
- * and styles. `style-src-attr` is an open question (RFC-0043 §11): Radix/shadcn render
+ * and styles. `style-src-attr` is an open question (RFC-0045 §11): Radix/shadcn render
  * `style=""` attributes, which a nonce does not cover.
  */
 export function pageCsp(nonce: string, dev: boolean): string {

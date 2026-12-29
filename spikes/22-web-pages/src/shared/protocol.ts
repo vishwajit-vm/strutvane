@@ -1,5 +1,5 @@
 /**
- * The page protocol shared by the server and the browser (RFC-0043 §5.3).
+ * The page protocol shared by the server and the browser (RFC-0045 §5.3).
  *
  * It is the Inertia protocol's shape (a page object of component + props + url + version, a JSON
  * answer for in-app visits, 409 on an asset-version change), with our own header names so a

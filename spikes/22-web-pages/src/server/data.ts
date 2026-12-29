@@ -2,7 +2,7 @@
  * The spike's data and policies: a stand-in for the framework's models, `authorize()` and the
  * policy row filter (`http/policy-filter.ts`). Not imported from the framework on purpose: spikes
  * are standalone. What matters is the *shape*: a page loader reads data only through the same
- * deny-by-default policy and the same tenant scope the CRUD API uses (RFC-0043 §6).
+ * deny-by-default policy and the same tenant scope the CRUD API uses (RFC-0045 §6).
  *
  * @module
  */

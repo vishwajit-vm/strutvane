@@ -69,7 +69,7 @@ export type CsrfFailure = 'no_session' | 'cross_site' | 'foreign_origin' | 'toke
  * the framework's trusted-hosts list, so tenant subdomains work) nor a configured trusted origin,
  * is refused. It runs **before** the session check, so a guest form (contact, sign-in, sign-up)
  * is protected too: with `SameSite=Lax` a forged cross-site post carries no session cookie, and a
- * check that skipped cookie-less requests would let it through (RFC-0043 §5.6, a framework
+ * check that skipped cookie-less requests would let it through (RFC-0045 §5.6, a framework
  * change: today's check skips requests without the session cookie).
  */
 export function browserSignalFailure(

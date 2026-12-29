@@ -1,4 +1,4 @@
-# RFC-0043: Web pages, public routes and pages beside the admin
+# RFC-0045: Web pages, public routes and pages beside the admin
 
 - **Status:** Draft
 - **Created:** 2026-12-29

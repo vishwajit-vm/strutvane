@@ -1,5 +1,5 @@
 /**
- * Server rendering of one page object to an HTML document (RFC-0043 §5.4).
+ * Server rendering of one page object to an HTML document (RFC-0045 §5.4).
  *
  * - React 19 `renderToReadableStream`: the head goes out at once, the body streams; crawlers (and
  *   prerendering) wait for `allReady` so they get the whole page.

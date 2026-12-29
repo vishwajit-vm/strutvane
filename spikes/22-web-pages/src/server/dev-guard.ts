@@ -1,5 +1,5 @@
 /**
- * Which requests `node strut dev` may hand to Vite (RFC-0043 §5.7).
+ * Which requests `node strut dev` may hand to Vite (RFC-0045 §5.7).
  *
  * **Spike finding F3:** Vite's own `server.fs.allow` is not enough. Once the SSR module runner has
  * loaded a server-only module (the routes, the loaders), Vite's dev server answers

@@ -1,6 +1,6 @@
 /**
  * Page props are plain JSON data picked by the loader: everything else is refused, naming the
- * prop, before anything is sent (RFC-0043 §5.5).
+ * prop, before anything is sent (RFC-0045 §5.5).
  */
 import { describe, expect, it } from 'vitest'
 import { checkProps, MAX_PROPS_BYTES, PagePropsError } from '../src/server/props.ts'
