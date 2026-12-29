@@ -9,8 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "tsc --noEmit -p . && vitest run",
-    "bench": "node scripts/bench.ts"
+    "test": "tsc --noEmit -p . && vitest run"
   },
   "dependencies": {
     "hono": "4.13.28",
