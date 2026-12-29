@@ -4,7 +4,7 @@ Date: 2026-12-29. Machine: the project's Windows 11 laptop, shared with other se
 
 ## How much each number is worth
 
-- **Gate:** the 3× gate (`npm test` = `tsc` + all Vitest files, in a CPU-capped lane) is pending at the time of this commit; see the PR for its result.
+- **Gate:** `npm test` (`tsc --noEmit` + 5 Vitest files) ran **3× in a row, 96/96 passed each time** (2026-12-30 01:05–01:07 IST, in the shared CPU-capped lane c; Vitest durations 19.3 / 20.1 / 19.8 s). Run by the spike's author, so the count is *(agent-reported)* until the coordinator re-runs it.
 - **Timings** come from single runs of `test/vite.test.ts` (written to `.tmp/results.json`) on a busy machine. They are indicative, not a benchmark. Where two runs differed a lot, both are given.
 - **Bundle sizes** were measured outside Vitest with `NODE_ENV=production npx vite build`, because Vitest builds with `NODE_ENV=test`, which bundles development React (the in-test `clientJsBytes` of ~440 KB is that artefact).
 - **Session and CSRF** code is a stand-in for the framework behaviour RFC-0043 §5.6 proposes. Its tests show that the proposed rules work, not that the framework does this today (it does not; RFC T13).
@@ -35,11 +35,11 @@ Date: 2026-12-29. Machine: the project's Windows 11 laptop, shared with other se
 |---|---|
 | Dev: Vite middleware + SSR runner ready | 0.7–5.3 s |
 | Dev: first SSR render of a page | ~100–200 ms |
-| Dev: file write → new HTML (no restart) | 33–47 ms |
-| Dev: warm SSR, 50 requests | p50 8.6–13.3 ms, p95 14–21 ms |
-| Build: client / SSR | 0.66–1.4 s / 0.11–0.32 s |
-| Production SSR (blog list), 300 requests | p50 4.7–9.9 ms, p95 7.3–14.3 ms, 98–204 req/s on one process |
-| Prerender | 6–51 ms per page |
+| Dev: file write → new HTML (no restart) | 33–80 ms |
+| Dev: warm SSR, 50 requests | p50 8.6–13.3 ms, p95 14–25 ms |
+| Build: client / SSR | 0.66–3.7 s / 0.11–0.32 s |
+| Production SSR (blog list), 300 requests | p50 4.7–9.9 ms, p95 7.3–16.2 ms, 98–204 req/s on one process |
+| Prerender | 4.6–51 ms per page |
 
 ## Bundle (production build, measured outside Vitest)
 
