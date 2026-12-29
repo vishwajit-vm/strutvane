@@ -106,7 +106,7 @@
 - `clientAddress` is the directly connected peer address. It is read from `X-Forwarded-For` only when the app sets `trustProxy` (a proxy it controls), never otherwise. Controls keyed by client address (per-IP rate limits, IP allow-lists) use it, and fail closed when it is unknown.
 - `HttpResponseHookPayload`: `request`, `status`, `requestId`, and optionally `route`, the matched route template (`/api/v1/invoices/:id`). It is observe-only.
 
-**Resource and manifest hook payloads (framework).** The framework defines these payloads; they are not part of `@strutvane/contracts` yet. `resource` is the model name, `type` its permission prefix (`InvoiceLine` → `invoiceLine`), `actor` the request's `Actor` or `null`.
+**Resource and manifest hook payloads (framework).** The framework defines these payloads; they are not part of `@strutvane/contracts` yet. `resource` is the model name, `type` its permission prefix, made from the table (`invoice_lines` → `invoiceLine`; the rule is in [07 §4.4](07-package-auth.md#permission-names-for-models-normative)), `actor` the request's `Actor` or `null`.
 
 | Hook | Payload | What a handler may do | When it runs |
 |---|---|---|---|

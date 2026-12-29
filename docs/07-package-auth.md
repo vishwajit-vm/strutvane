@@ -302,13 +302,30 @@ export default definePolicy('invoice', { schema: invoiceSchema }, ({ allow, deny
 ### 4.4 Permission auto-sync from models
 
 1. Every model registered in `.strutvane/registry.gen.ts` contributes the standard actions: `viewAny view create update delete restore forceDelete export`.
-2. Every `actions: {}` entry in a resource contributes `<model>.<action>`. Permissions that belong to no model will be declared in `config/auth.ts` once the permission catalogue exists; `defineAuthConfig` has no key for them yet.
+2. Every `actions: {}` entry in a resource contributes `<resource>.<action>`, with the resource name from "Permission names for models" below. Permissions that belong to no model will be declared in `config/auth.ts` once the permission catalogue exists; `defineAuthConfig` has no key for them yet.
 3. `pnpm dev` and `sv build` regenerate a typed union: `type Permission = 'invoice.view' | 'invoice.approve' | …`. A typo in `can('invoce.view')` is a compile error.
 4. `sv auth:permissions:sync` (run automatically by `sv migrate`) reconciles the DB catalogue:
    - It inserts new permissions and maps them to roles using the `config/auth.ts` role map (admin = `*`, member = view/create plus own update/delete, viewer = view).
    - It **never deletes** permissions that have assignments. Those are marked `orphaned` and reported, and `--prune` is required to remove them.
 
 Until the persistent catalogue exists, the provider evaluates the role map straight from `config/auth.ts` at boot, with the rules below.
+
+#### Permission names for models (normative)
+
+The framework names a model's CRUD permissions after its **table**, not its class. The resource part is the table name made singular, then put in camelCase (`camelCase(singularize(table))`):
+
+| Table | Resource | Example permission |
+|---|---|---|
+| `invoices` | `invoice` | `invoice.viewAny` |
+| `invoice_lines` | `invoiceLine` | `invoiceLine.update` |
+| `people` | `person` | `person.view` |
+| `news` | `news` | `news.create` |
+
+- A permission is `<resource>.<ability>`: `viewAny`, `view`, `create`, `update`, `delete`, `restore`, `forceDelete`, `export`, or a custom action. A grant matches when it is the exact name, `<resource>.*` or `*` (the role map below adds `*.<action>` and the `wildcardExclude` limits).
+- The class name plays no part. `class Bill extends Model('invoices')` is still `invoice.*`. A table name as written (`invoices.viewAny`) is never matched either. There are no aliases.
+- If two tables give the same resource (`person` and `people`), the framework describes neither, so a rule for that name can't reach the wrong table. Rename one table.
+- This is the rule the framework's CRUD API uses (framework `src/http/app/resource-catalog.ts`, `resourceTypeOf`, called from `src/http/app/resource-controller.ts`). It is the name the role map, the `PermissionProvider` and the manifest's `type` all use.
+- **Add-ons must ask for exactly this name** when they check a model permission (charts, dashboards, resource-views and the rest). They must not build it from the table name or the class name. A framework helper that returns it is being exported in a pending framework PR; until it is released, an add-on derives the name with the same rule and tests the four examples above.
 
 #### The role map (normative)
 

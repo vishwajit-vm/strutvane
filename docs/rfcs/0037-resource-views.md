@@ -76,7 +76,7 @@ export interface ViewCommon {
   readonly title?: string
   /** Extra columns shown on a card or event, at most 6. */
   readonly fields?: readonly string[]
-  /** Default `<model>.viewAny`, in lowerCamel (`Deal` → `deal.viewAny`), the CRUD API's own permission. A custom one narrows, never widens (§4.3). */
+  /** Default `<resource>.viewAny`, the resource being the table made singular and camelCase (`deals` → `deal.viewAny`; hub docs/07 §4.4), the CRUD API's own permission. A custom one narrows, never widens (§4.3). */
   readonly permission?: string
   readonly icon?: string               // Tabler name, `^[a-z0-9-]{1,40}$`; default `layout-kanban` / `calendar`
   readonly order?: number              // sidebar order inside the group; default 100

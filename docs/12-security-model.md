@@ -67,7 +67,7 @@
 | D | Unbounded queries, large payloads, slowloris | Max page size (default 100, also enforced on `POST /query`). Offset pages capped at 10,000 rows deep (cursors beyond). Totals only when the resource sets `allowTotal`. Includes deduplicated and capped. Body size limit (1 MB default). Postgres `statement_timeout` 5 s by default. Uploads have idle and total deadlines (120 s default). The runtime adapter stops work when the client disconnects and honours backpressure. Rate limiting (§7). Request timeouts. Max filter-AST depth/complexity. |
 | S | Spoofed client address, scheme or request id behind a proxy | The request URL is built from the bind address. `X-Forwarded-*` and client `X-Request-Id` are believed only with `trustProxy`; `publicUrl` sets the public origin, which also decides HSTS. Every response carries `Permissions-Policy`. |
 | E | BOLA/IDOR (OWASP API1) | Every generated route calls `authorize(action, record)`. List endpoints apply the policy-compiled SQL filter. Cross-tenant test suite (§5). |
-| E | BFLA (OWASP API5) | Permissions generated per action (`viewAny`, `view`, `create`, `update`, `delete`, `restore`, `forceDelete`, `export`). Admin routes guarded by role. |
+| E | BFLA (OWASP API5) | Permissions generated per action (`viewAny`, `view`, `create`, `update`, `delete`, `restore`, `forceDelete`, `export`), named `<resource>.<action>` from the table, one name per model and no aliases ([07 §4.4](07-package-auth.md#permission-names-for-models-normative)). Admin routes guarded by role. |
 
 ### 3.3 Auth (`@strutvane/auth`)
 
