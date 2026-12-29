@@ -1,6 +1,6 @@
 /**
  * Docs drift: every entry on the docs site's Packages pages has a catalogue entry, and the two
- * agree on the facts (npm name, repository, status, phase).
+ * agree on the facts (npm name, repository, status, and the phase of anything not released yet).
  *
  * The docs site (`strutvane-docs`) keeps its own package data today (`src/data/packages.json`,
  * one per-package page `versions/<line>/packages/<id>.mdx` each). Until it reads `catalogue.json`
@@ -104,7 +104,13 @@ export function checkDocs(source: Source, docs: DocsPackages): Finding[] {
     const expectedRepo = entry.repo === null ? null : repoUrl(source, entry.repo)
     if (item.repo !== expectedRepo) finding('error', subject, `repo is ${item.repo ?? 'null'} in the docs but ${expectedRepo ?? 'null'} in the catalogue`)
     if (STATUS_FROM_DOCS[item.status] !== entry.status) finding('error', subject, `status is "${item.status}" in the docs but "${entry.status}" in the catalogue`)
-    if ((item.phase ?? undefined) !== entry.phase) finding('error', subject, `phase is ${item.phase ?? 'none'} in the docs but ${entry.phase ?? 'none'} in the catalogue`)
+    // The phase says when a package gets built, so it is compared only until it is released. The
+    // source drops it on release; the docs keep it on every active entry (their own validator,
+    // scripts/lib/packages-data.ts, requires one, and phase 1 is how they group the core packages),
+    // so a released package can never agree on it and comparing it would fail forever.
+    if (entry.status !== 'released' && (item.phase ?? undefined) !== entry.phase) {
+      finding('error', subject, `phase is ${item.phase ?? 'none'} in the docs but ${entry.phase ?? 'none'} in the catalogue`)
+    }
   }
   const docsIds = new Set(docs.entries.map((item) => item.id))
   for (const page of docs.pages) {

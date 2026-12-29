@@ -1,5 +1,28 @@
 # NEXT: hub `catalogue/` (branch `feat/catalogue`)
 
+## `catalogue/1229-released-addons`: checker fixes for the offline job (2026-12-29, later the same day)
+
+The offline job failed `check --offline --docs` with 198 errors (run 52543304642). Two of the causes
+were checker bugs, fixed here with tests:
+
+- **Every display-length problem was reported twice** (`src/checks/manifest-block.ts`): Zod's `.max()`
+  and the display-text refinement both say "is too long". Now one line per distinct problem (30 of the
+  60 such lines were duplicates).
+- **Phase on released packages** (`src/checks/docs.ts`): the source drops `phase` on release, but the
+  docs site's own validator requires a phase on every active entry (phase 1 is how it groups the core
+  packages), so the two could never agree. The phase is now compared only until a package is released.
+
+Not changed: display text that is too long stays an **error** in `check`. That is deliberate (README
+"Wording never hides a released package": the build forgives it, `check` keeps reporting it until a
+release shortens it). The docs data drift (repo links, design-glass npm name, the renamed log-viewer
+repo) is fixed in the hub docs site by PR `docs/catalogue-drift-1229`; this job reads strutvane-docs
+`main`, so it turns green only after that is synced there.
+
+Local result (Windows, against the fixed docs data): 94 errors. 5 docs (design-strata has no source
+entry yet; it is on npm as 0.5.0) and 89 manifest (30 display length, 59 others such as old releases
+without `manifestVersion`, `strutvane.name`, installs.env shape, health pre-release ranges). Each is fixed
+by the package's next release, not here. The npm snapshot is also behind: framework 0.5.9 is live.
+
 ## `catalogue/1229-released-addons` (2026-12-29, agent for the account A coordinator): PR into `catalogue/1215-search`, not merged
 
 Goal: create-strutvane offers the add-ons released on 2026-12-28/29 (question 22 showed them only with

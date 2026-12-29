@@ -183,7 +183,11 @@ export function checkBlock(block: unknown, context: BlockContext): Finding[] {
       strutvane: catalogue,
     })
     if (!result.ok) {
-      for (const problem of result.problems) error(`${problem.path === '' ? '' : `${problem.path} `}${problem.message}`)
+      // One line per distinct problem: a display-text field over its limit fails both Zod's
+      // `.max()` and the display-text refinement with the same words, and a report that says
+      // everything twice hides how many things are really wrong.
+      const messages = new Set(result.problems.map((problem) => `${problem.path === '' ? '' : `${problem.path} `}${problem.message}`))
+      for (const message of messages) error(message)
     } else {
       manifestRange = result.manifest.framework
       const entry = context.entry

@@ -153,6 +153,15 @@ describe('docs drift', () => {
     expect(found).toContain('error docs:tags: phase is 4 in the docs but 3 in the catalogue')
   })
 
+  it('compares the phase only until a package is released (the docs keep it on released entries)', () => {
+    const released = source([frameworkEntry(), entry('tags', { repo: 'strutvane-tags', status: 'released', phase: undefined, since: '0.5' })])
+    const ok = lines(checkDocs(released, docs([docEntry('framework', { status: 'in-development', phase: 1 }), docEntry('tags', { status: 'available', phase: 4 })])))
+    expect(ok.filter((line) => line.includes('docs:tags'))).toEqual([])
+    // Status drift on the same entry is still found.
+    const drift = lines(checkDocs(released, docs([docEntry('framework', { status: 'in-development', phase: 1 }), docEntry('tags', { status: 'planned', phase: 4 })])))
+    expect(drift).toContain('error docs:tags: status is "planned" in the docs but "released" in the catalogue')
+  })
+
   it('finds pages for packages the docs data does not list, and catalogue entries missing from the docs', () => {
     const found = lines(checkDocs(src, docs(agreeing.filter((item) => item.id !== 'tags'), [{ file: 'versions/0.2.x/packages/ghost.mdx', id: 'ghost' }])))
     expect(found).toContain('error docs:ghost: versions/0.2.x/packages/ghost.mdx shows a package the docs data (src/data/packages.json) does not list')

@@ -77,6 +77,11 @@ describe('the catalogue manifest inside the block', () => {
     expect(messages(redos).join('\n')).toMatch(/strutvane\.questions\[0\]/)
   })
 
+  it('reports a too-long description once, not once per rule that catches it', () => {
+    const found = messages(manifest({ description: 'x'.repeat(61) }))
+    expect(found).toEqual(['error: strutvane.description is too long (at most 60 characters)'])
+  })
+
   it('validates a pre-release as its release line', () => {
     expect(messages(manifest(), { version: '0.2.0-next.3' })).toEqual([])
   })
