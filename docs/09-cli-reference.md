@@ -72,7 +72,7 @@ The CLI is the "artisan" of Strutvane: one entry point for creating projects, ad
 | `sv build` (`pnpm build`) | Compile registry, typecheck, build server bundle + static UI | `--analyze`, `--sourcemap` |
 | `sv start` (`pnpm start`) | Run the production build | `--role api\|worker\|scheduler\|all` |
 | `sv up` / `sv down` | Start/stop **local** Docker services from `docker/compose.yaml` (git-ignored); waits for health, then migrates + seeds on first run | `--fresh`, `--no-seed`, `sv down --volumes` |
-| `sv doctor` | Diagnose Node/pm versions, env completeness, DB connectivity, pending migrations, plugin compatibility, RLS status, unsafe flags, permission orphans, a non-https `APP_URL` in production (check id `app-url-https`, framework 0.5.7) | `--fix`, `--global`, `--json` |
+| `sv doctor` | Diagnose Node/pm versions, env completeness, DB connectivity, pending migrations, plugin compatibility, RLS status, unsafe flags, permission orphans, a non-https `APP_URL` in production (check id `app-url-https`, framework 0.5.7), the tables marked global, which every team reads in full (check id `global-tables`, status `ok`, shown only when one exists; framework 0.6, [RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) Amendment 1 §A3.2) | `--fix`, `--global`, `--json` |
 | `sv about` | Versions of every Strutvane package, drivers, config summary | `--json` |
 | `sv upgrade` | Bump Strutvane packages; run codemods; three-way merge ejected files | `--to <version>`, `--channel next\|canary`, `--dry-run` |
 | `sv key:generate` | Generate `APP_KEY` into `.env`. Replacing a non-empty key needs `--force` and is guarded like a destructive command (§4); every `APP_KEY` line is replaced. | `--show`, `--force` |
@@ -148,7 +148,7 @@ Types and modifiers mirror the `field.*` builder catalogue in [05 §4.3](05-deve
 | `sv migrate:fresh` | Drop all tables, migrate from scratch | `--seed`; production guard below |
 | `sv migrate:squash` | Squash applied migrations into a baseline | `--before <date>` |
 | `sv db:seed` | Run `database.seeder.ts` or a named seeder | `--class <Seeder>`, `--count`, `--tenant <team id>` (runs the seeder inside that team, framework 0.5.6) |
-| `sv permissions` | Per role, what each policy-less generated resource gives (`generatedResources`), and each resource's tenant and owner column; `--json` carries `access`, `rolesFound`, `exposure`, `columns` ([RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.7.5) | `--json` |
+| `sv permissions` | Per role, what each policy-less generated resource gives (`generatedResources`), and each resource's tenant and owner column; `--json` carries `access`, `rolesFound`, `exposure`, `columns` ([RFC-0027](rfcs/0027-framework-0.5.5-0.5.7-surface.md) §3.7.5) and, from 0.6, `globalTables` (sorted names of the tables marked `{ global: true }`, `[]` when none). From 0.6 the role names come from the permission provider's `roleNames()` and the opt-in from `config/api.ts` (RFC-0027 Amendment 1 §A1) | `--json` |
 | `sv db:pull` | **Introspect an existing DB** into `app/models/*.model.ts` (brownfield) | `--tables`, `--schema`, `--overwrite` |
 | `sv db:wipe` | Drop all tables, views and types | production guard below |
 | `sv db:shell` | Open `psql` / `mysql` / `sqlite3` with current credentials | — |

@@ -1,6 +1,6 @@
 # RFC-0027: New public surface in framework 0.5.5, 0.5.6 and 0.5.7 (migration errors, `ResourceCatalog`, generated-resource access, teams generators, the https rule, browser 404s)
 
-- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #157). A retroactive record: everything below has shipped (§10 Q6)
+- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #157). A retroactive record: everything in §1–§9 has shipped (§10 Q6). **Amendment 1** (2026-12-29, decision #173) records the 0.6 surface of §10 Q2, Q3, Q4 and Q6
 - **Created:** 2026-12-20
 - **Revised:** 2026-12-20, after the review on [hub#64](https://github.com/vishwajit-vm/strutvane/pull/64): rewritten against the published code
 - **Affects:** `@strutvane/framework` (contracts, core tokens, migrations, schema builder, ORM model options, console generators and reports, the generated CRUD resource's access, related checks, the HTTP error renderer, start checks), `@strutvane/auth` 0.5.4 (consumer of the new token, §3.3.3), the skeleton (`.env.example`, §5), create-strutvane (the installer half of B-14, not changed here)
@@ -63,7 +63,7 @@ export class SchemaError extends Error {
 
 `migration_locked` existed in 0.5.4 (another migrator holds the lock). 0.5.5 also uses it when adding the resume columns waits too long for the table's metadata lock (§2.3).
 
-`OrmUsageError` (its `code` is a `string`) gains `invalid_model_options` for `Model(table, options)` when `options` isn't an object. An unknown option key (`fillabel`, Eloquent's `guarded`) is a Node warning `STRUTVANE_UNKNOWN_MODEL_OPTION` in 0.5.x, announced to become `invalid_model_options` in 0.6 (§10 Q3).
+`OrmUsageError` (its `code` is a `string`) gains `invalid_model_options` for `Model(table, options)` when `options` isn't an object. An unknown option key (`fillabel`, Eloquent's `guarded`) is a Node warning `STRUTVANE_UNKNOWN_MODEL_OPTION` in 0.5.x, announced to become `invalid_model_options` in 0.6 (§10 Q3). *(0.6: done, Amendment 1 §A2.1.)*
 
 ### 2.2 `MigrationEvent`
 
@@ -151,13 +151,13 @@ A generated CRUD resource **without** `app/policies/<model>.policy.ts`:
 | `'role-map'` (opt in) | Everything | The bound `PermissionProvider` decides: `can(actor, '<type>.<ability>')` for `viewAny`, `create`; `can(actor, '<type>.<ability>', { type, id, record })` for `view`, `update`, `delete`, `restore`; lists use `filterFor(actor, '<type>.view', type)`. Without a provider: admins only again |
 | anything else | Boot stops: `invalid_generated_resources` (§3.4) | |
 
-- **Where it is read:** `auth.generatedResources` in the app's config tree when the app lists `auth` there, else the default export of the plain-data `config/auth.ts`, which the framework imports itself. A file that can't be loaded counts as the default (the auth package reports it). The value is bound under an internal token at boot; outside an app, or when never bound, the answer is `'admin-only'` (fail closed).
+- **Where it is read:** `auth.generatedResources` in the app's config tree when the app lists `auth` there, else the default export of the plain-data `config/auth.ts`, which the framework imports itself. A file that can't be loaded counts as the default (the auth package reports it). The value is bound under an internal token at boot; outside an app, or when never bound, the answer is `'admin-only'` (fail closed). *(0.6: read from `config/api.ts`, the token public in `/core`; Amendment 1 §A1.1–§A1.2.)*
 - **Why opt in:** in an app whose roles grant `*` patterns (the skeleton's `member` has `*.viewAny`, `*.view`, `*.create`), switching on upgrade would hand those roles every policy-less resource without anyone deciding it. `node strut permissions` lists, per role, what the opt-in would open before it is turned on (§3.7.5).
 - **Lists stay fail closed:** a provider filter the list query can't express exactly is narrowed, never widened (an unsupported part of an `and` lists nothing; an unsupported `or` branch is dropped; a missing or null actor value matches nothing). Every listed row is still checked with `view`, and the page's `total` is left out whenever a row was dropped. A class policy, once written, decides alone. `node strut models` and `node strut permissions` describe the fallback in force.
 
 #### 3.3.2 Two tables, one resource type (0.5.6)
 
-`describe()` never picks one of two tables that map to the same type (`people` and `persons` → `person`). Both are **not described**: the catalog answers `undefined` for the type, the role map never applies to either (admins only, and the provider is never asked about them), boot logs one warning per type naming the tables and the two fixes (rename a table, or write a policy file), and `node strut permissions` shows the tables as "not described: admins only". There is no `resource_type_conflict` code; whether 0.6 turns the warning into a boot error is §10 Q3.
+`describe()` never picks one of two tables that map to the same type (`people` and `persons` → `person`). Both are **not described**: the catalog answers `undefined` for the type, the role map never applies to either (admins only, and the provider is never asked about them), boot logs one warning per type naming the tables and the two fixes (rename a table, or write a policy file), and `node strut permissions` shows the tables as "not described: admins only". There is no `resource_type_conflict` code; whether 0.6 turns the warning into a boot error is §10 Q3. *(0.6: a boot error, `ambiguous_resource_type`, only with `'role-map'` and a policy-less generated resource; Amendment 1 §A2.2.)*
 
 #### 3.3.3 How auth 0.5.4 consumes the catalog (decided by shipping)
 
@@ -177,7 +177,7 @@ Two read-only reads, both from the `auth` config tree or the imported `config/au
 1. `generatedResources` at boot (`readGeneratedResources`, §3.3.1);
 2. the **names** of `roles` (admin roles left out) for the `node strut permissions` report (`roleNames`, §3.7.5).
 
-Role *decisions* still reach the framework only through `PermissionProvider`. But docs/17 said "the framework never reads role names", and D23 allows only listed connections. docs/17 §3 lists the read as a **time-boxed exception**, not a pattern to copy: it moves in 0.6 (the setting to a framework config file, role names from an optional `PermissionProvider` member; 0.6 still reads the old key with a deprecation warning, 0.7 stops), so D23's list of connections does not grow (§10 Q2, [framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84)).
+Role *decisions* still reach the framework only through `PermissionProvider`. But docs/17 said "the framework never reads role names", and D23 allows only listed connections. docs/17 §3 lists the read as a **time-boxed exception**, not a pattern to copy: it moves in 0.6 (the setting to a framework config file, role names from an optional `PermissionProvider` member; 0.6 still reads the old key with a deprecation warning, 0.7 stops), so D23's list of connections does not grow (§10 Q2, [framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84)). *(0.6: moved; only a deprecated fallback remains until 0.7; Amendment 1 §A1.4.)*
 
 #### 3.3.5 Related checks use the related model's served policy (0.5.6)
 
@@ -200,7 +200,7 @@ A related check is never looser than the related model's own API. This can narro
 | `insecure_configuration` (existing code, new cause: `APP_REQUIRE_HTTPS`, §3.7.1) | `BootError` | `start`, `dev`, before the port opens | **3** | — |
 | `database_permission_denied` | `DatabaseAccessError` (`code`, `hint`, `grants: readonly string[]`; not exported) | `migrate`, `migrate:*`, `db:seed` on PostgreSQL `42501`, MySQL/MariaDB 1044, 1142, 1143, 1227 | **5** | Unchanged: a request that meets a missing GRANT stays 500 `internal_error`; role and database names are not for API clients |
 
-The CLI maps these by error name (`src/console/framework/errors.ts`): `DatabaseAccessError` → 5; `MigrationError` and `SeederError` (a run that failed against the database) → 1; every other hinted error (`BootError`, `SchemaError`, `SandboxError`) → 3; `ValidationError` → 3.
+The CLI maps these by error name (`src/console/framework/errors.ts`): `DatabaseAccessError` → 5; `MigrationError` and `SeederError` (a run that failed against the database) → 1; every other hinted error (`BootError`, `SchemaError`, `SandboxError`) → 3; `ValidationError` → 3. *(Also `OrmUsageError` → 3, its own branch since framework#62; Amendment 1 §A2.1.)*
 
 **Exit code 5, decided:** docs/09 §1.4 said 5 covers "connection, migration failure", but the shipped CLI exits 1 for `MigrationError`, and 1 (`internal_error`) for an unreachable database or a refused login ([framework#60](https://github.com/vishwajit-vm/strutvane-framework/issues/60)). Exit codes never change meaning once released, and CI scripts already branch on the shipped behaviour, so **the documentation follows the code**: this PR changes docs/09 §1.4 to "5 = the database refused the rights a command needs (`database_permission_denied`)", and lists a failed migration under 1. framework#60 may later give connection failures their own codes and exit code. The framework's own `exit-codes.ts` TSDoc was corrected the same way ([framework#62](https://github.com/vishwajit-vm/strutvane-framework/issues/62), closed).
 
@@ -307,7 +307,7 @@ None of these codes reaches an API client. Their message and hint are written in
 | `unknown_method` | Unknown migration method | `` `t.email('email')` `` doesn't exist on the table builder. | Use `t.string('email')` (or did-you-mean), the list of column types, and a link to `docs/database.md` |
 | `migration_error` | Migration code failed | The migration's own error message, with `file.ts:line:col` | The migration's own hint when it has one |
 | `invalid_model_options` | Invalid model options | The options of `Model('<table>', …)` must be an object such as `{ fillable: ['title'] }`. | — (in the message) |
-| `invalid_generated_resources` | Invalid `generatedResources` setting | `config/auth.ts sets generatedResources to <value>.` | Use `'admin-only'` (the default: resources without a policy file serve admins only) or `'role-map'` (the roles of `config/auth.ts` decide, admins always). |
+| `invalid_generated_resources` | Invalid `generatedResources` setting | `config/auth.ts sets generatedResources to <value>.` | Use `'admin-only'` (the default: resources without a policy file serve admins only) or `'role-map'` (the roles of `config/auth.ts` decide, admins always). *(0.6: the file it came from, `config/api.ts`, and new causes; Amendment 1 §A5.)* |
 | `database_permission_denied` | Database refused the role | `<Engine> refused the role` (or `the migration role`) `"<user>" on database "<db>": <driver message>` | See the rules below |
 | `tenant_column_missing` (issue) | — (an issue code) | "`<table>`" has no `<column>` column and is not marked global, but teams are on (`config/tenancy.ts`), so tenancy refuses every query on it and its API, screen and menu entry could never work. … Nothing was migrated. | Add `t.tenant()` to its migration (if it already ran: `migrate:rollback` first, or add the column in a new migration). If every team may see all of it, create it with `{ global: true }`. |
 
@@ -340,7 +340,7 @@ What clients must know: a client that sends `text/html` in `Accept` **without** 
 
 **Related checks (0.5.6): can narrow existing apps.** An `?include=`, a written foreign key or a pivot write that names a model served behind a route gate (`can:…`, a role-style alias), or by controllers with different policies, is admins only now (403 or the include refused for others). It used to be checked with the model's `app/policies` file or not at all. Fix: put the rule in the related model's policy instead of on the route.
 
-**The teams `migrate` check (0.5.6).** Only a **pending** migration that leaves a modelled team table without a tenant column is refused (exit 3). Tables already migrated like that only warn, so an existing app keeps migrating; `migrate:fresh` / `migrate:refresh` do refuse them (they run every migration again). The second half of the old open question (allowing `schema.table(name, fn, { global: true })` so an existing table can be marked global without a rollback) stays open: §10 Q4.
+**The teams `migrate` check (0.5.6).** Only a **pending** migration that leaves a modelled team table without a tenant column is refused (exit 3). Tables already migrated like that only warn, so an existing app keeps migrating; `migrate:fresh` / `migrate:refresh` do refuse them (they run every migration again). The second half of the old open question (allowing `schema.table(name, fn, { global: true })` so an existing table can be marked global without a rollback) stays open: §10 Q4. *(0.6: allowed, Amendment 1 §A3.)*
 
 **Same-type tables (0.5.6).** Two tables sharing one resource type are both not described (admins only) and warn at boot. An app that relied on the role map for one of them must rename a table or write a policy file.
 
@@ -356,7 +356,7 @@ What clients must know: a client that sends `text/html` in `Accept` **without** 
 
 ## 6. Process note
 
-0.5.5 to 0.5.7 widened public unions, the `migrations` table, a contract, a token, a config key, CLI JSON and HTTP behaviour without an RFC. Adopted at acceptance (§10 Q6, framework#86): the framework's PR template asks "does this add an export, a code, a contract, a token, a config or env key, CLI JSON fields or an HTTP behaviour?", and a yes needs an RFC PR on the hub before the version PR merges. A short RFC like this one is enough for patch-sized surface. A CI step that diffs the public exports against the last release backs the question.
+0.5.5 to 0.5.7 widened public unions, the `migrations` table, a contract, a token, a config key, CLI JSON and HTTP behaviour without an RFC. Adopted at acceptance (§10 Q6, framework#86): the framework's PR template asks "does this add an export, a code, a contract, a token, a config or env key, CLI JSON fields or an HTTP behaviour?", and a yes needs an RFC PR on the hub before the version PR merges. A short RFC like this one is enough for patch-sized surface. A CI step that diffs the public exports against the last release backs the question. *(As built: against the committed `public-api.json`; Amendment 1 §A4.)*
 
 ## 7. Alternatives
 
@@ -407,8 +407,192 @@ All six were answered on 2026-12-28 by the coordinator on the project lead's del
 6. **Retroactive record:** accept this RFC as the record of shipped surface, and adopt §6's PR-template rule?
    - **Decision:** accept it, and adopt §6's rule, backed by a CI step that diffs the public exports against the last release so it is enforced rather than only asked (framework#86). Why: 0.5.5–0.5.7 showed that a question alone was skipped.
 
+## Amendment 1 (2026-12-29): the 0.6 surface of §10 Q2, Q3, Q4 and Q6
+
+- **Status:** Accepted (2026-12-29, by the coordinator on the project lead's delegation of 28 Dec; decision #173), after an architecture review.
+- **Implementation:** [framework#113](https://github.com/vishwajit-vm/strutvane-framework/pull/113) (Q2, closes [framework#84](https://github.com/vishwajit-vm/strutvane-framework/issues/84)) and [framework#112](https://github.com/vishwajit-vm/strutvane-framework/pull/112) (Q3, Q4, Q6, closes [framework#86](https://github.com/vishwajit-vm/strutvane-framework/issues/86)). Target: framework **0.6.0**. By §6's rule this amendment merges before the 0.6.0 version PR.
+- **Read against:** the PR heads `6a7739a` (#113) and `43130fd` (#112), not yet merged. Where a PR changes before it merges, the PR must still match this section, or this section is amended again.
+- **Amends, besides this RFC:** [RFC-0001](0001-contracts-v0.md) (one optional `PermissionProvider` member, §A1.3); [docs/17 §2–§3](../17-integration-map.md#3-container-tokens-who-provides-what-who-uses-it-and-what-happens-if-its-missing) (tokens may carry a read-only value; a token row; the `config/auth.ts` exception narrowed to a deprecated fallback that 0.7 removes); [docs/09 §2](../09-cli-reference.md#2-project-commands) (`permissions --json` `globalTables`, doctor check `global-tables`).
+
+§10 decided *what* 0.6 does. This amendment records *how*, as built, including the surface the two PRs add: one contract member, one public token and type, two codes (one new, one with a new cause), one schema option and type, one `--json` field, one doctor check, and the public-API check. §1–§9 stay the record of 0.5.5–0.5.7; where 0.6 changes them, a note there points here.
+
+### A1. `generatedResources` moves to `config/api.ts`; role names from the provider (§10 Q2)
+
+#### A1.1 Where the setting is read (0.6; replaces §3.3.1 "Where it is read")
+
+`config/api.ts` is the framework's file for API settings that are not routing ([RFC-0010](0010-api-versions.md) §4), so the setting needs no new config file name. At boot, after every provider's `register()`:
+
+| `config/api.ts` (`api` in the config tree, else the file itself, plain data or `defineConfig`) | `config/auth.ts` (`auth` in the tree, else the plain-data file; **deprecated**) | Result |
+|---|---|---|
+| unset | unset | `'admin-only'` (unchanged default; §10 Q1 keeps it opt in) |
+| set | unset | its value |
+| unset | set | its value, plus one warning per boot naming `config/api.ts` |
+| set, same value | set | the value, plus one warning per boot to remove the old key once auth reads the token (§A1.2) |
+| set, different value | set | **boot stops:** `invalid_generated_resources`, naming both values (the agree-warn / disagree-stop rule RFC-0010 §4 gives auth's `config/api.ts` keys) |
+
+- A value other than `'admin-only'` or `'role-map'` in either file stops the boot with `invalid_generated_resources`; the message now names the file it came from.
+- A `config/api.ts` that throws when loaded stops the boot (it is the framework's own file). A `config/auth.ts` that can't be loaded counts as not setting the key, as in 0.5.6: auth reports its own file, and the framework's file is the authority.
+- `config/api.ts` is read even when the app's `config/index.ts` doesn't list it, as `config/tenancy.ts` is.
+- The exported `ApiConfig` type (the shape of `config/api.ts`) gains `readonly generatedResources?: GeneratedResourcesAccess`, so a typed `config/api.ts` accepts the key. The same goes for whatever type the v2 `defineConfig` uses for `config/api.ts`, if it has one. Additive. **Merge condition of framework#113:** not there at `6a7739a`, and the public-API check can't see a new interface member (§A4).
+- **0.7 stops reading `config/auth.ts`** for this key: a value left only there is then ignored, so the app falls back to `'admin-only'` (fail closed). The 0.6 warning says so.
+
+#### A1.2 `GeneratedResourcesToken` and `GeneratedResourcesAccess` (public in `@strutvane/framework/core`, 0.6)
+
+```ts
+export type GeneratedResourcesAccess = 'admin-only' | 'role-map'
+export const GeneratedResourcesToken: Token<GeneratedResourcesAccess> =
+  token<GeneratedResourcesAccess>('strutvane.generatedResources')
+```
+
+Both existed since 0.5.6 as internal names in the HTTP layer, with the same key. 0.6 moves them to `/core` and exports them, because a permission package needs the opt-in and may not read a framework config file (docs/17 §2):
+
+- **Provided by** the framework's v2 `Application`, bound by value in the kernel's `boot()`, which runs after every provider's `register()` and before any other provider's `boot()`. The value is the one §A1.1 resolved.
+- **Used by** `@strutvane/auth` (planned in auth's next minor, [strutvane-auth#50](https://github.com/vishwajit-vm/strutvane-auth/issues/50)): it wires the `ResourceCatalog` into its role map only when the token resolves to `'role-map'` (§3.3.3), read lazily (in `boot()` or later, as the catalog already is). Auth must not read `config/api.ts` for this key.
+- **Unbound** (the v1 runtime, or read before boot): consumers check `container.has(GeneratedResourcesToken)` and treat a missing binding as `'admin-only'`, which is narrower.
+- **Packages never bind it.** It is the app's setting, not a service, and the framework enforces that. Its own decisions (the generated controller's fallback policy, the ambiguity check of §A2.2) use the value it resolved at boot, never a later lookup of the token. The kernel's start checks (`KERNEL_CHECKS`, after every provider's `boot()`) stop the boot with `invalid_generated_resources` if the token no longer resolves to that value. So the framework and the packages that read the token always act on one answer. **Merge condition of framework#113:** at `6a7739a` the generated policy looks the token up on every call.
+- **Why the type is in `/core`, not `/contracts`:** it is the token's value type, a two-member string union, and the only readers resolve the token from `/core` anyway. No contract interface uses it. Moving it to `/contracts` later, re-exported from `/core`, would be additive.
+
+#### A1.3 `PermissionProvider.roleNames()` (optional, `@strutvane/framework/contracts`, 0.6)
+
+```ts
+interface PermissionProvider {
+  // … can, filterFor, filterableFields? as before
+  /** The role names this provider knows. For reports only, never for decisions. */
+  roleNames?(): Promise<readonly string[]>
+}
+```
+
+- **Used only by `node strut permissions`** (and its `--json`), to ask `can()` / `filterFor()` once per role what `'role-map'` gives (§3.7.5). No authorization decision reads it.
+- **Async, no arguments.** A provider backed by a remote service may await its lookup. It has no actor or tenant argument because the report asks about every role.
+- **The framework cleans the answer:** admin roles (`hasAdminRole`), duplicates, empty strings and anything that is not a string are dropped, and the rest is sorted. Dropped values are never printed.
+- **If it throws**, the error propagates and the `permissions` command fails. It never prints a partial report that could pass for a complete one.
+- **Without the member**, 0.6 still reads the keys of `roles` from the auth config tree or `config/auth.ts`. This is deprecated, but nothing is logged at boot, because only a release of the provider can fix it (a refinement of §10 Q2's "with a deprecation warning", which still holds for `generatedResources`). The `permissions` report itself should say, in one line, that the names came from `config/auth.ts` and that 0.7 stops reading them, so 0.7's empty report (`rolesFound: false`) surprises nobody. It is not a merge condition and may follow in 0.6.x.
+- **Contract change:** an optional member, so every existing provider still type-checks (an RFC-0001 amendment). Auth implements it from its role-map keys in its next minor ([strutvane-auth#50](https://github.com/vishwajit-vm/strutvane-auth/issues/50)). [RFC-0001](0001-contracts-v0.md)'s contract table records the member.
+
+#### A1.4 What changes for the record of 0.5.x (§3.3.4)
+
+The two reads of §3.3.4 stop being a source in 0.6: `generatedResources` comes from `config/api.ts` (§A1.1), role names from `roleNames()` (§A1.3). What remains until 0.7 is a **deprecated fallback** to the old keys, warned for `generatedResources`. docs/17 §3 records the token row and narrows its exception line to that fallback, so D23's six connections stay six. Nothing may copy the fallback as a pattern. 0.7 removes it, and the docs/17 line with it.
+
+**The deprecation warning** goes through the app's logger (`logger.warn`, the default channel), not the `deprecations` channel: the skeleton sets `LOG_DEPRECATIONS_CHANNEL=null`, so a warning there would never be seen. This is the same choice RFC-0010 §5 made for its usage log. (Proposed [ADR-0020](../adr/0020-versioning-branches-and-support-policy.md) §8 would add a stable warning code and `STRUTVANE_DEPRECATIONS`. It is not accepted, and when it is, this warning follows it.)
+
+### A2. Model options and ambiguous types become boot errors where §10 Q3 said (0.6)
+
+#### A2.1 `invalid_model_options` for unknown keys
+
+An unknown key in `Model(table, options)` (`fillabel`, Eloquent's `guarded`) throws `OrmUsageError('invalid_model_options')` when the model file is imported. The message keeps the did-you-mean or the Eloquent pointer and lists the options. Boot stops and the CLI exits **3** through the CLI's existing `OrmUsageError` branch ([framework#62](https://github.com/vishwajit-vm/strutvane-framework/issues/62)): `--json` carries `code` and `message`, with no separate hint. That branch is not in §3.4's list, which this amends: `OrmUsageError` → 3. framework#112 should add one CLI-level test: a model file with an unknown key, imported during boot, exits 3 and not `boot_failed`. The 0.5.x Node warning `STRUTVANE_UNKNOWN_MODEL_OPTION` is removed. It was never an exported name or a framework error code. This replaces the second sentence of §2.1's `OrmUsageError` paragraph from 0.6. Why: an ignored `fillable` or `hidden` silently changes what the API accepts or returns.
+
+#### A2.2 `ambiguous_resource_type` (new `BootError`, exit 3)
+
+§3.3.2 stays as written, with one exception. Boot stops with **`ambiguous_resource_type`** when **both** of these hold:
+
+1. `generatedResources` resolves to `'role-map'` (§A1.1), and
+2. a table of the clashing pair is served by a generated resource (`.strutvane/resources.json`) whose model is **not governed**.
+
+A model is **governed** when `app/policies` has its policy, or `app/http/controllers/<model>.controller.ts` exists (that controller's own `fallbackPolicy()` decides). This is the rule `node strut permissions` already uses (`fallbackOf` plus the policy lookup). **Merge condition of framework#112:** at `43130fd` the rule exists twice (`governedModels` in `ambiguous-resource-types.ts`, and `fallbackOf` with `discover` in `inspect.ts`). The PR moves it into one helper that both call, so the report and the boot can't drift apart.
+
+In every other case, boot logs the 0.5.6 warning and goes on: the default `'admin-only'`, every model governed, or no generated resource serving the tables. Those cases already fail closed (admins only), so stopping boot would break apps for no security gain (§10 Q3). The message names the models and both fixes (a policy file per model, or renaming a table in a new migration; while migrating, write the policies first or set `'admin-only'`). No API client sees the code.
+
+### A3. `schema.table(name, fn, { global: true })` (§10 Q4, 0.6)
+
+#### A3.1 API (`@strutvane/framework/schema`)
+
+```ts
+export interface AlterTableOptions {
+  readonly global?: true
+}
+interface SchemaBuilder {
+  table(table: string, define: (t: Blueprint) => void, options?: AlterTableOptions): void
+}
+// SchemaOperation's 'alterTable' member gains: readonly options?: AlterTableOptions  (present only when given)
+```
+
+- **Only `{ global: true }`.** These are refused with `SchemaError` `invalid_migration`, never ignored:
+  - `{ global: false }`: a table can't be unmarked in place, because a tenant scope that appears on upgrade would hide rows other code relies on. To make it tenant data again, create a new table with `t.tenant()` and copy the rows.
+  - `internal`: create-only, as before.
+  - any other key, or options that are not an object.
+- **A table with a tenant column is refused** with `invalid_tenancy`, whether the column already exists or the same call adds it, the same as `schema.create(…, { global: true })`. The mark is applied before the blueprint runs, so a marked table can never gain a tenant column later.
+- **No SQL on any engine.** A global table has no tenant column, so it never had a tenant RLS policy (ADR-0007), and there is nothing to add or drop. The mark lives in the replayed schema state, like `schema.create`'s. Rolling back the migration that set it removes it, because the state is replayed. The replay sandbox's answer is parsed fail closed.
+- The teams `migrate` warning for an already-migrated, modelled table without a tenant column (§3.6) and the ORM's unscopable-table message now name this fix instead of a rollback. That closes the second half of the old open question in §5.
+
+#### A3.2 Global tables stay visible
+
+Marking a table global widens who may read it, so it is always listed:
+
+- **`node strut permissions`** prints a "Global tables" line when there is one. Its `--json` `data` gains **`globalTables: string[]`** (sorted table names, always present, `[]` when none). The field is additive, which §3.7.5 allows even in a patch.
+- **`node strut doctor`** adds the check **`global-tables`** (status `ok`, with the table names and a hint to confirm each is meant to be shared) when at least one table is global. The hint should also say that the rows already in the table become readable by every team. It never fails the doctor run, because a global table is a deliberate, reviewed choice.
+
+### A4. The public-surface rule, enforced (§6, §10 Q6)
+
+- **PR template.** The framework's `.github/PULL_REQUEST_TEMPLATE.md` (repo-owned, not synced) asks §6's question as seven checkboxes: an export, an error code, a contract, a container token, a config or env key, a `--json` field, an HTTP behaviour. A yes links a hub RFC PR (or an amendment like this one), which merges before the version PR.
+- **The check.** `scripts/public-api.mjs` reads the built `.d.mts` of every `package.json` `exports` entry that has a string `types` condition (at `43130fd` it skips one without it, so `./package.json` is skipped; it should fail instead on any other subpath whose types it can't read) with the TypeScript checker (aliases resolved) and lists each export as `value`, `type` or `value+type`. `--check` compares that list with the committed **`public-api.json`** and fails on any added (`+`), removed (`-`) or re-kinded (`~`) name. The failure says how to update the snapshot (`--write`) and that an RFC PR is needed. `npm run ci` ends with `--check`, so the synced workflows enforce it without a workflow change.
+- **Decided: compare with the committed snapshot, not with the last release's tarball** (this refines §10 Q6's "against the last release"). The gate needs no network and answers the same on every machine. Every release commit passes `--check`, so the snapshot at each release tag *is* that release's surface. The diff of `public-api.json` between two tags is the surface change between them, and every change to the file shows up in a reviewed PR.
+- **What it does not catch.** It checks names and kinds only. Interface members (such as §A1.3), parameters (§A3.1), union members (§5), `--json` fields, config and env keys, error codes and HTTP behaviour still depend on the template question and review. A signature-level report can extend the check later. It is not required for 0.6.
+- **Merge order.** Once #112 merges, every open framework PR that changes exports (#113, the 0.6.0 train branches) fails `--check` until it runs `node scripts/public-api.mjs --write` and commits the result. That is intended. #112 and #113 also touch the same boot code: whichever merges second adopts the three-argument `readGeneratedResources`, the ambiguity warning's new wording (no `config/auth.ts`), the boot-time value of §A1.2, and test fixtures that set `generatedResources` in `config/api.ts`.
+
+### A5. Codes added or changed by this amendment (amends §3.4 and §4.1)
+
+| Code | Thrown as | Where | CLI exit | Title (`errors.<code>.title`) | Message (as built, shortened) |
+|---|---|---|---|---|---|
+| `invalid_model_options` (new cause: unknown key) | `OrmUsageError` | importing a model file, so boot and every command that loads models | **3** | Invalid model options | `` Model('<table>', { <key>: … }) is not a model option. `` did-you-mean or the Eloquent pointer, the list of options, "Remove or rename the key." |
+| `ambiguous_resource_type` (new) | `BootError` | boot (§A2.2) | **3** | Two tables share a resource name | The tables `<a>` and `<b>` share the resource name "`<type>`", so the role map can't apply to them, yet `<Model> (<table>)` has no policy file. Hint: a policy file per model (`node strut make:policy <Model>`), or rename a table in a new migration |
+| `invalid_generated_resources` (new causes: the two files disagree; the token was rebound after boot, §A1.2; the message names the file) | `BootError` | boot (§A1.1) | **3** | Invalid `generatedResources` setting | `config/api.ts sets generatedResources to '<a>', but config/auth.ts sets it to '<b>'.` Hint: keep one answer in `config/api.ts`. Unknown values: `<file> sets generatedResources to <value>.` |
+| `invalid_migration`, `invalid_tenancy` (existing `SchemaError` codes, new causes) | `SchemaError` | migration replay (§A3.1) | **3** | unchanged | the refusals of §A3.1 |
+
+**Registry (§4.1, §10 Q5).** §10 Q5's decision stands: every CLI code of this RFC, `ambiguous_resource_type` included, is registered with a catalog title. Framework 0.5.5–0.5.7 shipped without registering any of them, and #112 doesn't either. Registering them one by one would split one job, so **0.6.0 is not blocked on it**: the codes are registered together in one framework change before **0.7.0** ([framework#116](https://github.com/vishwajit-vm/strutvane-framework/issues/116)), and the docs site's error reference lists them from then on. This is not a security default: no API client sees these codes.
+
+### A6. Decisions to confirm in the two PRs, resolved
+
+Each PR body listed decisions for review. Each adopts the PR's choice unless it conflicts with D1–D24, an accepted ADR or a security default. None does. Four are adopted with a stated refinement: #113 Q1 (`ApiConfig`, §A1.1), #113 Q7 (a line in the report, §A1.3), #112 Q1 (§A5) and #112 Q5 (§A4). Separately, the review asked for three merge conditions: #113 types `ApiConfig` and enforces the boot-time value (§A1.1, §A1.2); #112 keeps one "governed" helper (§A2.2).
+
+**[framework#113](https://github.com/vishwajit-vm/strutvane-framework/pull/113) (Q2):**
+
+| # | The PR's choice | Resolution |
+|---|---|---|
+| 1 | The file is `config/api.ts` | **Adopted with a refinement.** RFC-0010 §4 already makes it framework-owned for non-routing API settings, so no new file name is needed. Refinement: `ApiConfig` gains the key, a merge condition (§A1.1) |
+| 2 | Read `config/api.ts` even when `config/index.ts` doesn't list it; if it throws, boot stops; a throwing `config/auth.ts` counts as unset | **Adopted.** It matches `config/tenancy.ts`. Failing on the framework's own file is fail closed, and auth reports its own file (§A1.1) |
+| 3 | Disagreement stops boot, reusing `invalid_generated_resources`; agreement warns | **Adopted.** It is RFC-0010 §4's rule, and a reused code needs no new registry entry (§A5) |
+| 4 | The deprecation warning goes to the default log (`logger.warn`), not the `deprecations` channel | **Adopted.** That channel is `null` in the skeleton, and RFC-0010 §5 made the same choice. Proposed ADR-0020 is not in force (§A1.4) |
+| 5 | `GeneratedResourcesToken` becomes public | **Adopted.** Without it auth can't learn the opt-in and would never wire the catalog (narrower, but broken). Recorded in docs/17 §3. "Packages never bind it" is enforced by a boot check (§A1.2) |
+| 6 | `roleNames()` is async with no arguments; a throw fails the report | **Adopted.** A report never prints partial data (§A1.3) |
+| 7 | The `config/auth.ts` fallback for role names stays silent | **Adopted with a refinement.** Nothing is logged at boot, because only a provider release can fix it. The `permissions` report should say where the names came from (§A1.3) |
+
+**[framework#112](https://github.com/vishwajit-vm/strutvane-framework/pull/112) (Q3, Q4, Q6):**
+
+| # | The PR's choice | Resolution |
+|---|---|---|
+| 1 | `ambiguous_resource_type` is not added to the error registry, like every other CLI code of this RFC; one follow-up registers them all | **Adopted with a refinement.** §10 Q5 stands. The follow-up is required before 0.7.0, and 0.6.0 is not blocked (§A5) |
+| 2 | A model is covered by a policy file **or its own controller**, the `permissions` rule; tables no generated resource serves never stop boot | **Adopted.** The stricter reading would stop boot for controllers whose `fallbackPolicy()` already decides, so the role map's promise isn't broken there. One helper for report and boot is a merge condition (§A2.2) |
+| 3 | `schema.table` accepts only `{ global: true }`; no unmarking in place; `internal` stays create-only | **Adopted.** Unmarking in place would hide rows on upgrade, and rollback undoes the mark (§A3.1) |
+| 4 | Marking a table global runs no SQL on any engine | **Adopted.** A global table has no tenant column, so it never had a tenant RLS policy (ADR-0007 is unaffected). Covered by compile tests on all four dialects (§A3.1) |
+| 5 | The check compares with the committed `public-api.json`, not the last release's tarball | **Adopted with a refinement of §10 Q6's wording.** Equivalent at every release tag, needs no network, and is reviewed in each PR. Its limits are recorded (§A4) |
+| 6 | `permissions --json` field `globalTables`; doctor check id `global-tables`, shown only when a table is global | **Adopted** (§A3.2) |
+| 7 | The Q6 changeset is a patch | **Adopted.** It costs one CHANGELOG line, it records the process change, and it folds into 0.6.0 anyway |
+
+### A7. Compatibility (0.6.0, a minor: breaking changes allowed under plain 0.x, decision #137)
+
+- **`invalid_model_options`:** an app with an unknown model option key, which 0.5.x warned about, stops booting until the key is fixed. The upgrade note says how.
+- **`ambiguous_resource_type`:** only apps with `'role-map'` and a policy-less generated resource on a clashing table. Apps on the default don't change.
+- **`generatedResources`:** nothing breaks in 0.6, because the old key still works with a warning. 0.7 removes it.
+- **Mixed versions with auth:** with auth ≤ 0.5.x, which reads only its own `config/auth.ts` key, keep the key in both files with the same value until auth reads the token. The changeset says so. If the app sets `'role-map'` only in `config/api.ts`, an older auth never wires the catalog, so tenant wildcards and `{ own: true }` grants match nothing on policy-less resources. That is narrower, never wider.
+- **`roleNames()`, `AlterTableOptions`, `SchemaOperation.alterTable.options`, `globalTables`, `global-tables`:** additive. Code that switches over `SchemaOperation` and rebuilds `alterTable` members by hand must carry `options` along.
+- **Follow-ups outside the framework:** auth reads the token and implements `roleNames()` ([strutvane-auth#50](https://github.com/vishwajit-vm/strutvane-auth/issues/50)). The skeleton ships `config/api.ts`, listed in `config/index.ts`, with `generatedResources: 'admin-only'` and its comment, and takes the key out of `config/auth.ts`; create-strutvane re-vendors it and writes the opt-in there ([strutvane-skeleton#25](https://github.com/vishwajit-vm/strutvane-skeleton/issues/25)). The strutvane-docs 0.6 upgrade guide covers every item of this section.
+- **Upgrade notes** also repeat §3.7.2's one-time sign-out for apps upgrading from before 0.5.7. The `APP_REQUIRE_HTTPS` default flip (§10 Q1, framework#61) is a separate 0.6 change, outside this amendment.
+
+### A8. Security considerations
+
+- **Nothing opens by default.** `generatedResources` still defaults to `'admin-only'`. A typo in either file stops the boot. Disagreeing files stop the boot, so the framework never acts on an answer the app didn't give consistently.
+- **Fail closed:** an unbound token means `'admin-only'`; a throwing `config/api.ts` stops the boot; 0.7's removal of the fallback falls back to `'admin-only'`.
+- **`roleNames()` decides nothing.** A provider that lies there changes only the report, never access. Non-string values are dropped, never printed.
+- **The token** carries the app's setting. Rebinding it has the same trust as binding `PermissionProvider` (§A1.2).
+- **Global tables** widen reads only through an explicit line in a reviewed migration. Unlike `schema.create(…, { global: true })`, which starts empty, `schema.table(…, { global: true })` makes the rows **already in the table** readable by every team at once. The refusal checks the app's configured tenant column, so a table that records ownership under another column, or through a foreign key to the tenants table, is not refused: the migration's reviewer decides. Global tables can't be unmarked in place, and `permissions` and `doctor` always list them.
+- **`invalid_model_options`** stops a model whose `fillable` or `hidden` would otherwise be silently lost.
+- **`ambiguous_resource_type`** stops boot only where the developer's opt-in would silently not apply. Every other case stays admins only.
+- **The public-API check** backs review. It doesn't replace it, and its limits are listed in §A4.
+- No new information reaches API clients: every code in §A5 is CLI or boot only.
+
 ## Changelog
 
 - 2026-12-20: created (Draft), against framework 0.5.5 and the open framework#57.
 - 2026-12-20: revised after the review on hub#64. Read against the published framework 0.5.7 and auth 0.5.4: the 0.5.6 default-access change is recorded as the shipped opt-in (`generatedResources`, `invalid_generated_resources`); the B-01 refusal as shipped (pending migrations only); same-type tables as shipped (neither described); auth's option (a) as decided; the 0.5.7 surface added (§3.7); an exit code per code, with docs/09 §1.4 corrected; the `database_permission_denied` hint as shipped (never `CREATE` for the runtime role); the ADR-0008 claim narrowed to what holds; the HTML 404 recorded as an RFC-0003 amendment (§4.2); the framework's reads of `config/auth.ts` listed in docs/17 and flagged (§10 Q2). Renamed from `0027-framework-0.5.5-0.5.6-surface.md`.
 - 2026-12-28: **accepted** on the project lead's delegation (decision #157) after an architecture review. §10 answered; the `config/auth.ts` read recorded as a time-boxed exception that moves in 0.6 (framework#84); the second list renderer recorded as an ADR-0008 exception gated by framework#85; why `migration_error` exits 3; `OPTIONS` with CORS on; the `migrate:fresh` case in §9; follow-ups linked (framework#62 done, skeleton `.env.example` done, framework#84–#86); docs/09 and RFC-0003 updated.
+- 2026-12-29: **Amendment 1** accepted on the project lead's delegation (decision #173) after an architecture review: the 0.6 surface of framework#112 and framework#113. `generatedResources` in `config/api.ts` with a deprecated `config/auth.ts` fallback until 0.7; `GeneratedResourcesToken`/`GeneratedResourcesAccess` public in `/core`; optional `PermissionProvider.roleNames()`; `invalid_model_options` for unknown keys; `ambiguous_resource_type`; `schema.table(…, { global: true })` with `AlterTableOptions`; `globalTables` and the `global-tables` doctor check; the public-API snapshot check. The fourteen decisions the two PRs asked to confirm are resolved in §A6. The review's findings are folded in: three merge conditions (§A1.1, §A1.2, §A2.2), the RFC-0001 table, the `OrmUsageError` exit path, the follow-up issues framework#116, strutvane-auth#50 and strutvane-skeleton#25, and existing rows of a newly global table (§A8). docs/17 §2–§3 and docs/09 updated.
