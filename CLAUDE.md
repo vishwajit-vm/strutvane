@@ -27,7 +27,7 @@ This folder is the **umbrella workspace and the hub repo** (`github.com/vishwaji
   - Status and next spikes: `docs/14-roadmap.md` § "Phase 0 progress".
 - The user has authorised implementation (Phase 0 onward). Quality bar: everything tested, strictly typed, documented with the *why*, reusable, and with failure scenarios handled up front.
 - Branching: every repo works on `main`. Any feature branch must be merged back into `main` after its tests pass; never leave work on side branches.
-- pnpm is not installed globally. Use `corepack pnpm@12.18.0 <cmd>` (and `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` in scripts). Package scripts call tools directly, never `pnpm run x`.
+- npm only (npm ≥ 11.19), never pnpm, yarn or corepack (ECOSYSTEM.md §6). Package scripts call tools directly, never `npm run x` inside another script.
 - Shared configs come only from `packages/tooling/canonical`. Change them there, run `node packages/tooling/scripts/sync.mjs`, then run each affected repo's `ci` script.
 
 ## Source of truth
@@ -40,7 +40,7 @@ This folder is the **umbrella workspace and the hub repo** (`github.com/vishwaji
 
 | Area | Decision |
 |------|----------|
-| Brand | `Strutvane`, npm scope `@strutvane`, CLI `strutvane` (project alias `pnpm sv`), starter `create-strutvane` |
+| Brand | `Strutvane`, npm scope `@strutvane`, CLI `strutvane` (in an app: `node strut <command>`), starter `create-strutvane` |
 | Package names | Descriptive under the scope: `framework` (backend+DB), `auth`, `ui`, `core`, `contracts`, `devkit`, `cli` |
 | Repositories | **One repo per package** (polyrepo) under the `vishwajit-vm` GitHub org (`vishwajit-vm/strutvane-*`). Locally they live in `packages/<name>/`, each its own git repo; this hub repo git-ignores `packages/`. |
 | Source of truth in apps | `app/models/*.model.ts` (`defineModel` + `field.*`); migrations auto-diffed to SQL |
@@ -67,7 +67,7 @@ This folder is the **umbrella workspace and the hub repo** (`github.com/vishwaji
 
 ## Map
 
-- `docs/`: blueprint (00–20; `17-integration-map.md` lists every allowed connection between packages, `18` is the v2 blueprint, `19` the production readiness protocol, `20` the Laravel parity matrix), `adr/` (0001–0019), `rfcs/` (0001 contracts v0, 0002 files, 0003 errors & messages, 0004 logs), `research/` (dated evidence)
+- `docs/`: blueprint (00–20; `17-integration-map.md` lists every allowed connection between packages, `18` is the v2 blueprint, `19` the production readiness protocol, `20` the Laravel parity matrix), `adr/` (0001–0024), `rfcs/` (0001–0004, 0006, 0007, 0009–0041; index in `docs/rfcs/README.md`), `research/` (dated evidence)
 - `spikes/`: Phase 0 experiments with reports (standalone; never imported by real packages)
 - `packages/<name>/`: each package repo, with its own `CLAUDE.md` and `.claude/`
 - `.claude/skills/`: `adr`, `blueprint-sync`, `research-refresh`, `new-package-repo`, `release-train` (gates, merges, staging and Releases; scripts in `scripts/release/`)

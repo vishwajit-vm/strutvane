@@ -17,8 +17,15 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-29 — 0.1 add-on wave: ten new add-ons built, nine RFCs accepted on delegation; framework 0.5.9 waiting on macOS runners)
+## 0. Live status dashboard (updated 2026-12-30 — framework 0.5.9 and the 0.1 add-on wave live; 0.6.0 integration PR ready; fresh-app acceptance from npm done)
 
+> **30 Dec ~03:30 IST snapshot (details in STATE.md, top entry):**
+> - **Done (live on npm, the lead approved 29 Dec):** framework 0.5.9; oauth-server, tags, privacy, activity-log, media-library, notification-channels, pdf, webhooks, settings, feature-flags, mail-templates 0.1.0; design-strata 0.5.0. form-builder and workflows 0.1.0 merged (staging waits for the lead's npm trusted publishers, translations too).
+> - **Now:** framework 0.6.0 (framework#115) → 0.6.1 acceptance fixes (#146, #149, #152, #156) → 0.7 add-on seams (RFC-0042: #121, #122, #147, #120, #123 → #150); auth 0.5.8 (auth#48); create-strutvane 0.5.8 with the MySQL fix (skeleton#28 → create-strutvane#43 → #44); add-on 0.1.1 acceptance fixes (backup, activity-log, privacy, tags, api-explorer, mail-templates, pdf, media-library, notification-channels, oauth-server).
+> - **Next:** Strata as the installer default (create-strutvane#38 → skeleton#22 → #33, after the lead approves the look); add-on peer ranges and skeleton/installer on framework 0.6; resource-views 0.1.0; charts/dashboards SQL aggregates.
+> - **Waiting on the lead:** npm approvals and trusted publishers; macOS CI change (tooling#18 + ruleset); Dependabot rules (`@types/node`, Fontsource 6, fast-check 5); RFC-0043/0044 (hub#112) and RFC-0045 web pages (hub#115); files npm 403.
+> - **Acceptance from npm (29 Dec, agent-run):** core 96 checks, 73 pass / 19 fail (1 blocker, fixed on the A-01 PRs); add-ons 105 checks, 56 pass / 31 fail. All defects filed as issues.
+>
 > **29 Dec snapshot (details in STATE.md, top entry):** live since 21 Dec: framework 0.5.8, auth 0.5.6/0.5.7, ui 0.5.2, create-strutvane 0.5.6/0.5.7, redis 0.2.2, comments/backup/agent-tools/api-explorer 0.1.0. Staged or staging for the lead: oauth-server, tags, privacy, activity-log, settings, media-library, feature-flags, notification-channels, pdf 0.1.0. Built and in RFC follow-ups: webhooks, translations, form-builder, workflows, mail-templates; resource-views waits for framework 0.6.0. **Now:** framework 0.5.9 (#78 #80 #88 #103 #104 → version PR) → 0.6.0 (#76 #81 #100 #105) → add-on ranges and skeleton/installer 0.6. **Waiting on the lead:** npm approvals; trusted publishers for translations, form-builder, workflows; the files npm 403. Sections 0.1–0.4 below are as of 20–21 Dec.
 
 This section is updated at every milestone and before every stop, together with the PDF copy. Every number comes from `STATE.md`; anything not re-run by the coordinator is marked *(agent-reported)*.
@@ -124,16 +131,16 @@ This section is updated at every milestone and before every stop, together with 
 | tooling | — | 95% | ~1 | release-hygiene branch (private) |
 | docs site | live, 0.5.x line up to framework 0.5.7 / auth 0.5.4 / installer 0.5.4 | 80% | ~3 | docs#25 (sync keeps the repo's NEXT.md); pages for auth 0.5.5, installer 0.5.5 and the next patches |
 
-### 0.3 ⏭ Next (in order)
+### 0.3 ⏭ Next (in order; updated 2026-12-30)
 | Order | Item |
 |---|---|
-| 1 | framework 0.5.8 (#59, #60, #62): coordinator gate 3× alone on the machine → PR → stage → you approve → Release |
-| 2 | auth 0.5.6 (#38): gate 3× + MySQL/MariaDB integration → stage → you approve → Release |
-| 3 | create-strutvane#26 and docs#25 fixes; installer and docs follow the new patches |
-| 4 | Your review: RFC-0027 (hub#64), RFC-0025/0026 (hub#60), hub#59, the add-on RFC drafts (hub#40, #49, #50) |
-| 5 | Test-cleanup PRs (7 repos) and Dependabot triage |
-| 6 | files 0.1.0 once npm support answers |
-| 7 | 0.6 items (framework#55, #61); R1–R9 evidence per package and external audit prep (1.0) |
+| 1 | Your npm approvals; trusted publishers for form-builder, workflows, translations (then re-run their release runs) |
+| 2 | framework 0.6.0: merge framework#115 → stage → you approve → Release; then 0.6.1 (#146, #149, #152, #156) |
+| 3 | auth 0.5.8 (auth#48) → auth#49; create-strutvane 0.5.8 (skeleton#28 → create-strutvane#43 → #44) |
+| 4 | Add-on 0.1.1 version PRs (acceptance fixes); charts#17 + dashboards#22 (charts#19 held for naming) |
+| 5 | Strata as the installer default (create-strutvane#38 → skeleton#22 → #33 after your look) → hub#117/#118 |
+| 6 | After 0.6.0: add-on peer ranges, skeleton/installer on 0.6, resource-views 0.1.0, then the 0.7 PRs (RFC-0042) |
+| 7 | Your decisions: tooling#18 + rulesets (macOS), Dependabot rules, RFC-0043/0044 (hub#112), RFC-0045 (hub#115); files npm 403 |
 
 ### 0.4 Release timeline
 | Release | Expected | Note |
@@ -142,8 +149,8 @@ This section is updated at every milestone and before every stop, together with 
 | 0.3.0 | ✅ **done 2026-12-05** | patches 0.3.1–0.3.4 done 2026-12-06 |
 | 0.4.0 | ✅ **done 2026-12-06** | framework, auth, ui, designs, installer; 0.4.1/0.4.2 2026-12-08/09 |
 | 0.5.0 | ✅ **core train live 2026-12-13** | patches to framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5 by 2026-12-20 |
-| 0.5.x | December 2026 | framework 0.5.8, auth 0.5.6 (in flight); the built add-ons (after their RFCs), files, backup |
-| 0.6 | not scheduled yet | framework#55 (drizzle-kit optional peer), #61 (https `APP_URL` in production) |
+| 0.5.x | ✅ **framework 0.5.9 live 2026-12-29** | auth 0.5.7, ui 0.5.2, create-strutvane 0.5.7; the released add-ons at 0.1.x or later; auth 0.5.8 and create-strutvane 0.5.8 next |
+| 0.6.0 | early January 2027 *(estimate)* | framework#115 ready (includes drizzle-kit optional and the https `APP_URL` check, #55 and #61); needs macOS CI and your approval; 0.6.1 fixes follow |
 | 1.0 | **Feb 2027** | add-ons + R1–R9 evidence + external audit |
 | Everything (47 packages) | **Mar 2027** | at ~35 agent-hours a week |
 
