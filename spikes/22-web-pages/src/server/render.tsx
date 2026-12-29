@@ -4,10 +4,11 @@
  * - React 19 `renderToReadableStream`: the head goes out at once, the body streams; crawlers (and
  *   prerendering) wait for `allReady` so they get the whole page.
  * - The page object travels in a `type="application/json"` script, which the CSP does not treat as
- *   script, and the client entry is an external module from the same origin. So a production
- *   page has **no inline executable script**: it works under `script-src 'self' 'nonce-…'` and,
- *   prerendered, under a nonce-free CSP too. Only `node strut dev` adds one inline module (Vite's
- *   React Refresh preamble), and it carries the response's nonce.
+ *   script, and the client entry is an external module from the same origin. So a fully rendered
+ *   page (crawlers, prerender) has **no inline executable script** and needs no nonce. When a
+ *   `Suspense` part resolves after the shell, React streams small inline scripts to put it in
+ *   place: those carry the response's nonce (`nonce` option). `node strut dev` adds one more
+ *   inline module (Vite's React Refresh preamble), also with the nonce.
  * - The head (`<title>`, description, canonical, robots) is built from plain strings, escaped
  *   here; it is the same data the client uses to update `document.title` after a visit.
  *
@@ -39,6 +40,12 @@ export interface RenderInput {
   readonly lang: string
   /** Where render errors go (the framework's logger; never the response). */
   readonly onError: (error: unknown) => void
+  /**
+   * Abort rendering after this many ms (default 10 000): pending `Suspense` parts are given up
+   * (React sends their fallbacks and lets the client finish them), so a never-resolving data call
+   * cannot hold a request, or force full buffering for a bot, forever.
+   */
+  readonly timeoutMs?: number
 }
 
 const encoder = new TextEncoder()
@@ -103,11 +110,23 @@ export async function renderDocument(input: RenderInput): Promise<ReadableStream
       layout={input.layout}
     />
   )
-  const body = await renderToReadableStream(tree, {
-    ...(input.nonce === undefined ? {} : { nonce: input.nonce }),
-    onError: input.onError,
-  })
-  if (input.waitForAll) await body.allReady
+  const abort = new AbortController()
+  const timer = setTimeout(
+    () => abort.abort(new Error(`Render of "${input.page.component}" timed out`)),
+    input.timeoutMs ?? 10_000,
+  )
+  let body: Awaited<ReturnType<typeof renderToReadableStream>>
+  try {
+    body = await renderToReadableStream(tree, {
+      ...(input.nonce === undefined ? {} : { nonce: input.nonce }),
+      onError: input.onError,
+      signal: abort.signal,
+    })
+    if (input.waitForAll) await body.allReady
+  } catch (error) {
+    clearTimeout(timer)
+    throw error
+  }
   const start = encoder.encode(documentStart(input))
   const end = encoder.encode(documentEnd(input))
   const reader = body.getReader()
@@ -122,6 +141,7 @@ export async function renderDocument(input: RenderInput): Promise<ReadableStream
       if (phase === 'done') return
       const chunk = await reader.read()
       if (chunk.done) {
+        clearTimeout(timer)
         controller.enqueue(end)
         controller.close()
         phase = 'done'
@@ -131,6 +151,8 @@ export async function renderDocument(input: RenderInput): Promise<ReadableStream
     },
     async cancel(reason) {
       // The client went away: stop React's work too, so nothing renders for nobody.
+      clearTimeout(timer)
+      abort.abort(reason)
       await reader.cancel(reason)
     },
   })

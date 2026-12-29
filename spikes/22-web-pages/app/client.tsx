@@ -9,6 +9,7 @@ void boot({
   resolve: lazyResolver(),
   layout: SiteLayout,
   deps: {
+    origin: window.location.origin,
     fetch: (input, init) => fetch(input, init),
     hardNavigate: (url) => window.location.assign(url),
     pushState: (url) => window.history.pushState(null, '', url),

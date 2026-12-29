@@ -64,25 +64,35 @@ export function sessionCookie(session: Session, secure: boolean): string {
 export type CsrfFailure = 'no_session' | 'cross_site' | 'foreign_origin' | 'token_mismatch'
 
 /**
- * Check an unsafe request against its session.
- *
- * @param request - the incoming request
- * @param session - its session (from the cookie), if any
- * @param token - the token the request sent (`_token` field or `X-XSRF-TOKEN`), if any
- * @param appOrigin - the app's own origin (`APP_URL`), e.g. `http://localhost:3000`
+ * The browser-signal part of the check, which needs no body and no session: a cross-site or
+ * same-site `Sec-Fetch-Site`, or an `Origin` that is neither the request's own origin (behind
+ * the framework's trusted-hosts list, so tenant subdomains work) nor a configured trusted origin,
+ * is refused. It runs **before** the session check, so a guest form (contact, sign-in, sign-up)
+ * is protected too: with `SameSite=Lax` a forged cross-site post carries no session cookie, and a
+ * check that skipped cookie-less requests would let it through (RFC-0043 §5.6, a framework
+ * change: today's check skips requests without the session cookie).
  */
-export function checkCsrf(
+export function browserSignalFailure(
   request: Request,
-  session: Session | undefined,
-  token: string | undefined,
-  appOrigin: string,
+  trustedOrigins: readonly string[] = [],
 ): CsrfFailure | undefined {
   const site = request.headers.get('sec-fetch-site')
   if (site === 'cross-site' || site === 'same-site') return 'cross_site'
   const origin = request.headers.get('origin')
-  if (origin !== null && origin !== appOrigin) return 'foreign_origin'
-  // A web form without a session cannot carry a valid token: a page that posts must have
-  // started a session when it rendered the form.
+  if (origin === null) return undefined
+  const own = new URL(request.url).origin
+  if (origin !== own && !trustedOrigins.includes(origin)) return 'foreign_origin'
+  return undefined
+}
+
+/**
+ * The token part: a web form post must have a session (the page that rendered the form started
+ * one) and send its token (`_token` field or `X-XSRF-TOKEN`).
+ */
+export function tokenFailure(
+  session: Session | undefined,
+  token: string | undefined,
+): CsrfFailure | undefined {
   if (session === undefined) return 'no_session'
   if (token === undefined || !sameToken(token, session.csrfToken)) return 'token_mismatch'
   return undefined
@@ -94,13 +104,25 @@ function sameToken(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right)
 }
 
+/** Where a guest goes when no `next` (or an unsafe one) is given. */
+export const DEFAULT_NEXT = '/account'
+
 /**
- * Where to send a user after signing in: only a path on this site. `//evil.example`,
- * `/\evil.example`, `https://…` and anything not starting with one `/` fall back to `/account`.
+ * Where to send a user after signing in: only a path on this site. The value is resolved against
+ * the site's own origin and kept only if the origin is unchanged, so `//evil.example`,
+ * `/\evil.example`, `https://…`, `javascript:` and anything with a control character fall back
+ * to {@link DEFAULT_NEXT}. Use it at **every** redirect built from user input (the sign-in POST
+ * too: its hidden `next` field is attacker-controlled).
  */
-export function safeNext(next: string | null | undefined): string {
-  if (next === null || next === undefined) return '/account'
-  if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return '/account'
-  if (/[\u0000-\u001f\u007f]/.test(next)) return '/account'
-  return next
+export function safeNext(next: string | null | undefined, ownOrigin: string): string {
+  if (next === null || next === undefined || next === '') return DEFAULT_NEXT
+  if (!next.startsWith('/') || /[\u0000-\u001f\u007f\\]/.test(next)) return DEFAULT_NEXT
+  let url: URL
+  try {
+    url = new URL(next, ownOrigin)
+  } catch {
+    return DEFAULT_NEXT
+  }
+  if (url.origin !== new URL(ownOrigin).origin) return DEFAULT_NEXT
+  return url.pathname + url.search + url.hash
 }

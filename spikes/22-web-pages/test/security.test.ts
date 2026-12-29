@@ -5,7 +5,16 @@
 import { describe, expect, it } from 'vitest'
 import { PAGE_HEADER, VERSION_HEADER } from '../src/shared/protocol.ts'
 import { safeNext } from '../src/server/session.ts'
-import { ALICE, cookieFrom, embeddedPage, HTML, MALLORY, makeApp, ORIGIN } from './support.ts'
+import {
+  ALICE,
+  cookieFrom,
+  embeddedPage,
+  HTML,
+  MALLORY,
+  makeApp,
+  makeCustomApp,
+  ORIGIN,
+} from './support.ts'
 
 const VISIT = { [PAGE_HEADER]: 'true', [VERSION_HEADER]: 'v1', accept: 'application/json' }
 
@@ -91,9 +100,12 @@ describe('authentication: guests are sent to sign in, safely', () => {
     ['https://evil.example', '/account'],
     ['javascript:alert(1)', '/account'],
     ['/ok\r\nSet-Cookie: x=1', '/account'],
+    ['/a\\b', '/account'],
+    ['/%2F%2Fevil.example', '/%2F%2Fevil.example'],
+    ['', '/account'],
     ['/blog?x=1', '/blog?x=1'],
   ])('safeNext(%j) is %j', (input, expected) => {
-    expect(safeNext(input)).toBe(expected)
+    expect(safeNext(input, ORIGIN)).toBe(expected)
   })
 
   it('the login page never echoes an off-site next', async () => {
@@ -106,8 +118,11 @@ describe('authentication: guests are sent to sign in, safely', () => {
 })
 
 describe('CSRF on page forms', () => {
-  async function contactForm(app: ReturnType<typeof makeApp>): Promise<{ cookie: string; token: string }> {
-    const response = await app.fetch('/contact', { headers: HTML })
+  async function contactForm(
+    app: ReturnType<typeof makeApp>,
+    host?: string,
+  ): Promise<{ cookie: string; token: string }> {
+    const response = await app.fetch('/contact', { headers: HTML, ...(host === undefined ? {} : { host }) })
     const page = embeddedPage(await response.text()) as { props: { csrfToken: string } }
     return { cookie: cookieFrom(response), token: page.props.csrfToken }
   }
@@ -175,13 +190,62 @@ describe('CSRF on page forms', () => {
     expect(response.status).toBe(419)
   })
 
-  it('refuses a post with no session at all', async () => {
+  it('refuses a same-origin post with no session at all', async () => {
     const app = makeApp()
     const response = await app.fetch('/contact', {
       method: 'POST',
       body: form({ _token: 'x', name: 'x', message: 'y' }),
     })
     expect(response.status).toBe(419)
+    expect(app.errors.map(String)).toContain('Error: csrf: no_session')
+  })
+
+  it('a forged cross-site guest post (no cookie, as SameSite=Lax sends none) is refused by the browser signals first', async () => {
+    const app = makeApp()
+    const response = await app.fetch('/contact', {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' },
+      body: form({ name: 'x', message: 'y' }),
+    })
+    expect(response.status).toBe(419)
+    expect(app.errors.map(String)).toContain('Error: csrf: cross_site')
+  })
+
+  it("a tenant subdomain's own origin is accepted (the request's own origin, not one APP_URL)", async () => {
+    const app = makeApp()
+    const host = 'globex.localhost'
+    const { cookie, token } = await contactForm(app, host)
+    const response = await app.fetch('/contact', {
+      method: 'POST',
+      host,
+      headers: { cookie, origin: 'http://globex.localhost:3000', 'sec-fetch-site': 'same-origin' },
+      body: form({ _token: token, name: 'Bob', message: 'Hi' }),
+    })
+    expect(response.status).toBe(303)
+  })
+
+  it('a no-JS form post that fails CSRF gets the HTML "page expired" page, not raw JSON', async () => {
+    const app = makeApp()
+    const { cookie } = await contactForm(app)
+    const response = await app.fetch('/contact', {
+      method: 'POST',
+      headers: { cookie, 'sec-fetch-mode': 'navigate', accept: 'text/html' },
+      body: form({ _token: 'forged', name: 'x', message: 'y' }),
+    })
+    expect(response.status).toBe(419)
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8')
+    expect(await response.text()).toContain('<h1>This page expired</h1>')
+  })
+
+  it('refuses an oversized form body before parsing it (413)', async () => {
+    const app = makeApp()
+    const { cookie, token } = await contactForm(app)
+    const response = await app.fetch('/contact', {
+      method: 'POST',
+      headers: { cookie },
+      body: form({ _token: token, name: 'x', message: 'y'.repeat(70 * 1024) }),
+    })
+    expect(response.status).toBe(413)
   })
 
   it('accepts the token in X-XSRF-TOKEN (in-app form visits)', async () => {
@@ -218,6 +282,27 @@ describe('caching and cookies', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store')
   })
 
+  it('JSON visits and 409s are never shared-cacheable', async () => {
+    const app = makeApp()
+    const visit = await app.fetch('/blog', { headers: VISIT })
+    expect(visit.headers.get('cache-control')).toBe('private, no-store')
+    const stale = await app.fetch('/blog', { headers: { ...VISIT, [VERSION_HEADER]: 'old' } })
+    expect(stale.status).toBe(409)
+    expect(stale.headers.get('cache-control')).toBe('private, no-store')
+  })
+
+  it('a cookie added after an anonymous page makes the response private (final pass)', async () => {
+    const app = makeCustomApp((web, kit) => {
+      web.get('/c', async (c) => {
+        const response = await kit.page(c, 'home', { headline: 'x' }, { title: 'x' })
+        response.headers.append('set-cookie', 'locale=fr; Path=/')
+        return response
+      })
+    })
+    const response = await app.fetch(new Request(`${ORIGIN}/c`, { headers: HTML }))
+    expect(response.headers.get('cache-control')).toBe('private, no-store')
+  })
+
   it('on https the cookie gets __Host- and Secure', async () => {
     const app = makeApp()
     const response = await app.fetch('https://localhost/contact', { headers: HTML })
@@ -249,7 +334,6 @@ describe('errors never leak details', () => {
       assets: { scripts: [], styles: [] },
       version: 'v1',
       sessions: new SessionStore(),
-      appOrigin: ORIGIN,
       adminIndexHtml: '',
       tenantFor: () => 'acme',
       routes: (web, kit) => {

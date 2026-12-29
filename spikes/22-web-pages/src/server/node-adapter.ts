@@ -1,14 +1,17 @@
 /**
  * A minimal Node `http` adapter for the spike (the framework has its own, `runtime/serve.ts`):
  * Node request → web `Request`, web `Response` → Node response, with streaming both ways and
- * every `Set-Cookie` kept. In development, requests for Vite's own paths go to Vite's
- * middleware first (the framework does this with its UI fallthrough header).
+ * every `Set-Cookie` kept. In development, the app answers first; a request no route matched
+ * and that is not a page navigation comes back marked with `FALLTHROUGH_HEADER` and goes to
+ * Vite's middleware (the framework does the same with its UI fallthrough header), so a route
+ * always wins and Vite only sees what the app left.
  *
  * @module
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import type { ReadableStream as NodeWebStream } from 'node:stream/web'
+import { FALLTHROUGH_HEADER } from './web.ts'
 
 /** Connect-style middleware (Vite's `server.middlewares`). */
 export type NodeMiddleware = (
@@ -57,32 +60,40 @@ export async function sendResponse(res: ServerResponse, response: Response): Pro
   })
 }
 
-/** Paths Vite answers itself in development. */
-const VITE_PATHS = ['/@vite/', '/@react-refresh', '/@fs/', '/@id/', '/node_modules/', '/app/', '/src/']
-
 /** Build a Node request listener around a fetch handler. */
 export function nodeListener(options: {
   readonly origin: string
   readonly fetch: (request: Request) => Promise<Response>
   readonly vite?: NodeMiddleware
+  /** Which fallthrough requests Vite may see (see dev-guard.ts); the rest are 404. */
+  readonly viteAllows?: (url: string) => boolean
   readonly onError: (error: unknown) => void
 }): (req: IncomingMessage, res: ServerResponse) => void {
   return (req, res) => {
-    const path = req.url ?? '/'
-    const run = async (): Promise<void> => {
-      await sendResponse(res, await options.fetch(toRequest(req, options.origin)))
-    }
     const fail = (error: unknown): void => {
       options.onError(error)
       if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/plain' })
       res.end('Server error')
     }
-    if (options.vite !== undefined && VITE_PATHS.some((p) => path.startsWith(p))) {
-      options.vite(req, res, (error) => {
-        if (error !== undefined) fail(error)
-        else run().catch(fail)
-      })
-      return
+    const run = async (): Promise<void> => {
+      const response = await options.fetch(toRequest(req, options.origin))
+      const vite = options.vite
+      if (vite !== undefined && response.headers.has(FALLTHROUGH_HEADER)) {
+        if (options.viteAllows !== undefined && !options.viteAllows(req.url ?? '/')) {
+          res.writeHead(404, { 'content-type': 'text/plain' })
+          res.end('Not found')
+          return
+        }
+        vite(req, res, (error) => {
+          if (error !== undefined) fail(error)
+          else {
+            res.writeHead(404, { 'content-type': 'text/plain' })
+            res.end('Not found')
+          }
+        })
+        return
+      }
+      await sendResponse(res, response)
     }
     run().catch(fail)
   }

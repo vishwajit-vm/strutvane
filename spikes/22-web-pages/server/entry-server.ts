@@ -5,6 +5,6 @@
 export { renderDocumentToString } from '../src/server/render.tsx'
 export { SessionStore } from '../src/server/session.ts'
 export { createWebApp } from '../src/server/web.ts'
-export { SiteLayout } from './layout.tsx'
-export { eagerResolver } from './pages.server.ts'
+export { SiteLayout } from '../app/layout.tsx'
+export { eagerResolver } from '../app/pages.server.ts'
 export { apiRoutes, webRoutes } from './routes.ts'

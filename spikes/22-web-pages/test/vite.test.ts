@@ -18,13 +18,18 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build, createServer as createViteServer, isRunnableDevEnvironment, type ViteDevServer } from 'vite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { devPathGuard } from '../src/server/dev-guard.ts'
 import { nodeListener } from '../src/server/node-adapter.ts'
 import type { PageAssets } from '../src/server/render.tsx'
 import { staticAssets } from '../src/server/static.ts'
 
-type EntryModule = typeof import('../app/entry-server.ts')
+type EntryModule = typeof import('../server/entry-server.ts')
 
 const ROOT = resolve(import.meta.dirname, '..')
+const SITE = join(ROOT, 'app')
+const ENTRY = join(ROOT, 'server', 'entry-server.ts')
+/** The folders the browser may load from in dev: the site, the kit's client half, node_modules. */
+const CLIENT_DIRS = [SITE, join(ROOT, 'src', 'client'), join(ROOT, 'src', 'shared'), join(ROOT, 'node_modules')]
 const TMP = join(ROOT, '.tmp')
 const RESULTS = join(TMP, 'results.json')
 const results: Record<string, unknown> = {}
@@ -79,31 +84,37 @@ describe('dev: Vite middleware mode on the app port', () => {
   let vite: ViteDevServer
   let http: Server
   let base: string
-  const probe = join(ROOT, 'app', 'pages', 'hmr-probe.tsx')
+  const probe = join(SITE, 'pages', 'hmr-probe.tsx')
   const errors: unknown[] = []
 
   beforeAll(async () => {
     const t0 = performance.now()
     http = createServer()
+    // What `node strut dev` would pass (the framework's devUiServerOptions, extended): the site
+    // root plus the client half of the page kit and node_modules are the only readable folders.
     vite = await createViteServer({
       configFile: join(ROOT, 'vite.config.ts'),
-      root: ROOT,
       appType: 'custom',
       logLevel: 'silent',
-      server: { middlewareMode: true, hmr: { server: http }, fs: { strict: true } },
+      server: {
+        middlewareMode: true,
+        hmr: { server: http },
+        fs: { strict: true, allow: CLIENT_DIRS },
+      },
     })
     const ssr = vite.environments['ssr']
     if (ssr === undefined || !isRunnableDevEnvironment(ssr)) throw new Error('No runnable SSR environment.')
     const runner = ssr.runner
-    const load = async (): Promise<EntryModule> => (await runner.import('/app/entry-server.ts')) as EntryModule
+    const load = async (): Promise<EntryModule> => (await runner.import(ENTRY)) as EntryModule
     const first = await load()
     const sessions = new first.SessionStore()
-    const assets: PageAssets = { scripts: ['/@vite/client', '/app/client.tsx'], styles: ['/app/design.css'], reactRefreshPreamble: true }
+    const assets: PageAssets = { scripts: ['/@vite/client', '/client.tsx'], styles: ['/design.css'], reactRefreshPreamble: true }
     http.on(
       'request',
       nodeListener({
         origin: 'http://localhost:3000',
         vite: vite.middlewares,
+        viteAllows: devPathGuard(SITE, CLIENT_DIRS.slice(1)),
         onError: (error) => errors.push(error),
         fetch: async (request) => {
           // A fresh module graph view per request: an edited page is picked up at once.
@@ -114,7 +125,6 @@ describe('dev: Vite middleware mode on the app port', () => {
             assets,
             version: 'dev',
             sessions,
-            appOrigin: 'http://localhost:3000',
             adminIndexHtml: '<!doctype html><title>Admin</title>',
             tenantFor: () => 'acme',
             routes: (web, kit) => {
@@ -152,7 +162,7 @@ describe('dev: Vite middleware mode on the app port', () => {
   })
 
   it('serves the client entry, the Vite client and React Refresh on the same port', async () => {
-    for (const path of ['/app/client.tsx', '/@vite/client', '/@react-refresh']) {
+    for (const path of ['/client.tsx', '/pages/home.tsx', '/@vite/client', '/@react-refresh']) {
       const response = await fetch(`${base}${path}`)
       expect(response.status, path).toBe(200)
       expect(response.headers.get('content-type') ?? '', path).toContain('javascript')
@@ -167,13 +177,16 @@ describe('dev: Vite middleware mode on the app port', () => {
     const read = async (): Promise<string> => (await fetch(`${base}/__probe`, { headers: { accept: 'text/html' } })).text()
     const waitFor = async (text: string): Promise<number> => {
       const t0 = performance.now()
-      for (let i = 0; i < 100; i += 1) {
+      for (let i = 0; i < 200; i += 1) {
         if ((await read()).includes(text)) return Math.round(performance.now() - t0)
         await new Promise((r) => setTimeout(r, 100))
       }
       throw new Error(`Never saw "${text}"`)
     }
     await waitFor('version one')
+    // Let the watcher settle after the file was created (a create and a change within the same
+    // few ms can reach Windows' fs.watch as one event; one full-suite run in four missed it).
+    await new Promise((r) => setTimeout(r, 300))
     await writeFile(probe, page('version two'))
     results['devEditVisibleMs'] = await waitFor('version two')
   })
@@ -183,13 +196,49 @@ describe('dev: Vite middleware mode on the app port', () => {
     results['devSsr'] = await timeRequests(`${base}/blog`, 50)
   })
 
-  it('records what dev Vite serves from outside the client graph (server-only files)', async () => {
-    // Finding for the RFC: with `root` = the project, Vite's transform middleware answers any
-    // module under it, server-only ones included. The framework must narrow it (§7.4).
-    const response = await fetch(`${base}/app/routes.ts`)
-    results['devServesServerOnlyRoutesFile'] = response.status
-    await response.text()
-    expect([200, 403, 404]).toContain(response.status)
+  it('never serves server-only files, config or .env in dev (any spelling)', async () => {
+    const abs = ROOT.replaceAll('\\', '/')
+    const paths = [
+      '/server/routes.ts',
+      '/../server/routes.ts',
+      '/%2e%2e/server/routes.ts',
+      `/@fs/${abs}/server/routes.ts`,
+      `/@fs/${abs}/server/routes.ts?raw`,
+      `/@fs/${abs}/server/routes.ts?import`,
+      `/@fs/${abs}/src/server/session.ts`,
+      `/@fs/${abs}/package.json`,
+      `/@fs/${abs}/.env`,
+      '/.env',
+      `/@fs/${abs}/vite.config.ts?raw`,
+    ]
+    const statuses: Record<string, number> = {}
+    for (const path of paths) {
+      const response = await fetch(`${base}${path}`)
+      const body = await response.text()
+      statuses[path.replace(abs, '<root>')] = response.status
+      expect(body, path).not.toContain('webRoutes')
+      expect(body, path).not.toContain('timingSafeEqual')
+      expect(response.status, path).not.toBe(200)
+    }
+    results['devServerOnlyStatuses'] = statuses
+  })
+
+  it('records finding F3: without the guard, Vite itself serves a server module the SSR runner loaded', async () => {
+    const abs = ROOT.replaceAll('\\', '/')
+    const raw = createServer((req, res) => vite.middlewares(req, res, () => {
+      res.writeHead(404)
+      res.end()
+    }))
+    const rawBase = await listen(raw)
+    try {
+      const response = await fetch(`${rawBase}/@fs/${abs}/server/routes.ts`)
+      const body = await response.text()
+      results['f3ViteAloneStatus'] = response.status
+      results['f3ViteAloneLeaksSource'] = body.includes('webRoutes')
+      expect([200, 403, 404]).toContain(response.status)
+    } finally {
+      await close(raw)
+    }
   })
 })
 
@@ -213,7 +262,7 @@ describe('production: client + SSR build, served on one port', () => {
     await build({
       configFile: join(ROOT, 'vite.config.ts'),
       logLevel: 'silent',
-      build: { ssr: 'app/entry-server.ts', outDir: join(out, 'server'), emptyOutDir: true, manifest: false },
+      build: { ssr: ENTRY, outDir: join(out, 'server'), emptyOutDir: true, manifest: false },
     })
     const t2 = performance.now()
     results['buildClientMs'] = Math.round(t1 - t0)
@@ -221,7 +270,7 @@ describe('production: client + SSR build, served on one port', () => {
 
     const manifestText = await readFile(join(out, 'client', '.vite', 'manifest.json'), 'utf8')
     const manifest = JSON.parse(manifestText) as Record<string, { file: string; css?: string[] }>
-    const client = manifest['app/client.tsx']
+    const client = manifest['client.tsx']
     if (client === undefined) throw new Error('No client entry in the manifest.')
     assets = { scripts: [`/${client.file}`], styles: (client.css ?? []).map((f) => `/${f}`) }
     version = createHash('sha256').update(manifestText).digest('hex').slice(0, 12)
@@ -236,7 +285,6 @@ describe('production: client + SSR build, served on one port', () => {
       assets,
       version,
       sessions,
-      appOrigin: 'http://localhost:3000',
       adminIndexHtml: '<!doctype html><title>Admin</title>',
       tenantFor: () => 'acme',
       routes: entry.webRoutes,

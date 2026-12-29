@@ -4,11 +4,12 @@
  */
 import { SiteLayout } from '../app/layout.tsx'
 import { eagerResolver } from '../app/pages.server.ts'
-import { apiRoutes, webRoutes } from '../app/routes.ts'
+import { apiRoutes, webRoutes } from '../server/routes.ts'
 import type { Actor } from '../src/server/data.ts'
 import type { PageAssets } from '../src/server/render.tsx'
 import { SESSION_COOKIE, SessionStore } from '../src/server/session.ts'
-import { createWebApp } from '../src/server/web.ts'
+import type { Hono } from 'hono'
+import { createWebApp, type WebEnv, type WebKit } from '../src/server/web.ts'
 
 export const ORIGIN = 'http://localhost:3000'
 export const ADMIN_HTML =
@@ -26,7 +27,7 @@ export interface TestApp {
 }
 
 export function makeApp(
-  options: { assets?: PageAssets; version?: string; dev?: boolean } = {},
+  options: { assets?: PageAssets; version?: string; dev?: boolean; renderTimeoutMs?: number } = {},
 ): TestApp {
   const sessions = new SessionStore()
   const errors: unknown[] = []
@@ -36,13 +37,13 @@ export function makeApp(
     assets: options.assets ?? { scripts: ['/assets/client-abc.js'], styles: ['/assets/client-abc.css'] },
     version: options.version ?? 'v1',
     sessions,
-    appOrigin: ORIGIN,
     adminIndexHtml: ADMIN_HTML,
     tenantFor: (host) => (host.startsWith('globex.') ? 'globex' : 'acme'),
     routes: webRoutes,
     api: apiRoutes,
     onError: (error) => errors.push(error),
     ...(options.dev === undefined ? {} : { dev: options.dev }),
+    ...(options.renderTimeoutMs === undefined ? {} : { renderTimeoutMs: options.renderTimeoutMs }),
   })
   return {
     sessions,
@@ -74,4 +75,23 @@ export function embeddedPage(html: string): Record<string, unknown> {
   const match = /<script type="application\/json" id="sv-page">([^<]*)<\/script>/.exec(html)
   if (match === null || match[1] === undefined) throw new Error('No embedded page object.')
   return JSON.parse(match[1]) as Record<string, unknown>
+}
+
+/** An app with only the given routes (for tests of the kit itself). */
+export function makeCustomApp(
+  routes: (web: Hono<WebEnv>, kit: WebKit) => void,
+  errors: unknown[] = [],
+): Hono<WebEnv> {
+  return createWebApp({
+    resolve: eagerResolver(),
+    layout: SiteLayout,
+    assets: { scripts: [], styles: [] },
+    version: 'v1',
+    sessions: new SessionStore(),
+    adminIndexHtml: '',
+    tenantFor: () => 'acme',
+    routes,
+    api: () => {},
+    onError: (error) => errors.push(error),
+  })
 }

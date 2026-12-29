@@ -37,6 +37,8 @@ export type LayoutComponent = ComponentType<{ readonly page: PageObject; readonl
 
 /** What `visit` needs from the outside world (injectable for tests). */
 export interface VisitDeps {
+  /** This site's origin (`location.origin`): visits never leave it. */
+  readonly origin: string
   readonly fetch: typeof fetch
   /** Full page load (used on a 409 asset-version change or a broken answer). */
   readonly hardNavigate: (url: string) => void
@@ -80,9 +82,15 @@ export function PageApp(props: PageAppProps): ReactElement {
   const visit = useCallback<RouterValue['visit']>(
     async (url, init) => {
       if (deps === undefined) return
+      // Only same-origin paths are in-app visits; anything else is a normal navigation.
+      const target = sameOriginPath(url, deps.origin)
+      if (target === undefined) {
+        deps.hardNavigate(url)
+        return
+      }
       setVisiting(true)
       try {
-        const response = await deps.fetch(url, {
+        const response = await deps.fetch(target, {
           method: init?.method ?? 'GET',
           headers: {
             [PAGE_HEADER]: 'true',
@@ -93,18 +101,28 @@ export function PageApp(props: PageAppProps): ReactElement {
           credentials: 'same-origin',
         })
         if (response.status === 409) {
-          deps.hardNavigate(response.headers.get(LOCATION_HEADER) ?? url)
+          // A deploy happened: full load, but only of a path on this site.
+          deps.hardNavigate(sameOriginPath(response.headers.get(LOCATION_HEADER) ?? '', deps.origin) ?? target)
           return
         }
-        const body: unknown = await response.json().catch(() => undefined)
+        // Accept only a page answer from this site: `fetch` follows redirects, so the final URL
+        // (an empty `response.url` means "not redirected") and the marker header are both checked.
+        const finalUrl = response.url === '' ? target : sameOriginPath(response.url, deps.origin)
+        const body: unknown =
+          finalUrl !== undefined && response.headers.get(PAGE_HEADER) === 'true'
+            ? await response.json().catch(() => undefined)
+            : undefined
         if (!isPageObject(body)) {
-          // Not a page object (a proxy error page, a problem+json): let the browser show it.
-          deps.hardNavigate(url)
+          // A proxy error page, a problem+json, a cross-origin redirect: let the browser show it.
+          deps.hardNavigate(finalUrl ?? target)
           return
         }
         const Component = await resolve(body.component)
         setState({ page: body, Component })
         deps.pushState(body.url)
+      } catch {
+        // Network failure or a broken chunk: fall back to a full page load, never a dead click.
+        deps.hardNavigate(target)
       } finally {
         setVisiting(false)
       }
@@ -128,11 +146,27 @@ export function PageApp(props: PageAppProps): ReactElement {
   )
 }
 
+/**
+ * `url` as a path on `origin` (`/blog?x=1#y`), or `undefined` when it points elsewhere
+ * (another origin, `javascript:`, `//host`).
+ */
+export function sameOriginPath(url: string, origin: string): string | undefined {
+  try {
+    const parsed = new URL(url, origin)
+    if (parsed.origin !== new URL(origin).origin) return undefined
+    return parsed.pathname + parsed.search + parsed.hash
+  } catch {
+    return undefined
+  }
+}
+
 /** A link that visits in-app (a plain `<a>` without JS, so it works before hydration too). */
 export function Link(props: { readonly href: string; readonly children: ReactNode }): ReactElement {
   const { visit } = useRouter()
   const onClick = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (event.defaultPrevented || event.button !== 0) return
+    // External links are plain links: no interception.
+    if (sameOriginPath(props.href, window.location.origin) === undefined) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     void visit(props.href)

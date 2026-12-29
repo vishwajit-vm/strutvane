@@ -86,6 +86,48 @@ describe('first load: server-rendered HTML', () => {
   })
 })
 
+describe('streaming: Suspense parts after the shell', () => {
+  it('streams the shell first; the inline scripts React adds to place late parts all carry the nonce', async () => {
+    const app = makeApp()
+    const response = await app.fetch('/late?ms=40', { headers: HTML })
+    const nonce = /'nonce-([^']+)'/.exec(response.headers.get('content-security-policy') ?? '')?.[1]
+    const html = await response.text()
+    expect(html).toContain('late data arrived')
+    const executable = [...html.matchAll(/<script([^>]*)>/g)]
+      .map(([, attrs]) => attrs ?? '')
+      .filter((attrs) => !attrs.includes('type="application/json"'))
+    const inline = executable.filter((attrs) => !attrs.includes('src='))
+    // React 19 streams inline boundary scripts for a late part: they exist, and each has the nonce.
+    expect(inline.length).toBeGreaterThan(0)
+    for (const attrs of executable) expect(attrs).toContain(`nonce="${nonce}"`)
+  })
+
+  it('a crawler waits for the whole tree: the late part is in place, with no inline script', async () => {
+    const app = makeApp()
+    const html = await (
+      await app.fetch('/late?ms=40', { headers: { ...HTML, 'user-agent': 'Googlebot/2.1' } })
+    ).text()
+    expect(html).toContain('<p id="late">late data arrived</p>')
+    const inline = [...html.matchAll(/<script([^>]*)>([^<]+)<\/script>/g)].filter(
+      ([, attrs]) => attrs?.includes('application/json') !== true,
+    )
+    expect(inline).toEqual([])
+  })
+
+  it('a part that never resolves is given up at the render timeout, even for a crawler', async () => {
+    const app = makeApp({ renderTimeoutMs: 200 })
+    const t0 = performance.now()
+    const response = await app.fetch('/late?ms=-1', { headers: { ...HTML, 'user-agent': 'Googlebot/2.1' } })
+    const html = await response.text()
+    const elapsed = performance.now() - t0
+    expect(response.status).toBe(200)
+    expect(html).toContain('Loading…')
+    expect(html).not.toContain('late data arrived')
+    expect(elapsed).toBeLessThan(3000)
+    expect(app.errors.some((e) => String(e).includes('timed out'))).toBe(true)
+  })
+})
+
 describe('in-app visits: the page object as JSON', () => {
   it('answers JSON with Vary, never HTML', async () => {
     const app = makeApp()

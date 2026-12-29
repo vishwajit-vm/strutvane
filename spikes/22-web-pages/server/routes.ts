@@ -1,10 +1,9 @@
-// The app's web routes: the spike's `routes/web.ts`. Each route loads data through the same
+// The app's web routes: the spike's `routes/web.ts` (server-only: outside the site's Vite root). Each route loads data through the same
 // policies and tenant scope as the API, then answers with `kit.page(component, props, head)`.
 import type { Hono } from 'hono'
 import {
   authorize,
   findVisiblePost,
-  postPolicy,
   reportPolicy,
   toPublicPost,
   visiblePosts,
@@ -28,12 +27,9 @@ export function webRoutes(app: Hono<WebEnv>, kit: WebKit): void {
 
   app.get('/blog/:slug', async (c) => {
     const post = findVisiblePost(c.get('tenant'), c.req.param('slug'), c.get('actor'))
-    // Missing, another tenant's, or a draft the visitor may not see: all the same 404.
-    if (post === undefined)
-      return kit.page(c, 'errors/not-found', {}, { title: 'Page not found', robots: 'noindex' }, {
-        status: 404,
-      })
-    authorize(postPolicy, 'view', c.get('actor'), post)
+    // Missing, another tenant's, or a draft the visitor may not see: all the same 404 (a record
+    // denial is never a 403, which would tell "exists" from "missing").
+    if (post === undefined) return kit.notFoundPage(c)
     return kit.page(c, 'blog/show', { post: toPublicPost(post) }, {
       title: post.title,
       description: post.body.slice(0, 150),
@@ -57,7 +53,7 @@ export function webRoutes(app: Hono<WebEnv>, kit: WebKit): void {
   })
 
   app.get('/login', (c) =>
-    kit.page(c, 'login', { next: safeNext(c.req.query('next')) }, { title: 'Sign in', robots: 'noindex' }, {
+    kit.page(c, 'login', { next: safeNext(c.req.query('next'), new URL(c.req.url).origin) }, { title: 'Sign in', robots: 'noindex' }, {
       session: true,
     }),
   )
@@ -76,6 +72,12 @@ export function webRoutes(app: Hono<WebEnv>, kit: WebKit): void {
   })
 
   app.get('/broken', (c) => kit.page(c, 'broken', {}, { title: 'Broken' }))
+
+  // Streaming: a Suspense part that resolves after the shell (`ms`), or never (`ms` = -1).
+  app.get('/late', (c) => {
+    const ms = Number(c.req.query('ms') ?? '30')
+    return kit.page(c, 'late', { ms: Number.isFinite(ms) ? ms : 30 }, { title: 'Late' })
+  })
 }
 
 /** The API: the same data functions, JSON only. */
