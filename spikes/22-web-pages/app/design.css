@@ -1,0 +1,6 @@
+/* Stand-in for a design package's tokens (crisp/vivid/strata export the same custom properties):
+   public pages use the tokens, not the admin shell, so a design switch re-themes both. */
+:root { --sv-color-primary: #2952cc; --sv-color-surface: #ffffff; --sv-radius: 6px; --sv-font: system-ui, sans-serif; }
+body { font-family: var(--sv-font); background: var(--sv-color-surface); }
+a { color: var(--sv-color-primary); }
+button { border-radius: var(--sv-radius); }
