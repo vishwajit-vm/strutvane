@@ -63,6 +63,8 @@ You need one for any change to:
 | [0039](0039-translations.md) | `@strutvane/translations` 0.1: database-backed UI strings and translatable model content | Accepted (2026-12-29) |
 | [0040](0040-form-builder.md) | `@strutvane/form-builder` 0.1: admin-designed forms, server-side validation, versioned definitions, submissions with CSV export | Accepted (2026-12-29) |
 | [0041](0041-workflows.md) | `@strutvane/workflows` 0.1: state machines, durable workflows and approvals | Accepted (2026-12-29) |
+| [0043](0043-realtime.md) | `@strutvane/realtime` 0.1: live events to authorized, tenant-keyed channels over Server-Sent Events (WebSockets in 0.2); delivers the framework's `broadcast` notification channel | Draft (2026-12-29) |
+| [0044](0044-sso.md) | `@strutvane/sso` 0.1: per-team OIDC and SAML 2.0 single sign-on on top of auth, with domain verification, JIT, enforced SSO and bound sessions (new contracts S1/S2) | Draft (2026-12-29) |
 
 ## Template
 
