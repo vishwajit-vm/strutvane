@@ -36,7 +36,7 @@ export interface PackageEntry {
   /** Number in the hub's 47-package master list, or `null`. */
   readonly checklist: number | null
   readonly note?: string | undefined
-  /** Menu label and page heading in words: "Auth", "Crisp (default)", "Registry compiler". */
+  /** Menu label and page heading in words: "Auth", "Strata (default)", "Registry compiler". */
   readonly title: string
   /** What using it will look like (a proposal for anything not built), or `null`. */
   readonly example: PackageExample | null
