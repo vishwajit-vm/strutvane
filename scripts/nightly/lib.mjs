@@ -532,20 +532,6 @@ export function createClient({ baseUrl, fetch, sleep, timeoutMs = 15_000 }) {
 }
 
 /**
- * Run the night's HTTP checks against a booted app and return one result per check. Never throws
- * for an HTTP answer: a wrong status is a failed result, so the report lists every problem at once.
- *
- * What is checked, and why:
- * 1. `/up` and `/api/health` answer: the app booted with every add-on installed.
- * 2. A protected resource refuses a signed-out request (deny by default) and a wrong password is
- *    refused.
- * 3. The admin signs in through the API with the password the job generated, and `/api/auth/user`
- *    shows the admin role.
- * 4. The generated CRUD API works end to end: list (seeded rows), CSRF refusal, create, show,
- *    update, delete, and 404 afterwards.
- * 5. Every GET route without parameters (framework, auth and every add-on) answers below 500.
- */
-/**
  * One check: send a request with `client`, compare the status (and optionally the body) and push a
  * result onto `results`. Returns the JSON body when the check passed, else `undefined`.
  */
@@ -583,11 +569,28 @@ const is =
   (status) =>
     codes.includes(status)
 
-export async function runChecks({ baseUrl, email, password, resource, smoke = [], fetch, sleep }) {
+/**
+ * Run the night's HTTP checks against a booted app and return one result per check. Never throws
+ * for an HTTP answer: a wrong status is a failed result, so the report lists every problem at once.
+ *
+ * What is checked, and why:
+ * 1. `/up` and `/api/health` answer: the app booted with every add-on installed.
+ * 2. A protected resource refuses a signed-out request (deny by default) and a wrong password is
+ *    refused.
+ * 3. The admin signs in through the API with the password the job generated, and `/api/auth/user`
+ *    shows the admin role.
+ * 4. The generated CRUD API works end to end: list (seeded rows), CSRF refusal, create, show,
+ *    update, delete, and 404 afterwards. In a teams app (`teams: true`) the admin belongs to no
+ *    team, so instead the list must refuse with `tenant_required` (fail closed); the CRUD run is
+ *    then done by a team owner in {@link runTeamChecks}.
+ * 5. Every GET route without parameters (framework, auth and every add-on) answers below 500.
+ */
+export async function runChecks({ baseUrl, email, password, resource, smoke = [], fetch, sleep, teams = false }) {
   const client = createClient({ baseUrl, fetch, sleep })
   const results = []
   const send = checker(results)
   const check = (...args) => send(client, ...args)
+  check.skip = (name, path, why) => results.push({ name, method: '-', path, status: 0, ok: false, detail: `skipped: ${why}` })
 
   await check('liveness', 'GET', '/up', is(200), { session: false })
   await check('api health', 'GET', '/api/health', is(200), { session: false }, (json) =>
@@ -606,6 +609,20 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
         ? undefined
         : 'the admin role is missing',
   )
+  if (teams) {
+    await check('admin without a team must pick one first', 'GET', resource, is(403), {}, (json) =>
+      json?.code === 'tenant_required' ? undefined : `code is ${json?.code}, not tenant_required`,
+    )
+  } else await crud(check, resource)
+  const below500 = (status) => status > 0 && status < 500
+  for (const path of smoke) {
+    await check(`smoke ${path}`, 'GET', path, below500, { readBody: false })
+  }
+  return results
+}
+
+/** The generated resource end to end, as whoever `check` is signed in as (see {@link runChecks}). */
+async function crud(check, resource) {
   await check('resource list (seeded rows)', 'GET', resource, is(200), {}, (json) =>
     Array.isArray(json?.data) && json.data.length > 0 ? undefined : 'no rows (the seeder did not run?)',
   )
@@ -615,7 +632,7 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
   )
   const id = created?.data?.id
   if (id === undefined) {
-    results.push({ name: 'show / update / delete', method: '-', path: resource, status: 0, ok: false, detail: 'skipped: create failed' })
+    check.skip('show / update / delete', resource, 'create failed')
   } else {
     const item = `${resource}/${encodeURIComponent(String(id))}`
     await check('show', 'GET', item, is(200), {}, (json) => (json?.data?.title === 'nightly' ? undefined : 'title differs'))
@@ -625,11 +642,6 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
     await check('delete', 'DELETE', item, is(200, 204), { csrf: true })
     await check('deleted row is gone', 'GET', item, is(404))
   }
-  const below500 = (status) => status > 0 && status < 500
-  for (const path of smoke) {
-    await check(`smoke ${path}`, 'GET', path, below500, { readBody: false })
-  }
-  return results
 }
 
 /** The rows of a list answer (`{ data: [...] }`), or `undefined` when it has another shape. */
@@ -643,7 +655,8 @@ const rowsOf = (json) => (Array.isArray(json?.data) ? json.data : undefined)
  *    generated resource; the list shows it.
  * 2. Owner B signs in and switches to team B: the list does not show team A's row, and reading or
  *    changing it by id is refused (404, or 403).
- * 3. Owner A still reads the row, unchanged: B's refused write did not land.
+ * 3. Owner A still reads the row, unchanged (B's refused write did not land), updates it, deletes
+ *    it, and it is gone.
  */
 export async function runTeamChecks({ baseUrl, owners, password, resource, fetch, sleep }) {
   const results = []
@@ -700,6 +713,11 @@ export async function runTeamChecks({ baseUrl, owners, password, resource, fetch
   await send(a, "team A's row is unchanged", 'GET', item, is(200), {}, (json) =>
     json?.data?.title === 'team A only' ? undefined : 'the title changed',
   )
+  await send(a, 'team A updates its row', 'PATCH', item, is(200), { body: { title: 'team A renamed' }, csrf: true }, (json) =>
+    json?.data?.title === 'team A renamed' ? undefined : 'title not updated',
+  )
+  await send(a, 'team A deletes its row', 'DELETE', item, is(200, 204), { csrf: true })
+  await send(a, "team A's deleted row is gone", 'GET', item, is(404))
   return results
 }
 

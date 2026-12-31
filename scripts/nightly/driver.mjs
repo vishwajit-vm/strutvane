@@ -284,7 +284,9 @@ function startServer(ctx) {
   const log = createWriteStream(join(ctx.logs, 'server.log'))
   const child = spawn(process.execPath, ['strut', 'start'], {
     cwd: ctx.app,
-    env: { ...process.env, APP_PORT: String(ctx.port) },
+    // APP_URL must be the address the checks use: auth's own routes (team switch, invitations)
+    // accept a write only when its Origin equals APP_URL. The environment wins over .env.
+    env: { ...process.env, APP_PORT: String(ctx.port), APP_URL: `http://127.0.0.1:${ctx.port}` },
     detached: !isWindows,
     windowsHide: true,
   })
@@ -354,6 +356,7 @@ async function check(ctx) {
         smoke: smokeRoutes(routes),
         fetch,
         sleep: delay,
+        teams: ctx.teams,
       })),
     )
     if (ctx.teams) {
