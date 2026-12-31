@@ -140,7 +140,7 @@ Hours are agent-hours to "complete" (±30%). **Gates** = R1–R9 recorded as pas
 | Item | Hours left | What |
 |---|---|---|
 | LTS (ADR-0020) | 35 | Revise ADR-0020 for the polyrepo; once accepted: `1.x` line branches and release-from-branch in tooling, the support table (`versions.json`) and one docs build per line, the backport/forward-port flow, EOL notices in `about`/`doctor` |
-| Hub ecosystem job (R6) | 20 | A nightly hub workflow that installs every package alone and all together in any order, checks that re-install is a no-op, and runs the Northwind acceptance app; the hub has no CI workflow today |
+| Hub ecosystem job (R6) | 20 | A nightly hub workflow that installs every package alone and all together in any order, checks that re-install is a no-op, and runs the Northwind acceptance app. *2027-01-01: the "all together, seeded order, re-install no-op" part is built (hub `ci/ecosystem-nightly`, PR open; docs/19 § "The ecosystem nightly (R6)"); still to do: each package alone, Windows/macOS, Northwind* |
 | Tooling for 1.0 evidence | 10 | A canonical `test:soak` harness, `security:check`, and a script that fills `RELEASE-READINESS.md` from CI runs |
 | Zero-failure acceptance runs | 20 | Fresh apps from npm (core + add-ons) at each milestone until every check passes (10 h for core, 5 + 5 for the add-on waves) |
 | Docs site to 1.0 | 20 | The 1.x line, the 0.x → 1.0 upgrade guide, tested examples (12 h core, 4 + 4 add-ons) |
