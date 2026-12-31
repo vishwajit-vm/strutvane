@@ -46,7 +46,7 @@ week).
 
 | Bottleneck | Effect | Proposed fix | Who decides |
 |---|---|---|---|
-| Coordinator re-runs every gate 3× on one laptop | Overheating, gates time out under load, two gates collided in one folder (create-strutvane#38 went red for nothing) | Accept CI as merge evidence for every repo, as decision #151 already does for the framework: CI runs Linux + Windows × Node 24/26 and a repeat-3× job on every PR. Keep a local gate only for real-server integration suites CI can't run | the lead |
+| Coordinator re-runs every gate 3× on one laptop | Overheating, gates time out under load, two gates collided in one folder (create-strutvane#38 went red for nothing) | Accept CI as merge evidence for every repo, as decision #151 already does for the framework: CI runs Linux + Windows × Node 24/26 and a repeat-3× job on every PR. Keep a local gate only for real-server integration suites CI can't run | **Decided 2026-12-31: decision #175** |
 | 150 of our own PRs open | Merge order and rebases cost more than the work; holds (framework 0.6.0 first) block chains | Finish or close in dependency order before starting new work; one release train at a time | coordinator |
 | 124 Dependabot PRs already open | CI load, noise | After tooling#19 is synced: close the `@types/node` major PRs and the fast-check ones superseded by the `chore/fast-check-5` PRs | coordinator |
 | npm staging needs the lead's 2FA per version | Releases wait for the lead | Approve in batches; the coordinator lists ready staging ids once a day | the lead |
