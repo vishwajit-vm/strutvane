@@ -235,9 +235,11 @@ Dates count from 1 Jan 2027. **Pace** = agent-hours a week, set by the share of 
 | **Everything at 1.0** (the 11 new add-ons built and at 1.0) | 843 | 17 Jul 2027 | **29 Apr 2027** | 26 Mar 2027 | 3 Jun 2027 |
 | Everything, +30% buffer | 1,096 | 14 Sep 2027 | 3 Jun 2027 | 21 Apr 2027 | — |
 
+**Planning pace (the lead, 1 Jan 2027: "more than 30%, probably less than 50%, sometimes 50%"): plan at ~40%/week (~40 h).** At that pace: core code freeze **~24 Feb**, core 1.0 with LTS **~23 Mar**, every built add-on at 1.0 **~11 Apr**, everything at 1.0 **~28 May 2027** (same ±30% and audit assumptions; a week at 50% pulls these in, a week at 30% pushes them out).
+
 **The external audit is the one real unknown.** If the auditor can't start at core freeze, core 1.0 and every add-on 1.0 move by the same delay (add-ons wait for the published framework 1.0); the add-on hardening itself keeps going. A longer audit or a large fix list moves them further.
 
-### 0.5 What the lead must do, and by when (for the 50% dates to hold)
+### 0.5 What the lead must do, and by when (for the 40% planning dates to hold)
 | By | What | Why |
 |---|---|---|
 | **2 Jan** | Approve the staged npm versions (api-explorer 0.1.1 and any others); set the npm trusted publishers for form-builder, workflows, translations | 4 packages can't release without them |
