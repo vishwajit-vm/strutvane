@@ -269,8 +269,10 @@ export const DATABASES = {
 /**
  * The installer's `--db` answer for each nightly database. MariaDB is not a separate choice in
  * create-strutvane (its choices are mysql, postgres and sqlite, `src/question-registry.ts`): it is
- * the `mysql` choice pointed at a MariaDB server, and setup writes `DB_CONNECTION=mariadb` when the
- * server says it is MariaDB (`src/templates/env.ts`). The create phase records which one it wrote.
+ * the `mysql` choice pointed at a MariaDB server. create-strutvane's `src/templates/env.ts` says
+ * setup writes `DB_CONNECTION=mariadb` when the server says it is MariaDB, but 0.5.8 wrote `mysql`
+ * on 2027-01-01 (the app still works: the mysql driver speaks to MariaDB). The create phase prints
+ * and records which one it wrote, so a change shows in the report.
  */
 export const INSTALLER_DB = { sqlite: 'sqlite', postgres: 'postgres', mysql: 'mysql', mariadb: 'mysql' }
 
@@ -596,8 +598,8 @@ const is =
  *    shows the admin role.
  * 4. The generated CRUD API works end to end: list (seeded rows), CSRF refusal, create, show,
  *    update, delete, and 404 afterwards. In a teams app (`teams: true`) the admin belongs to no
- *    team, so instead the list must refuse with `tenant_required` (fail closed); the CRUD run is
- *    then done by a team owner in {@link runTeamChecks}.
+ *    team, so instead the list must refuse with 403 (`tenant_required` or `forbidden`: fail
+ *    closed); the CRUD run is then done by team owners in {@link runTeamChecks}.
  * 5. Every GET route without parameters (framework, auth and every add-on) answers below 500.
  */
 export async function runChecks({ baseUrl, email, password, resource, smoke = [], fetch, sleep, teams = false }) {
@@ -625,8 +627,10 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
         : 'the admin role is missing',
   )
   if (teams) {
-    await check('admin without a team must pick one first', 'GET', resource, is(403), {}, (json) =>
-      json?.code === 'tenant_required' ? undefined : `code is ${json?.code}, not tenant_required`,
+    // 403 either way, never rows: tenant_required (no team chosen) or forbidden (the team policy's
+    // viewAny refuses a caller outside every team), depending on which layer answers first.
+    await check("admin outside every team can't list team rows", 'GET', resource, is(403), {}, (json) =>
+      json?.code === 'tenant_required' || json?.code === 'forbidden' ? undefined : `code is ${json?.code}, not tenant_required or forbidden`,
     )
   } else await crud(check, resource)
   const below500 = (status) => status > 0 && status < 500

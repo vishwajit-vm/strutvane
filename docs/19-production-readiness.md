@@ -61,7 +61,7 @@ The matrix has six entries (updated 2027-01-01). The database servers are servic
 | `postgres` | PostgreSQL 18 | 24 | plain |
 | `postgres-teams` | PostgreSQL 18 | 24 | teams (`--teams --tenant switcher`): row-level security on |
 | `mysql` | MySQL 8.4 | 24 | plain |
-| `mariadb` | MariaDB 11 | 24 | plain. MariaDB is not a separate installer choice: it is `--db mysql` against a MariaDB server, and setup writes `DB_CONNECTION=mariadb` (the job prints it) |
+| `mariadb` | MariaDB 11 | 24 | plain. MariaDB is not a separate installer choice: it is `--db mysql` against a MariaDB server. The job prints the `DB_CONNECTION` setup wrote: `mysql` with create-strutvane 0.5.8 on 2027-01-01, although the installer's env template says it writes `mariadb` for a MariaDB server |
 
 Each entry runs one job:
 
@@ -70,7 +70,7 @@ Each entry runs one job:
 3. generates a resource (`node strut make:migration create_widgets_table --seeder` plus a `title` column), runs `node strut migrate`, `node strut doctor` and `node strut build`;
 4. boots it with `node strut start`, waits for `/up` = 200, and checks over HTTP: `/api/health`; deny by default (signed-out request 401, wrong password refused); sign-in through `/api/auth/sign-in` and `/api/auth/user` with the admin role; the generated CRUD API end to end (seeded list, a write without the CSRF token refused with 419, create, show, update, delete, 404 after); and every parameterless GET route from `node strut route:list --json` (framework, auth and every add-on) answering below 500. The server runs with `APP_URL` set to the address the checks use, because auth's own routes accept a write only when its Origin matches `APP_URL`.
 
-   In the **teams** app the platform admin belongs to no team, so the admin's resource list must refuse with `403 tenant_required` (fail closed) and the CRUD run moves to team owners. The resource gets the framework's team policy first (`node strut make:policy Widget --template team`, right after `migrate`): without a policy file a generated resource serves platform admins only. Two ordinary accounts are created with `node strut auth:user:create --verified --password-env …` (the run's generated password, never a flag), and each gets a team with `node strut tenant:create`. Then:
+   In the **teams** app the platform admin belongs to no team, so the admin's resource list must refuse with 403 (`tenant_required` or `forbidden`, fail closed) and the CRUD run moves to team owners. The resource gets the framework's team policy first (`node strut make:policy Widget --template team`, right after `migrate`): without a policy file a generated resource serves platform admins only. Two ordinary accounts are created with `node strut auth:user:create --verified --password-env …` (the run's generated password, never a flag), and each gets a team with `node strut tenant:create`. Then:
    - owner A signs in, switches to team A (`POST /api/auth/teams/<id>/switch`), creates a row and sees it in the list;
    - owner B, switched to team B, must not see that row in the list and gets 403 or 404 when reading or changing it by id;
    - owner A reads it back unchanged, updates it, deletes it, and gets 404 afterwards;
