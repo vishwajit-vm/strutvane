@@ -35,6 +35,13 @@ week).
    per repo, `@types/node` majors are ignored (packages target Node 24), and the npm open-PR limit
    is 3.
 
+### Result the same day
+
+- The tooling#18 sync merged in 36 repos within about 25 minutes of opening, each PR mergeable 3–10 minutes after its push (before: hours). framework took longer only because its sync PR also had to carry a lockfile fix: new public high advisories against `ws` (GHSA-rx28-c24h-x234 and three more, via @libsql/client) made the audit gate fail on every framework PR; framework#161 updates ws to 8.23.4.
+- auth, form-builder and workflows sync PRs wait until their merged versions are live (a merge into a release-enabled main must not land between a version merge and its release).
+- Dependabot: the 41 open @types/node major PRs were closed (38 by its own ignore command or a close note; 3 sit in archived repos), and tooling#19 is being synced. Open Dependabot PRs: 124 → 79 the same evening.
+- Release runs still need macOS: auth 0.5.8's release run waited again for a macOS runner after the re-run. Releases are rarer than PRs, so this is acceptable for now; if it keeps blocking releases, the next step is a paid larger macOS runner or a self-hosted Mac (the lead's call).
+
 ## 3. Still a bottleneck (next)
 
 | Bottleneck | Effect | Proposed fix | Who decides |
