@@ -7,14 +7,17 @@
 // Run by .github/workflows/ecosystem-nightly.yml, one phase per workflow step (clear logs, and a
 // failed add-on still lets the boot checks run):
 //
-//   node scripts/nightly/driver.mjs <phase> --db sqlite|postgres|mysql [--dir <work dir>]
+//   node scripts/nightly/driver.mjs <phase> --db sqlite|postgres|mysql|mariadb [--teams] [--dir <work dir>]
 //
-//   create     npx create-strutvane@<installer> nightly-app (no Docker, the job's database)
+//   create     npx create-strutvane@<installer> nightly-app (no Docker, the job's database;
+//              --teams builds a teams app, mariadb is the installer's mysql choice on MariaDB)
 //   plan       list the published @strutvane packages and pick the add-ons to install
 //   addons     node strut add <id> --yes for each, in the plan's order
 //   resource   node strut make:migration create_widgets_table --seeder (+ a title column)
-//   prepare    node strut migrate, node strut doctor, node strut build
-//   check      node strut start, wait for /up, run the HTTP checks (lib.mjs runChecks)
+//   prepare    node strut migrate, node strut doctor, node strut build (teams app: also
+//              node strut make:policy Widget --template team after migrate)
+//   check      node strut start, wait for /up, run the HTTP checks (lib.mjs runChecks); in a teams
+//              app first create two team owners and their teams, then also run runTeamChecks
 //   reinstall  commit, re-run every add-on's installer and migrate; git must show no change
 //   versions   npm ls --depth=0 --json (the artifact that says what was tested)
 //   verdict    the summary (job summary + report/summary.md); fails if anything failed
@@ -24,6 +27,7 @@
 //   STRUT_DB_PASSWORD       the database password for postgres/mysql (the installer reads it)
 //   NIGHTLY_SEED            the install-order seed (default: GITHUB_RUN_ID-db, or "local-db")
 //   NIGHTLY_INSTALLER       the create-strutvane version or tag (default: latest)
+//   NIGHTLY_TEAMS=true      build a teams app and check team isolation (same as --teams)
 //   NIGHTLY_ALLOW_INCOMPATIBLE=true  an add-on whose framework range excludes the app's is
 //                           reported but does not fail the verdict (manual runs only)
 //   NPM_CONFIG_REGISTRY     the registry to read the catalogue from (default: public npm)
@@ -43,6 +47,7 @@ import {
   addTitleColumn,
   createArgs,
   DATABASES,
+  envValue,
   installedVersions,
   parseCliJson,
   parseSearch,
@@ -51,7 +56,11 @@ import {
   renderSummary,
   resourcePath,
   runChecks,
+  runTeamChecks,
   smokeRoutes,
+  TEAM_OWNERS,
+  teamPolicyArgs,
+  teamSetupCommands,
   verdictProblems,
 } from './lib.mjs'
 
@@ -73,6 +82,7 @@ export function config(argv, env = process.env) {
       port: { type: 'string' },
       seed: { type: 'string' },
       installer: { type: 'string' },
+      teams: { type: 'boolean' },
     },
   })
   const phase = positionals[0]
@@ -90,6 +100,7 @@ export function config(argv, env = process.env) {
     port: Number(values.port ?? env.NIGHTLY_PORT ?? 3100),
     seed: values.seed ?? env.NIGHTLY_SEED ?? `${env.GITHUB_RUN_ID ?? 'local'}-${db}`,
     installer: values.installer ?? env.NIGHTLY_INSTALLER ?? 'latest',
+    teams: values.teams ?? env.NIGHTLY_TEAMS === 'true',
     allowIncompatible: env.NIGHTLY_ALLOW_INCOMPATIBLE === 'true',
     password: env.NIGHTLY_ADMIN_PASSWORD ?? '',
     dbPassword: env.STRUT_DB_PASSWORD ?? '',
@@ -194,7 +205,7 @@ async function create(ctx) {
   if (existsSync(ctx.app)) throw new Error(`${ctx.app} already exists: use an empty --dir`)
   mkdirSync(ctx.dir, { recursive: true })
   // createArgs validates the database and the installer spec before anything runs.
-  const args = createArgs({ db: ctx.db, installer: ctx.installer, adminEmail: ADMIN_EMAIL })
+  const args = createArgs({ db: ctx.db, installer: ctx.installer, adminEmail: ADMIN_EMAIL, teams: ctx.teams })
   const version = await run(ctx, 'npx', ['--yes', args[1], '--version'], { cwd: ctx.dir, log: 'create' })
   const installer = version.stdout.trim().split(/\s+/).pop() ?? 'unknown'
   const result = await run(ctx, 'npx', args, {
@@ -204,7 +215,11 @@ async function create(ctx) {
     timeoutMs: 20 * 60_000,
   })
   const ok = result.code === 0 && existsSync(join(ctx.app, 'strut.js'))
-  writeResult(ctx, 'create', { ok, code: result.code, installer })
+  // Which driver setup wrote (MariaDB: mysql or mariadb), for the report. Only this key is read.
+  const envFile = join(ctx.app, '.env')
+  const connection = existsSync(envFile) ? envValue(readFileSync(envFile, 'utf8'), 'DB_CONNECTION') : undefined
+  if (connection !== undefined) console.log(`DB_CONNECTION=${connection}`)
+  writeResult(ctx, 'create', { ok, code: result.code, installer, teams: ctx.teams, connection })
   if (!ok) throw new Error(`The installer failed (exit ${result.code}; 2 = created but setup unfinished). See logs/create.log`)
 }
 
@@ -254,6 +269,8 @@ async function prepare(ctx) {
   const steps = []
   for (const [name, args] of [
     ['migrate', ['migrate']],
+    // Teams app: the generated resource needs the team policy, or only the team-less admin may use it.
+    ...(ctx.teams ? [['policy', teamPolicyArgs(TABLE)]] : []),
     ['doctor', ['doctor']],
     ['build', ['build']],
   ]) {
@@ -271,7 +288,9 @@ function startServer(ctx) {
   const log = createWriteStream(join(ctx.logs, 'server.log'))
   const child = spawn(process.execPath, ['strut', 'start'], {
     cwd: ctx.app,
-    env: { ...process.env, APP_PORT: String(ctx.port) },
+    // APP_URL must be the address the checks use: auth's own routes (team switch, invitations)
+    // accept a write only when its Origin equals APP_URL. The environment wins over .env.
+    env: { ...process.env, APP_PORT: String(ctx.port), APP_URL: `http://127.0.0.1:${ctx.port}` },
     detached: !isWindows,
     windowsHide: true,
   })
@@ -309,8 +328,17 @@ async function check(ctx) {
   if (listed.code !== 0) throw new Error('node strut route:list --json failed; see logs/routes.log')
   const routes = parseCliJson(listed.stdout).data?.routes ?? []
   const baseUrl = `http://127.0.0.1:${ctx.port}`
+  // Teams app: two ordinary accounts, each owning one team, made with the app's own commands
+  // before it boots. Their password is the job's generated one, read from the environment.
+  const setup = []
+  if (ctx.teams) {
+    for (const args of teamSetupCommands(TEAM_OWNERS, 'NIGHTLY_ADMIN_PASSWORD')) {
+      const { code } = await strut(ctx, args, { log: 'teams-setup' })
+      setup.push({ name: `setup: node strut ${args[0]} ${args[2]}`, method: 'CLI', path: args[0], status: code, ok: code === 0, detail: code === 0 ? '' : `exit ${code}; see logs/teams-setup.log` })
+    }
+  }
   const server = startServer(ctx)
-  let results = []
+  let results = [...setup]
   try {
     let up = false
     for (let i = 0; i < 120 && !server.exited && !up; i += 1) {
@@ -322,15 +350,24 @@ async function check(ctx) {
       if (!up) await delay(1000)
     }
     if (!up) throw new Error(`The app never answered /up with 200 (exited: ${server.exited}); see logs/server.log`)
-    results = await runChecks({
-      baseUrl,
-      email: ADMIN_EMAIL,
-      password: ctx.password,
-      resource: resourcePath(routes, TABLE),
-      smoke: smokeRoutes(routes),
-      fetch,
-      sleep: delay,
-    })
+    const resource = resourcePath(routes, TABLE)
+    results.push(
+      ...(await runChecks({
+        baseUrl,
+        email: ADMIN_EMAIL,
+        password: ctx.password,
+        resource,
+        smoke: smokeRoutes(routes),
+        fetch,
+        sleep: delay,
+        teams: ctx.teams,
+      })),
+    )
+    if (ctx.teams) {
+      if (setup.every((step) => step.ok))
+        results.push(...(await runTeamChecks({ baseUrl, owners: TEAM_OWNERS, password: ctx.password, resource, fetch, sleep: delay })))
+      else results.push({ name: 'team isolation', method: '-', path: resource, status: 0, ok: false, detail: 'skipped: the team setup failed' })
+    }
   } finally {
     await server.stop()
     writeResult(ctx, 'check', { results, routes: routes.length })
