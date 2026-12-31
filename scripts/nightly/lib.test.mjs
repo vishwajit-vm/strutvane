@@ -603,9 +603,10 @@ describe('runTeamChecks', () => {
   test('in teams mode runChecks expects the team-less admin to be asked for a team, not CRUD', async () => {
     const results = await runChecks({ baseUrl: 'http://app.test', email: EMAIL, password: PASSWORD, resource: '/api/widgets', fetch: fakeTeamsApp().fetch, sleep: async () => {}, teams: true })
     const names = results.map((result) => result.name)
-    assert.ok(names.includes('admin without a team must pick one first'))
+    const refusal = "admin outside every team can't list team rows"
+    assert.ok(names.includes(refusal))
     assert.ok(!names.includes('create'))
-    assert.ok(results.find((r) => r.name === 'admin without a team must pick one first').ok)
+    assert.ok(results.find((r) => r.name === refusal).ok)
   })
 })
 
