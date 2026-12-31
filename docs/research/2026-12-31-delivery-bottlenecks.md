@@ -42,6 +42,9 @@ week).
 - Dependabot: the 41 open @types/node major PRs were closed (38 by its own ignore command or a close note; 3 sit in archived repos), and tooling#19 is being synced. Open Dependabot PRs: 124 → 79 the same evening.
 - Release runs still need macOS: auth 0.5.8's release run waited again for a macOS runner after the re-run. Releases are rarer than PRs, so this is acceptable for now; if it keeps blocking releases, the next step is a paid larger macOS runner or a self-hosted Mac (the lead's call).
 
+- **Regression, found and fixed the same evening:** tooling#18 added a nightly-report job with `issues: write` to ci.yml, and release.yml calls ci.yml with `contents: read` only. A called workflow's jobs may not ask for more than the caller grants, even skipped jobs, so every release run on the new workflow ended in `startup_failure` and nothing staged (first seen on auth, run 52989006385). tooling#20 (merged 928427d) grants `issues: write` to the ci call and adds a test that release.yml grants every write scope a ci.yml job declares; synced to 36 repos (`chore/sync-release-1231`). The next release runs started normally.
+- Decision #175 (the lead, 31 Dec): GitHub CI is the merge evidence in every repo. Applied the same evening: the 11 add-on 0.1.1 version PRs, charts#17, dashboards#22, ui#24, design-vivid#24 and skeleton#28 merged on green CI.
+
 ## 3. Still a bottleneck (next)
 
 | Bottleneck | Effect | Proposed fix | Who decides |
