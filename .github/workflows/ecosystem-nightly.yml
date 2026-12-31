@@ -1,18 +1,22 @@
 # The ecosystem nightly: production-readiness gate R6 (docs/19-production-readiness.md).
 #
-# Every night, for each database, a fresh app is built from PUBLIC npm only with the published
+# Every night, for each matrix entry (a database, plus a teams app and Node 26), a fresh app is built from PUBLIC npm only with the published
 # installer (`npx create-strutvane@latest`), every released add-on in the @strutvane scope is added
 # to it with `node strut add <id> --yes` in a seeded random order, and the app is migrated,
 # checked (`node strut doctor`), built, booted with the production start command and exercised over
 # HTTP: /up, sign-in through the API with a password generated for this run, the generated CRUD
-# API end to end, and every parameterless GET route of every add-on (no 5xx). Finally every
+# API end to end, and every parameterless GET route of every add-on (no 5xx). The teams entry
+# also creates two team owners with the app's own commands and checks that one team's rows can't
+# be listed, read or changed from the other team. Finally every
 # installer is run a second time and git must show no change (R6: "re-installing changes nothing").
 # The driver and its unit tests live in scripts/nightly/; the report of each run is the job
-# summary plus the `nightly-<db>-report` artifact (plan, versions, checks), and the logs are
+# summary plus the `nightly-<entry>-report` artifact (plan, versions, checks), and the logs are
 # uploaded when something fails.
 #
-# Scope today: Linux only (ubuntu-latest), Node 24 (the minimum the packages support). Windows and
-# macOS, Node 26, "each add-on alone in its own app" and Docker mode are not covered yet.
+# Matrix (docs/19 § R6 lists the same): SQLite on Node 24 and on Node 26; PostgreSQL; PostgreSQL
+# with teams (row-level security); MySQL 8.4; MariaDB 11 (the installer's mysql choice on a MariaDB
+# server). Linux only (ubuntu-latest). Windows and macOS, "each add-on alone in its own app" and
+# Docker mode are not covered yet.
 #
 # Nothing here uses a secret or talks to anything but the npm registry and the job's own services.
 # Actions are pinned to full commit SHAs, matching strutvane-tooling's pins (checked 2027-01-01).
@@ -53,17 +57,25 @@ env:
 
 jobs:
   ecosystem:
-    name: ecosystem (${{ matrix.db }})
+    name: ecosystem (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        db: [sqlite, postgres, mysql]
-    # Each database job starts only its own server: an empty image skips a service container. The
-    # images match the framework's real-server tests (mysql:8.4, postgres:18-alpine). The password
-    # below is a throwaway for a container that lives only inside this job and listens on the
-    # runner's localhost; it protects nothing and is not a secret.
+        # name: the job and artifact name; db: the driver's --db; node: the Node major; teams: a
+        # teams app with the team-isolation checks. Node 24 is the packages' minimum, 26 the target.
+        include:
+          - { name: sqlite, db: sqlite, node: 24, teams: false }
+          - { name: sqlite-node26, db: sqlite, node: 26, teams: false }
+          - { name: postgres, db: postgres, node: 24, teams: false }
+          - { name: postgres-teams, db: postgres, node: 24, teams: true }
+          - { name: mysql, db: mysql, node: 24, teams: false }
+          - { name: mariadb, db: mariadb, node: 24, teams: false }
+    # Each job starts only its own server: an empty image skips a service container. The images
+    # match the framework's and auth's real-server tests (mysql:8.4, mariadb:11, postgres:18-alpine).
+    # The password below is a throwaway for a container that lives only inside this job and listens
+    # on the runner's localhost; it protects nothing and is not a secret.
     services:
       postgres:
         image: ${{ matrix.db == 'postgres' && 'postgres:18-alpine' || '' }}
@@ -88,11 +100,25 @@ jobs:
         options: >-
           --health-cmd "mysqladmin ping -h 127.0.0.1 -unightly -pnightly-throwaway-ci-only"
           --health-interval 5s --health-timeout 5s --health-retries 30
+      # MariaDB 11 ships no mysql* client names; its image has its own health script.
+      mariadb:
+        image: ${{ matrix.db == 'mariadb' && 'mariadb:11' || '' }}
+        env:
+          MARIADB_ROOT_PASSWORD: nightly-throwaway-ci-only
+          MARIADB_USER: nightly
+          MARIADB_PASSWORD: nightly-throwaway-ci-only
+          MARIADB_DATABASE: nightly
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 30
     env:
       NIGHTLY_DB: ${{ matrix.db }}
+      NIGHTLY_TEAMS: ${{ matrix.teams && 'true' || 'false' }}
       NIGHTLY_INSTALLER: ${{ inputs.installer || 'latest' }}
       NIGHTLY_ALLOW_INCOMPATIBLE: ${{ inputs.allow-incompatible && 'true' || 'false' }}
-      NIGHTLY_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.db }}
+      NIGHTLY_SEED: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.name }}
       # Read by the installer for the own-server databases (secrets are never installer flags).
       STRUT_DB_PASSWORD: ${{ matrix.db != 'sqlite' && 'nightly-throwaway-ci-only' || '' }}
       # The installer's first commit and the re-install check need an identity; the runner has none.
@@ -108,10 +134,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node 24
+      - name: Set up Node ${{ matrix.node }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
 
       # Generated apps pin npm >= 11.19 (devEngines, onFail: error) for the .npmrc guards.
       - name: Use npm 11.19.0
@@ -186,7 +212,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nightly-${{ matrix.db }}-report
+          name: nightly-${{ matrix.name }}-report
           path: ${{ runner.temp }}/strutvane-nightly/report/
           if-no-files-found: warn
           retention-days: 30
@@ -197,7 +223,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nightly-${{ matrix.db }}-logs
+          name: nightly-${{ matrix.name }}-logs
           path: |
             ${{ runner.temp }}/strutvane-nightly/logs/
             ${{ runner.temp }}/strutvane-nightly/nightly-app/storage/logs/
@@ -226,7 +252,7 @@ jobs:
         run: |
           title="Ecosystem nightly failed"
           body="The ecosystem nightly (R6) failed: $RUN_URL
-          Each database job's summary lists what failed; its \`nightly-<db>-report\` and \`nightly-<db>-logs\`
+          Each job's summary lists what failed; its \`nightly-<entry>-report\` and \`nightly-<entry>-logs\`
           artifacts hold the plan, the installed versions, the checks and the command logs."
           number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then

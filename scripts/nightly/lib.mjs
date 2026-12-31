@@ -263,7 +263,18 @@ export const DATABASES = {
   sqlite: undefined,
   postgres: { host: '127.0.0.1', port: 5432, name: 'nightly', user: 'nightly' },
   mysql: { host: '127.0.0.1', port: 3306, name: 'nightly', user: 'nightly' },
+  mariadb: { host: '127.0.0.1', port: 3306, name: 'nightly', user: 'nightly' },
 }
+
+/**
+ * The installer's `--db` answer for each nightly database. MariaDB is not a separate choice in
+ * create-strutvane (its choices are mysql, postgres and sqlite, `src/question-registry.ts`): it is
+ * the `mysql` choice pointed at a MariaDB server. create-strutvane's `src/templates/env.ts` says
+ * setup writes `DB_CONNECTION=mariadb` when the server says it is MariaDB, but 0.5.8 wrote `mysql`
+ * on 2027-01-01 (the app still works: the mysql driver speaks to MariaDB). The create phase prints
+ * and records which one it wrote, so a change shows in the report.
+ */
+export const INSTALLER_DB = { sqlite: 'sqlite', postgres: 'postgres', mysql: 'mysql', mariadb: 'mysql' }
 
 /** An npm version or dist-tag for create-strutvane (`latest`, `0.5.7`, `next`). */
 const INSTALLER_SPEC = /^(?:latest|next|canary|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/
@@ -278,7 +289,7 @@ const INSTALLER_SPEC = /^(?:latest|next|canary|\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?
  * @example
  * createArgs({ db: 'sqlite', installer: 'latest', adminEmail: 'nightly@example.test' })
  */
-export function createArgs({ db, installer = 'latest', adminEmail, server }) {
+export function createArgs({ db, installer = 'latest', adminEmail, server, teams = false }) {
   if (!Object.hasOwn(DATABASES, db)) throw new Error(`Unknown database "${db}": use ${Object.keys(DATABASES).join(', ')}`)
   if (!INSTALLER_SPEC.test(installer)) throw new Error(`"${installer}" is not a create-strutvane version or tag`)
   const args = [
@@ -286,7 +297,7 @@ export function createArgs({ db, installer = 'latest', adminEmail, server }) {
     `create-strutvane@${installer}`,
     'nightly-app',
     '--db',
-    db,
+    INSTALLER_DB[db],
     '--no-docker',
     '--admin-email',
     adminEmail,
@@ -300,11 +311,80 @@ export function createArgs({ db, installer = 'latest', adminEmail, server }) {
     '--no-dev',
     '--yes',
   ]
+  // Teams: each team (tenant) sees only its own rows. `--tenant switcher` is the installer's
+  // default resolver, written out so a changed default can't silently change what is tested.
+  if (teams) args.push('--teams', '--tenant', 'switcher')
   const own = db === 'sqlite' ? undefined : { ...DATABASES[db], ...server }
   if (own !== undefined) {
     args.push('--db-host', own.host, '--db-port', String(own.port), '--db-name', own.name, '--db-user', own.user)
   }
   return args
+}
+
+/**
+ * Read `DB_CONNECTION` from a `.env` text (the last assignment wins, as in dotenv), or `undefined`.
+ * The MariaDB job uses it to report which driver setup picked for the server.
+ *
+ * @example
+ * envValue('APP_NAME=x\nDB_CONNECTION=mariadb\n', 'DB_CONNECTION') // 'mariadb'
+ */
+export function envValue(text, key) {
+  let value
+  for (const line of String(text).split(/\r?\n/)) {
+    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line)
+    if (match === null || match[1] !== key) continue
+    value = match[2].replace(/^(['"])(.*)\1$/, '$2')
+  }
+  return value
+}
+
+// ── Teams ──────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The `node strut` arguments that give the generated resource the framework's team policy. Without
+ * a policy file a generated resource serves platform admins only, and in a teams app the admin is
+ * in no team, so nobody could use it: `make:policy <Model> --template team` is the documented step
+ * (members list, view and create in their current team; owners also update and delete).
+ *
+ * @example
+ * teamPolicyArgs('widgets') // ['make:policy', 'Widget', '--template', 'team']
+ */
+export function teamPolicyArgs(table) {
+  if (!/^[a-z][a-z0-9]{0,40}s$/.test(table)) throw new Error(`"${table}" is not a simple plural table name`)
+  const singular = table.slice(0, -1)
+  return ['make:policy', `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`, '--template', 'team']
+}
+
+/**
+ * The two team owners of the teams job: ordinary accounts (no platform role), each owning one team.
+ * Two separate owners, not one admin with two teams: a platform admin could be let through by a
+ * rule that never applies to customers, and the point is that one customer can't read another's
+ * rows.
+ */
+export const TEAM_OWNERS = Object.freeze([
+  Object.freeze({ email: 'nightly-owner-a@example.test', team: 'Nightly A', slug: 'nightly-a' }),
+  Object.freeze({ email: 'nightly-owner-b@example.test', team: 'Nightly B', slug: 'nightly-b' }),
+])
+
+/**
+ * The `node strut` commands that create the team owners and their teams, before the app boots.
+ * Each owner's password comes from the environment variable `passwordEnv` (auth:user:create's
+ * `--password-env`), never from a flag: flags end up in logs.
+ *
+ * @example
+ * teamSetupCommands(TEAM_OWNERS, 'NIGHTLY_ADMIN_PASSWORD')[0]
+ * // ['auth:user:create', '--email', 'nightly-owner-a@example.test', '--name', 'Owner Nightly A', '--verified', '--password-env', 'NIGHTLY_ADMIN_PASSWORD']
+ */
+export function teamSetupCommands(owners, passwordEnv) {
+  if (!/^[A-Z][A-Z0-9_]{0,63}$/.test(passwordEnv)) throw new Error(`"${passwordEnv}" is not an environment variable name`)
+  const commands = []
+  for (const owner of owners) {
+    if (!/^[a-z0-9.-]+@[a-z0-9.-]+$/.test(owner.email) || !/^[a-z0-9-]{1,40}$/.test(owner.slug) || !/^[A-Za-z0-9 ]{1,40}$/.test(owner.team))
+      throw new Error(`Refusing team owner ${JSON.stringify(owner)}: unexpected characters`)
+    commands.push(['auth:user:create', '--email', owner.email, '--name', `Owner ${owner.team}`, '--verified', '--password-env', passwordEnv])
+  }
+  for (const owner of owners) commands.push(['tenant:create', '--name', owner.team, '--slug', owner.slug, '--owner', owner.email])
+  return commands
 }
 
 // ── Generated resource ─────────────────────────────────────────────────────────────────────────
@@ -469,6 +549,44 @@ export function createClient({ baseUrl, fetch, sleep, timeoutMs = 15_000 }) {
 }
 
 /**
+ * One check: send a request with `client`, compare the status (and optionally the body) and push a
+ * result onto `results`. Returns the JSON body when the check passed, else `undefined`.
+ */
+function checker(results) {
+  return async function check(client, name, method, path, expected, options = {}, verify) {
+    let status = 0
+    let detail = ''
+    let json
+    try {
+      ;({ status, json } = await client.send(method, path, options))
+      if (!expected(status)) detail = `unexpected status ${status}${problemNote(json)}`
+      else if (verify !== undefined) detail = verify(json) ?? ''
+    } catch (error) {
+      detail = error instanceof Error ? error.message : String(error)
+    }
+    results.push({ name, method, path, status, ok: detail === '', detail })
+    return detail === '' ? json : undefined
+  }
+}
+
+/**
+ * The stable `code` (and short `detail`) of an RFC 9457 problem answer, for a failed check's
+ * report: ` (forbidden: You don't have permission to do this.)`, or '' for any other body. Only
+ * these two fields are kept: they come from message catalogs, never from request data.
+ */
+export function problemNote(json) {
+  const code = typeof json?.code === 'string' && /^[a-z0-9_.-]{1,64}$/.test(json.code) ? json.code : undefined
+  if (code === undefined) return ''
+  const detail = typeof json.detail === 'string' ? `: ${json.detail.replaceAll(/\s+/g, ' ').slice(0, 160)}` : ''
+  return ` (${code}${detail})`
+}
+
+const is =
+  (...codes) =>
+  (status) =>
+    codes.includes(status)
+
+/**
  * Run the night's HTTP checks against a booted app and return one result per check. Never throws
  * for an HTTP answer: a wrong status is a failed result, so the report lists every problem at once.
  *
@@ -479,27 +597,17 @@ export function createClient({ baseUrl, fetch, sleep, timeoutMs = 15_000 }) {
  * 3. The admin signs in through the API with the password the job generated, and `/api/auth/user`
  *    shows the admin role.
  * 4. The generated CRUD API works end to end: list (seeded rows), CSRF refusal, create, show,
- *    update, delete, and 404 afterwards.
+ *    update, delete, and 404 afterwards. In a teams app (`teams: true`) the admin belongs to no
+ *    team, so instead the list must refuse with 403 (`tenant_required` or `forbidden`: fail
+ *    closed); the CRUD run is then done by team owners in {@link runTeamChecks}.
  * 5. Every GET route without parameters (framework, auth and every add-on) answers below 500.
  */
-export async function runChecks({ baseUrl, email, password, resource, smoke = [], fetch, sleep }) {
+export async function runChecks({ baseUrl, email, password, resource, smoke = [], fetch, sleep, teams = false }) {
   const client = createClient({ baseUrl, fetch, sleep })
   const results = []
-  async function check(name, method, path, expected, options = {}, verify) {
-    let status = 0
-    let detail = ''
-    let json
-    try {
-      ;({ status, json } = await client.send(method, path, options))
-      if (!expected(status)) detail = `unexpected status ${status}`
-      else if (verify !== undefined) detail = verify(json) ?? ''
-    } catch (error) {
-      detail = error instanceof Error ? error.message : String(error)
-    }
-    results.push({ name, method, path, status, ok: detail === '', detail })
-    return detail === '' ? json : undefined
-  }
-  const is = (...codes) => (status) => codes.includes(status)
+  const send = checker(results)
+  const check = (...args) => send(client, ...args)
+  check.skip = (name, path, why) => results.push({ name, method: '-', path, status: 0, ok: false, detail: `skipped: ${why}` })
 
   await check('liveness', 'GET', '/up', is(200), { session: false })
   await check('api health', 'GET', '/api/health', is(200), { session: false }, (json) =>
@@ -518,6 +626,22 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
         ? undefined
         : 'the admin role is missing',
   )
+  if (teams) {
+    // 403 either way, never rows: tenant_required (no team chosen) or forbidden (the team policy's
+    // viewAny refuses a caller outside every team), depending on which layer answers first.
+    await check("admin outside every team can't list team rows", 'GET', resource, is(403), {}, (json) =>
+      json?.code === 'tenant_required' || json?.code === 'forbidden' ? undefined : `code is ${json?.code}, not tenant_required or forbidden`,
+    )
+  } else await crud(check, resource)
+  const below500 = (status) => status > 0 && status < 500
+  for (const path of smoke) {
+    await check(`smoke ${path}`, 'GET', path, below500, { readBody: false })
+  }
+  return results
+}
+
+/** The generated resource end to end, as whoever `check` is signed in as (see {@link runChecks}). */
+async function crud(check, resource) {
   await check('resource list (seeded rows)', 'GET', resource, is(200), {}, (json) =>
     Array.isArray(json?.data) && json.data.length > 0 ? undefined : 'no rows (the seeder did not run?)',
   )
@@ -527,7 +651,7 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
   )
   const id = created?.data?.id
   if (id === undefined) {
-    results.push({ name: 'show / update / delete', method: '-', path: resource, status: 0, ok: false, detail: 'skipped: create failed' })
+    check.skip('show / update / delete', resource, 'create failed')
   } else {
     const item = `${resource}/${encodeURIComponent(String(id))}`
     await check('show', 'GET', item, is(200), {}, (json) => (json?.data?.title === 'nightly' ? undefined : 'title differs'))
@@ -537,11 +661,91 @@ export async function runChecks({ baseUrl, email, password, resource, smoke = []
     await check('delete', 'DELETE', item, is(200, 204), { csrf: true })
     await check('deleted row is gone', 'GET', item, is(404))
   }
-  const below500 = (status) => status > 0 && status < 500
-  for (const path of smoke) {
-    await check(`smoke ${path}`, 'GET', path, below500, { readBody: false })
+}
+
+/** The rows of a list answer (`{ data: [...] }`), or `undefined` when it has another shape. */
+const rowsOf = (json) => (Array.isArray(json?.data) ? json.data : undefined)
+
+/**
+ * The team-isolation checks of the teams job, against a booted teams app whose owners and teams
+ * {@link teamSetupCommands} created. Never throws for an HTTP answer (like {@link runChecks}).
+ *
+ * 1. Owner A signs in, finds team A in `/api/auth/teams`, switches to it and creates a row in the
+ *    generated resource; the list shows it.
+ * 2. Owner B signs in and switches to team B: the list does not show team A's row, and reading or
+ *    changing it by id is refused (404, or 403).
+ * 3. Owner A still reads the row, unchanged (B's refused write did not land), updates it, deletes
+ *    it, and it is gone.
+ */
+export async function runTeamChecks({ baseUrl, owners, password, resource, fetch, sleep }) {
+  const results = []
+  const send = checker(results)
+  const [ownerA, ownerB] = owners
+  const signIn = async (owner) => {
+    const client = createClient({ baseUrl, fetch, sleep })
+    const label = `team owner ${owner.slug}`
+    await send(client, `${label} signs in`, 'POST', '/api/auth/sign-in', is(200), { body: { email: owner.email, password } })
+    const teams = await send(client, `${label} lists its teams`, 'GET', '/api/auth/teams', is(200), {}, (json) =>
+      teamList(json).some((team) => team?.slug === owner.slug) ? undefined : `team ${owner.slug} is not in the list`,
+    )
+    const team = teamList(teams).find((candidate) => candidate?.slug === owner.slug)
+    if (team === undefined) return undefined
+    const switched = await send(
+      client,
+      `${label} switches to its team`,
+      'POST',
+      `/api/auth/teams/${encodeURIComponent(String(team.id))}/switch`,
+      is(200),
+      { csrf: true },
+    )
+    return switched === undefined ? undefined : client
   }
+  const skipped = (name, why) => results.push({ name, method: '-', path: resource, status: 0, ok: false, detail: `skipped: ${why}` })
+
+  const a = await signIn(ownerA)
+  if (a === undefined) {
+    skipped('team isolation', `owner ${ownerA.slug} could not sign in and switch to its team`)
+    return results
+  }
+  const created = await send(a, 'team A creates a row', 'POST', resource, is(201), { body: { title: 'team A only' }, csrf: true }, (json) =>
+    json?.data?.id === undefined ? 'no id in the answer' : undefined,
+  )
+  const id = created?.data?.id
+  if (id === undefined) {
+    skipped('team isolation', 'team A could not create a row')
+    return results
+  }
+  const item = `${resource}/${encodeURIComponent(String(id))}`
+  const listed = (json) => rowsOf(json)?.some((row) => String(row?.id) === String(id))
+  await send(a, 'team A lists its row', 'GET', resource, is(200), {}, (json) => (listed(json) ? undefined : "team A's row is not in its own list"))
+
+  const b = await signIn(ownerB)
+  if (b === undefined) {
+    skipped('team isolation', `owner ${ownerB.slug} could not sign in and switch to its team`)
+    return results
+  }
+  await send(b, "team B's list hides team A's row", 'GET', resource, is(200), {}, (json) =>
+    rowsOf(json) === undefined ? 'the list has no data array' : listed(json) ? "team B sees team A's row" : undefined,
+  )
+  await send(b, "team B can't read team A's row", 'GET', item, is(403, 404))
+  await send(b, "team B can't change team A's row", 'PATCH', item, is(403, 404), { body: { title: 'changed by team B' }, csrf: true })
+  await send(a, "team A's row is unchanged", 'GET', item, is(200), {}, (json) =>
+    json?.data?.title === 'team A only' ? undefined : 'the title changed',
+  )
+  await send(a, 'team A updates its row', 'PATCH', item, is(200), { body: { title: 'team A renamed' }, csrf: true }, (json) =>
+    json?.data?.title === 'team A renamed' ? undefined : 'title not updated',
+  )
+  await send(a, 'team A deletes its row', 'DELETE', item, is(200, 204), { csrf: true })
+  await send(a, "team A's deleted row is gone", 'GET', item, is(404))
   return results
+}
+
+/** The teams in a `/api/auth/teams` answer (a list, or `{ data: [...] }` / `{ teams: [...] }`). */
+function teamList(json) {
+  if (Array.isArray(json)) return json
+  if (Array.isArray(json?.data)) return json.data
+  if (Array.isArray(json?.teams)) return json.teams
+  return []
 }
 
 // ── Report ─────────────────────────────────────────────────────────────────────────────────────
