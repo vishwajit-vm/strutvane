@@ -395,7 +395,7 @@ describe('runChecks', () => {
       { password: 'not-the-password' },
     )
     const failed = Object.fromEntries(results.filter((r) => !r.ok).map((r) => [r.name, r.detail]))
-    assert.equal(failed['admin signs in'], 'unexpected status 401')
+    assert.equal(failed['admin signs in'], 'unexpected status 401 (invalid_credentials)')
     assert.equal(failed['smoke /health.json'], 'unexpected status 500')
     assert.match(failed['api health'], /status":"ok/)
     assert.equal(failed['show / update / delete'], 'skipped: create failed')

@@ -556,7 +556,7 @@ function checker(results) {
     let json
     try {
       ;({ status, json } = await client.send(method, path, options))
-      if (!expected(status)) detail = `unexpected status ${status}`
+      if (!expected(status)) detail = `unexpected status ${status}${problemNote(json)}`
       else if (verify !== undefined) detail = verify(json) ?? ''
     } catch (error) {
       detail = error instanceof Error ? error.message : String(error)
@@ -564,6 +564,18 @@ function checker(results) {
     results.push({ name, method, path, status, ok: detail === '', detail })
     return detail === '' ? json : undefined
   }
+}
+
+/**
+ * The stable `code` (and short `detail`) of an RFC 9457 problem answer, for a failed check's
+ * report: ` (forbidden: You don't have permission to do this.)`, or '' for any other body. Only
+ * these two fields are kept: they come from message catalogs, never from request data.
+ */
+export function problemNote(json) {
+  const code = typeof json?.code === 'string' && /^[a-z0-9_.-]{1,64}$/.test(json.code) ? json.code : undefined
+  if (code === undefined) return ''
+  const detail = typeof json.detail === 'string' ? `: ${json.detail.replaceAll(/\s+/g, ' ').slice(0, 160)}` : ''
+  return ` (${code}${detail})`
 }
 
 const is =
