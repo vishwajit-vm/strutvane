@@ -1,6 +1,6 @@
 # RFC-0027: New public surface in framework 0.5.5, 0.5.6 and 0.5.7 (migration errors, `ResourceCatalog`, generated-resource access, teams generators, the https rule, browser 404s)
 
-- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #157). A retroactive record: everything in §1–§9 has shipped (§10 Q6). **Amendment 1** (2026-12-29, decision #173) records the 0.6 surface of §10 Q2, Q3, Q4 and Q6
+- **Status:** Accepted (2026-12-28, delegated by the project lead; decision #157). A retroactive record: everything in §1–§9 has shipped (§10 Q6). **Amendment 1** (2026-12-29, decision #173) records the 0.6 surface of §10 Q2, Q3, Q4 and Q6. **Amendment 2** (2027-01-01, decision #176) records the additive `ResourceDescription.global` mark
 - **Created:** 2026-12-20
 - **Revised:** 2026-12-20, after the review on [hub#64](https://github.com/vishwajit-vm/strutvane/pull/64): rewritten against the published code
 - **Affects:** `@strutvane/framework` (contracts, core tokens, migrations, schema builder, ORM model options, console generators and reports, the generated CRUD resource's access, related checks, the HTTP error renderer, start checks), `@strutvane/auth` 0.5.4 (consumer of the new token, §3.3.3), the skeleton (`.env.example`, §5), create-strutvane (the installer half of B-14, not changed here)
@@ -114,6 +114,7 @@ export interface ResourceDescription {
   readonly columns: readonly ResourceColumn[]
   readonly tenantColumn?: string    // absent = platform-wide data
   readonly ownerColumn?: string     // inferred: 'owner_id', else 'user_id', referencing users
+  readonly global?: true            // Amendment 2: marked { global: true }, no tenantColumn
 }
 
 export interface ResourceCatalog {
@@ -128,6 +129,7 @@ Rules (normative, from the contract's TSDoc and the shipped implementation):
 - **`undefined`** for a type with no table, an internal table (framework and identity tables), and a type **two tables share** (§3.3.2).
 - **Columns** are described only for `text` (string, text, slug, enum), `uuid`, `integer` (id, integer, bigInteger, foreignId), `float` (double) and `boolean` columns. Dates, decimals and JSON are never described, so a rule can't compare them. This does **not** make memory and SQL agree on every comparison (text under MySQL/MariaDB's default case-insensitive collations does not); what holds is the narrow-only guarantee of §8.
 - **Owner column** is inferred, not declared: `owner_id`, else `user_id`, when it references `users` (the same columns the generated API fills from the signed-in user). `node strut permissions` prints it (§3.7.5) so a developer can check it before opting in.
+- **Global** *(Amendment 2, after 0.6.0)*: `global: true` only for a table created or marked `{ global: true }` that has no described `tenantColumn`; see §B1.
 
 ### 3.2 Token `ResourceCatalogToken` (`@strutvane/framework/core`, 0.5.6)
 
@@ -590,9 +592,47 @@ Each PR body listed decisions for review. Each adopts the PR's choice unless it 
 - **The public-API check** backs review. It doesn't replace it, and its limits are listed in §A4.
 - No new information reaches API clients: every code in §A5 is CLI or boot only.
 
+## Amendment 2 (2027-01-01): `ResourceDescription.global`
+
+- **Status:** Accepted (2027-01-01, by the coordinator on the project lead's delegation of 28 Dec; decision #176), the way decision #173 accepted Amendment 1. This amendment is additive only: one optional member of a value the framework produces.
+- **Implementation:** [framework#171](https://github.com/vishwajit-vm/strutvane-framework/pull/171) (fixes [framework#170](https://github.com/vishwajit-vm/strutvane-framework/issues/170)). Consumer: [strutvane-auth#56](https://github.com/vishwajit-vm/strutvane-auth/pull/56) (for [strutvane-auth#51](https://github.com/vishwajit-vm/strutvane-auth/issues/51)). Target: the first framework release after 0.6.0 that carries framework#171. The PR text says 0.6.1, but its changeset is `minor`, so the release that ships it records the number. By §6's rule this amendment merges before that version PR.
+- **Read against:** the PR head `5510452`, not yet merged. If the PR changes before it merges, it must still match this section, or this section is amended again.
+- **Why:** in a teams app with `generatedResources: 'role-map'`, a team role got 403 on `{ global: true }` tables (categories, countries). Before this mark, a provider could only see "no `tenantColumn`", which §3.1 tells it to read as platform-wide. So it could not tell data every team may read on purpose (§A3.2) from a table that only lacks a tenant column. The framework already knew which tables are global. `describe()` now says so.
+
+### B1. Contract and rule (amends §3.1)
+
+```ts
+export interface ResourceDescription {
+  // … §3.1 unchanged …
+  readonly global?: true
+}
+```
+
+- **Rule (normative):** the framework's catalog (`createResourceCatalog().describe()` and `describeTable()`) sets `global: true` only for a table created or marked `{ global: true }` (`schema.create`, or `schema.table` per §A3.1) that has **no** described `tenantColumn`. It never appears next to `tenantColumn`. The schema refuses that pair, and a snapshot that holds it anyway is described as team data, the narrower reading. Every other resource is described exactly as before, without the member. The mark is read whether teams are on or off, and descriptions stay frozen.
+- **Meaning for providers:** `global: true` marks shared data that every team may read by design. A provider *may* let tenant roles read such a resource. It must keep treating a resource with neither `tenantColumn` nor `global` as platform-wide (fail closed). The mark never widens writes by itself. `@strutvane/auth` (strutvane-auth#56) lets a tenant role's `viewAny` / `view` wildcards reach a global resource, and nothing more: writes, `scope: 'any'` roles, unmarked tables and `wildcardExclude` stay closed.
+
+### B2. Compatibility
+
+- **Additive.** The new member is optional, on a value the framework produces. Every existing provider and every replacement catalog (§8 "Replaceable binding") still type-checks, and a provider that ignores the member behaves exactly as before.
+- **Public-API check (§A4):** the check lists names and kinds only, so a new interface member doesn't change `public-api.json`. This section and the framework PR template's "contract" checkbox are the record.
+- **Mixed versions:** auth releases that don't read `global` keep answering 403 for tenant roles on global tables (narrower, never wider). An auth that reads it, running on a framework that never sets it, sees no change.
+
+### B3. Security considerations
+
+- **Reads only, and only through the provider.** The mark grants nothing itself. Global tables are already readable by every team at the data layer (no tenant scope, §A3, ADR-0007), and stay listed by `permissions` and `doctor` (§A3.2). Access still goes through `PermissionProvider`.
+- **A replacement catalog** that sets `global` wrongly can widen reads only as far as the bound provider allows for global resources (auth: reads only). That is the same trust as binding `PermissionProvider` itself.
+- **Fail closed:** the mark is absent wherever the framework can't prove both conditions, including a snapshot that also holds a tenant column.
+
+### B4. Not changed
+
+- The framework's `roleMapPolicy`: it puts every ability and the list scope to the bound provider, which reads the catalog itself through `ResourceCatalogToken`. Copying the read-only rule into the policy would put one decision in two places that could drift. The policy's own table-level rule ("not described → admins only") is untouched.
+- The record aliases (§3.1): a global table has no tenant column, so `recordFor()` passes no `tenantId` alias.
+- `node strut permissions --json`, the codes of §4.1 and §A5, docs/17 (no new connection: the catalog is already read through `ResourceCatalogToken`), and RFC-0001 (`ResourceCatalog` isn't in its table).
+
 ## Changelog
 
 - 2026-12-20: created (Draft), against framework 0.5.5 and the open framework#57.
 - 2026-12-20: revised after the review on hub#64. Read against the published framework 0.5.7 and auth 0.5.4: the 0.5.6 default-access change is recorded as the shipped opt-in (`generatedResources`, `invalid_generated_resources`); the B-01 refusal as shipped (pending migrations only); same-type tables as shipped (neither described); auth's option (a) as decided; the 0.5.7 surface added (§3.7); an exit code per code, with docs/09 §1.4 corrected; the `database_permission_denied` hint as shipped (never `CREATE` for the runtime role); the ADR-0008 claim narrowed to what holds; the HTML 404 recorded as an RFC-0003 amendment (§4.2); the framework's reads of `config/auth.ts` listed in docs/17 and flagged (§10 Q2). Renamed from `0027-framework-0.5.5-0.5.6-surface.md`.
 - 2026-12-28: **accepted** on the project lead's delegation (decision #157) after an architecture review. §10 answered; the `config/auth.ts` read recorded as a time-boxed exception that moves in 0.6 (framework#84); the second list renderer recorded as an ADR-0008 exception gated by framework#85; why `migration_error` exits 3; `OPTIONS` with CORS on; the `migrate:fresh` case in §9; follow-ups linked (framework#62 done, skeleton `.env.example` done, framework#84–#86); docs/09 and RFC-0003 updated.
 - 2026-12-29: **Amendment 1** accepted on the project lead's delegation (decision #173) after an architecture review: the 0.6 surface of framework#112 and framework#113. `generatedResources` in `config/api.ts` with a deprecated `config/auth.ts` fallback until 0.7; `GeneratedResourcesToken`/`GeneratedResourcesAccess` public in `/core`; optional `PermissionProvider.roleNames()`; `invalid_model_options` for unknown keys; `ambiguous_resource_type`; `schema.table(…, { global: true })` with `AlterTableOptions`; `globalTables` and the `global-tables` doctor check; the public-API snapshot check. The fourteen decisions the two PRs asked to confirm are resolved in §A6. The review's findings are folded in: three merge conditions (§A1.1, §A1.2, §A2.2), the RFC-0001 table, the `OrmUsageError` exit path, the follow-up issues framework#116, strutvane-auth#50 and strutvane-skeleton#25, and existing rows of a newly global table (§A8). docs/17 §2–§3 and docs/09 updated.
+- 2027-01-01: **Amendment 2** accepted on the project lead's delegation (decision #176): `ResourceDescription.global?: true`, set by the framework's catalog only for `{ global: true }` tables without a described tenant column ([framework#171](https://github.com/vishwajit-vm/strutvane-framework/pull/171), framework#170). Additive; providers that ignore it are unchanged; auth reads it for read wildcards only (strutvane-auth#56). §3.1 notes the member.
