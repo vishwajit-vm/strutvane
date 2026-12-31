@@ -8,18 +8,24 @@ import {
   classifyPackage,
   CookieJar,
   createArgs,
+  envValue,
+  INSTALLER_DB,
   installedVersions,
   parseCliJson,
   parseSearch,
   planAddOns,
+  problemNote,
   redactor,
   renderSummary,
   resourcePath,
   runChecks,
+  runTeamChecks,
   satisfies,
   seedFrom,
   shuffled,
   smokeRoutes,
+  TEAM_OWNERS,
+  teamSetupCommands,
   verdictProblems,
 } from './lib.mjs'
 
@@ -189,6 +195,19 @@ describe('command lines', () => {
     assert.equal(my[1], 'create-strutvane@0.5.7')
     assert.equal(my[my.indexOf('--db-port') + 1], '3307')
   })
+  test('createArgs for MariaDB is the installer\'s mysql choice on the job\'s MariaDB service', () => {
+    const maria = createArgs({ db: 'mariadb', adminEmail: 'a@example.test' })
+    assert.deepEqual(maria.slice(maria.indexOf('--db'), maria.indexOf('--db') + 2), ['--db', 'mysql'])
+    assert.equal(maria[maria.indexOf('--db-port') + 1], '3306')
+    assert.deepEqual(Object.keys(INSTALLER_DB).sort(), ['mariadb', 'mysql', 'postgres', 'sqlite'])
+    assert.ok(Object.values(INSTALLER_DB).every((value) => ['mysql', 'postgres', 'sqlite'].includes(value)), 'only real installer choices')
+  })
+  test('createArgs with teams adds --teams and the switcher resolver; without, no teams flag at all', () => {
+    const teams = createArgs({ db: 'postgres', adminEmail: 'a@example.test', teams: true })
+    assert.deepEqual(teams.slice(teams.indexOf('--teams'), teams.indexOf('--teams') + 3), ['--teams', '--tenant', 'switcher'])
+    const plain = createArgs({ db: 'postgres', adminEmail: 'a@example.test' })
+    assert.ok(!plain.includes('--teams') && !plain.includes('--tenant'))
+  })
   test('createArgs refuses an unknown database or a suspicious installer spec', () => {
     assert.throws(() => createArgs({ db: 'oracle', adminEmail: 'a@example.test' }), /Unknown database/)
     assert.throws(() => createArgs({ db: 'sqlite', installer: 'file:../x', adminEmail: 'a@example.test' }), /not a create-strutvane version/)
@@ -203,6 +222,26 @@ describe('command lines', () => {
     assert.throws(() => config(['deploy'], {}), /Name a phase/)
     assert.throws(() => config(['plan', '--db', 'oracle'], {}), /--db must be/)
     assert.throws(() => config(['plan', '--dbb', 'x'], {}))
+  })
+  test('config reads mariadb and teams from flags or the environment', () => {
+    assert.equal(config(['create', '--db', 'mariadb'], {}).db, 'mariadb')
+    assert.equal(config(['check'], {}).teams, false)
+    assert.equal(config(['check', '--teams'], {}).teams, true)
+    assert.equal(config(['check'], { NIGHTLY_TEAMS: 'true' }).teams, true)
+    assert.equal(config(['check'], { NIGHTLY_TEAMS: 'yes' }).teams, false)
+  })
+  test('envValue reads one key from a .env text: last assignment wins, quotes and export removed', () => {
+    assert.equal(envValue('APP_NAME=x\nDB_CONNECTION=mysql\nDB_CONNECTION="mariadb"\n', 'DB_CONNECTION'), 'mariadb')
+    assert.equal(envValue('export DB_CONNECTION=pgsql\r\n', 'DB_CONNECTION'), 'pgsql')
+    assert.equal(envValue('# DB_CONNECTION=mysql\nXDB_CONNECTION=y', 'DB_CONNECTION'), undefined)
+  })
+  test('teamSetupCommands: two accounts, password from the environment only, then one team each', () => {
+    const commands = teamSetupCommands(TEAM_OWNERS, 'NIGHTLY_ADMIN_PASSWORD')
+    assert.deepEqual(commands.map((args) => args[0]), ['auth:user:create', 'auth:user:create', 'tenant:create', 'tenant:create'])
+    assert.ok(commands.slice(0, 2).every((args) => args.includes('--verified') && args[args.indexOf('--password-env') + 1] === 'NIGHTLY_ADMIN_PASSWORD'))
+    assert.deepEqual(commands[2], ['tenant:create', '--name', 'Nightly A', '--slug', 'nightly-a', '--owner', 'nightly-owner-a@example.test'])
+    assert.throws(() => teamSetupCommands(TEAM_OWNERS, 'lower; rm'), /not an environment variable name/)
+    assert.throws(() => teamSetupCommands([{ email: 'a@b.test', team: 'X', slug: '--force x' }], 'P'), /unexpected characters/)
   })
 })
 
@@ -256,6 +295,16 @@ describe('output parsing', () => {
   test('redactor hides every secret, and ignores empty or tiny values', () => {
     const redact = redactor(['s3cret-value', '', undefined, 'ab'])
     assert.equal(redact('pw=s3cret-value and s3cret-value; ab'), 'pw=*** and ***; ab')
+  })
+})
+
+describe('problemNote', () => {
+  test('keeps only a catalog code and a short detail from a problem answer', () => {
+    assert.equal(problemNote({ code: 'tenant_required', detail: 'Select a workspace  (tenant)\nfirst.' }), ' (tenant_required: Select a workspace (tenant) first.)')
+    assert.equal(problemNote({ code: 'forbidden' }), ' (forbidden)')
+    assert.equal(problemNote({ code: 'Not A Code', detail: 'x' }), '')
+    assert.equal(problemNote(undefined), '')
+    assert.equal(problemNote({ code: 'x'.repeat(65) }), '')
   })
 })
 
@@ -424,6 +473,134 @@ describe('runChecks', () => {
     )
     assert.equal(results[0].ok, true)
     assert.deepEqual(waits, [3000, 3000])
+  })
+})
+
+// ── runChecks / runTeamChecks against a fake teams app ─────────────────────────────────────────
+
+/**
+ * A fake teams app: the behaviour the real one showed on 2027-01-01 (create-strutvane 0.5.8, framework
+ * 0.5.9): a platform admin with no team gets 403 tenant_required on the resource; owners switch to their
+ * team; rows are scoped by the current team and another team's row answers 404. `leak` turns the scope off.
+ */
+function fakeTeamsApp({ leak = false } = {}) {
+  const owners = new Map([
+    ['nightly-owner-a@example.test', { team: 'ta', slug: 'nightly-a' }],
+    ['nightly-owner-b@example.test', { team: 'tb', slug: 'nightly-b' }],
+  ])
+  const sessions = new Map()
+  const rows = new Map()
+  let nextId = 1
+  const requests = []
+  const fetch = async (url, init = {}) => {
+    const { pathname } = new URL(url)
+    const method = init.method ?? 'GET'
+    const headers = init.headers ?? {}
+    requests.push({ method, pathname, headers })
+    const sid = /session=(\w+)/.exec(String(headers.cookie ?? ''))?.[1]
+    const session = sid === undefined ? undefined : sessions.get(sid)
+    if (method !== 'GET' && headers['x-xsrf-token'] !== 'tok' && pathname !== '/api/auth/sign-in') return json(419, { code: 'csrf_token_mismatch' })
+    if (pathname === '/api/auth/sign-in') {
+      const body = JSON.parse(String(init.body))
+      if (body.password !== PASSWORD || !(owners.has(body.email) || body.email === EMAIL)) return json(401, { code: 'invalid_credentials' })
+      const id = `s${sessions.size + 1}`
+      sessions.set(id, { email: body.email, team: null })
+      return json(200, {}, [`session=${id}; Path=/`, 'XSRF-TOKEN=tok; Path=/'])
+    }
+    if (session === undefined) return json(401, { code: 'unauthenticated' })
+    if (pathname === '/api/auth/user') return json(200, { user: { email: session.email }, roles: session.email === EMAIL ? ['admin'] : [] })
+    if (pathname === '/api/auth/teams') {
+      const own = owners.get(session.email)
+      return json(200, own === undefined ? [] : [{ id: own.team, slug: own.slug, role: 'owner' }])
+    }
+    const switching = /^\/api\/auth\/teams\/(\w+)\/switch$/.exec(pathname)
+    if (switching !== null) {
+      if (owners.get(session.email)?.team !== switching[1]) return json(403, { code: 'forbidden' })
+      session.team = switching[1]
+      return json(200, { id: switching[1] })
+    }
+    if (session.team === null && pathname.startsWith('/api/widgets')) return json(403, { code: 'tenant_required', detail: 'Select a workspace (tenant) before doing this.' })
+    const visible = (row) => leak || row.team === session.team
+    if (pathname === '/api/widgets') {
+      if (method === 'GET') return json(200, { data: [...rows.values()].filter(visible) })
+      const row = { id: nextId++, title: JSON.parse(String(init.body)).title, team: session.team }
+      rows.set(row.id, row)
+      return json(201, { data: row })
+    }
+    const item = /^\/api\/widgets\/(\d+)$/.exec(pathname)
+    if (item !== null) {
+      const row = rows.get(Number(item[1]))
+      if (row === undefined || !visible(row)) return json(404, { code: 'not_found' })
+      if (method === 'GET') return json(200, { data: row })
+      if (method === 'PATCH') {
+        Object.assign(row, JSON.parse(String(init.body)))
+        return json(200, { data: row })
+      }
+      if (method === 'DELETE') {
+        rows.delete(row.id)
+        return new Response(null, { status: 204 })
+      }
+    }
+    return json(404, {})
+  }
+  return { fetch, requests }
+}
+
+const teamChecks = (app) =>
+  runTeamChecks({ baseUrl: 'http://app.test', owners: TEAM_OWNERS, password: PASSWORD, resource: '/api/widgets', fetch: app.fetch, sleep: async () => {} })
+
+describe('runTeamChecks', () => {
+  test('an isolated teams app passes every check, in order', async () => {
+    const results = await teamChecks(fakeTeamsApp())
+    assert.deepEqual(results.filter((result) => !result.ok), [])
+    assert.deepEqual(results.map((result) => result.name), [
+      'team owner nightly-a signs in',
+      'team owner nightly-a lists its teams',
+      'team owner nightly-a switches to its team',
+      'team A creates a row',
+      'team A lists its row',
+      'team owner nightly-b signs in',
+      'team owner nightly-b lists its teams',
+      'team owner nightly-b switches to its team',
+      "team B's list hides team A's row",
+      "team B can't read team A's row",
+      "team B can't change team A's row",
+      "team A's row is unchanged",
+      'team A updates its row',
+      'team A deletes its row',
+      "team A's deleted row is gone",
+    ])
+  })
+  test('a leak between teams fails the list, read and write checks', async () => {
+    const failed = (await teamChecks(fakeTeamsApp({ leak: true }))).filter((result) => !result.ok).map((result) => result.name)
+    assert.deepEqual(failed, ["team B's list hides team A's row", "team B can't read team A's row", "team B can't change team A's row", "team A's row is unchanged"])
+  })
+  test('the two owners use separate sessions, and writes carry the CSRF token', async () => {
+    const app = fakeTeamsApp()
+    await teamChecks(app)
+    const cookies = new Set(app.requests.filter((r) => r.pathname === '/api/widgets').map((r) => r.headers.cookie))
+    assert.ok(cookies.size >= 2, 'owner B never reuses owner A\'s session')
+    assert.ok(app.requests.filter((r) => r.method !== 'GET').every((r) => r.pathname === '/api/auth/sign-in' || r.headers['x-xsrf-token'] === 'tok'))
+  })
+  test('an owner who cannot switch to its team stops the run with one skipped result', async () => {
+    const app = fakeTeamsApp()
+    const results = await runTeamChecks({
+      baseUrl: 'http://app.test',
+      owners: [{ ...TEAM_OWNERS[0], slug: 'missing' }, TEAM_OWNERS[1]],
+      password: PASSWORD,
+      resource: '/api/widgets',
+      fetch: app.fetch,
+      sleep: async () => {},
+    })
+    assert.equal(results.at(-1).detail, 'skipped: owner missing could not sign in and switch to its team')
+    assert.match(results.find((r) => r.name.endsWith('lists its teams')).detail, /team missing is not in the list/)
+  })
+  test('in teams mode runChecks expects the team-less admin to be asked for a team, not CRUD', async () => {
+    const results = await runChecks({ baseUrl: 'http://app.test', email: EMAIL, password: PASSWORD, resource: '/api/widgets', fetch: fakeTeamsApp().fetch, sleep: async () => {}, teams: true })
+    const names = results.map((result) => result.name)
+    assert.ok(names.includes('admin without a team must pick one first'))
+    assert.ok(!names.includes('create'))
+    assert.ok(results.find((r) => r.name === 'admin without a team must pick one first').ok)
   })
 })
 
