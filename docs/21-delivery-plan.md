@@ -1,6 +1,6 @@
 # 21. Delivery plan: what gets built, in what order, and when
 
-- **As of:** 2026-11-16 (the live status dashboard in §0 is updated at every milestone)
+- **As of:** 2026-11-16 (the live status dashboard in §0 is updated at every milestone; **the whole plan was re-estimated on 2026-12-31 to the lead's definition of complete, see §0.1–§0.6**; §1–§6 below are the original 16 Nov plan, kept as history)
 - **Owner:** project lead (decisions) · coordinator (planning, verification, merges)
 - **How to read this:**
   - §1 is the one-page overview.
@@ -17,7 +17,15 @@
 
 ---
 
-## 0. Live status dashboard (updated 2026-12-30 — framework 0.5.9 and the 0.1 add-on wave live; 0.6.0 integration PR ready; fresh-app acceptance from npm done)
+## 0. Live status dashboard (updated 2026-12-31 — whole plan re-estimated to "complete": every package at 1.0 on npm, gates R1–R9 passed with evidence, zero known failures, LTS policy in force)
+
+> **31 Dec re-estimate (facts checked by the coordinator on 31 Dec with `npm view`, `gh repo list`, `gh issue/pr list` and each repo's `RELEASE-READINESS.md`; tables in §0.1–§0.6):**
+> - **The finish line moved.** The 13 Dec estimate (~546 h, ~50% done) measured "first 0.x release of every package". The lead's definition of complete (31 Dec) is **every package stable at 1.0, released, R1–R9 passed with evidence, zero known failures, with LTS support**. On that definition the plan is **~1,410 agent-hours, about 40% done (~570 h done, ~840 h left, ±30%)**.
+> - **Live on npm today:** 34 of the 50 packages (47 catalogue + 3 designs; skeleton has no npm package). New since 30 Dec: auth **0.5.8**; activity-log, backup, feature-flags, mail-templates, media-library, notification-channels, oauth-server, pdf, privacy, settings, tags, webhooks **0.1.1**. Not on npm: files (npm 403), form-builder, workflows, translations (trusted publishers), resource-views (needs framework 0.6.0), and 11 packages not started.
+> - **R1–R9 evidence is the biggest gap:** no package has all nine gates recorded. The most any live version has is 3 of 9 (tags; design-strata 0.5.0 with local/agent evidence). The framework's file is still the blank template; auth, ui, the installer and both older designs last recorded gates for 0.2.0-next (Nov). Every package still lacks R4 soak tests, and R6 needs a hub nightly ecosystem job that does not exist yet (the hub has no CI workflows).
+> - **LTS is not in force:** ADR-0020 is still *Proposed*, and it was written for a monorepo, so it has to be revised for the polyrepo before it can be accepted (§0.5).
+> - **Calendar (central case: 50% of the weekly allowance a week, ~50 agent-hours):** core 1.0 with LTS **~11 Mar 2027**; every built add-on at 1.0 **~23 Mar 2027**; everything at 1.0 **~29 Apr 2027**. With +30% buffer: 1 Apr / 16 Apr / 3 Jun 2027. These dates **assume the external audit is booked and starts at core code freeze (~14 Feb)**. The audit's start, length and cost are unknown.
+> - **Open work today:** 106 open issues (62 titled as acceptance defects, 18 of them high or blocker) and 107 open PRs of ours across the package repos, plus 82 Dependabot PRs.
 
 > **30 Dec ~03:30 IST snapshot (details in STATE.md, top entry):**
 > - **Done (live on npm, the lead approved 29 Dec):** framework 0.5.9; oauth-server, tags, privacy, activity-log, media-library, notification-channels, pdf, webhooks, settings, feature-flags, mail-templates 0.1.0; design-strata 0.5.0. form-builder and workflows 0.1.0 merged (staging waits for the lead's npm trusted publishers, translations too).
@@ -87,72 +95,171 @@ This section is updated at every milestone and before every stop, together with 
 
 **Definitions:**
 - **Built:** the code is written.
-- **Tested:** the full gate passes 3× in a row, re-run by the coordinator.
+- **Tested:** the full gate passes 3× in a row (since decision #175, 31 Dec: GitHub CI on the PR is the evidence).
 - **Pushed:** the work is on GitHub.
 - **Merged:** it's on `main`.
 - **Released:** it's on npm.
 - **Docs:** the docs site describes it.
-- **100% done** means all six are ✅.
+- **100% done** used to mean all six are ✅ for a 0.x release.
+- **Complete (the lead's definition, 31 Dec; used from §0.1 on):** the package is **1.0 or later on npm `latest`**, all nine gates R1–R9 (doc 19) are **pass with evidence** in its `RELEASE-READINESS.md`, it has **no known failures** (no open defect issues, the acceptance runs green), and its line is covered by the **LTS support policy** (ADR-0020, once accepted).
 
-### 0.1 Overall progress (2026-12-20)
+### 0.1 Overall progress (2026-12-31 re-estimate to "complete")
 | Measure | Value |
 |---|---|
-| Whole plan (~546 agent-hours, 47 packages + 2 designs) | **about 50% (≈275 h done, estimate of 2026-12-13; not re-estimated on 20 Dec)**, day 35 of the plan (started 16 Nov 2026). 15–20 Dec went into acceptance fixes, not new packages |
-| Release 0.2 (full flow) | ✅ **100%**: works end to end from npm (done 2026-12-02) |
-| Release 0.3 (queues, mail, notifications, scheduler, cache) | ✅ **100%**: released 2026-12-05, patches 0.3.1–0.3.4 |
-| Release 0.4 (road to 1.0, step 1) | ✅ **100%**: core train 0.4.0 (2026-12-06), framework 0.4.1/0.4.2, H-02 many-to-many shipped in 0.5 |
-| Release 0.5 (road to 1.0, step 2) | ✅ **100%** of the planned train: framework 0.5.0 → **0.5.7**, auth 0.5.0 → **0.5.5**, ui and both designs 0.5.0, create-strutvane 0.5.0 → **0.5.5**; 0.5.8 / auth 0.5.6 in flight |
-| Release 1.0 (~82 h + external audit) | 🟡 **about 60%** (unchanged): dashboards, inspector, observability, search, charts, import-export, log-viewer, queue-dashboard live; files blocked by npm; R1–R9 evidence and the external audit not started |
-| Released on npm (v2, checked with `npm view` on 2026-12-20) | **18 packages live as `latest`**: framework 0.5.7; auth 0.5.5; ui, design-crisp, design-vivid 0.5.0; create-strutvane 0.5.5; inspector 0.2.1; dashboards 0.2.1; observability 0.1.2; search 0.1.1; charts 0.1.2; import-export, queue-dashboard 0.1.0; log-viewer 0.1.1; health, redis 0.2.1; social-login 0.3.2; strutvane (npx) 0.2.1. (The 13 Dec count said 19; the same list counts 18.) |
-| Built, not released | agent-tools, activity-log, settings, comments, tags, privacy, api-explorer, backup; files (npm 403) |
+| **Whole plan, to "complete"** (50 packages: 47 catalogue + 3 designs; plus skeleton, LTS, the ecosystem job and the audit) | **~1,410 agent-hours: ~570 h done, ~840 h left (±30%, so ~590–1,100 h left) → about 40% done.** Day 46 of the plan (started 16 Nov 2026) |
+| Why it went down from 50% | The 13 Dec estimate (~546 h) stopped at "first 0.x release". "Complete" adds 1.0 hardening for every package (R1–R9 evidence, soak tests, closing every defect), the LTS machinery, a hub ecosystem job for R6, the external audit and its fixes. The work done grew too (~275 h → ~570 h) |
+| Hours done (~570 h, estimate) | ~366 h of the original plan's scope (all of 0.2 and 0.3, the 1.0 packages, the back-office set, oauth-server, feature-flags, webhooks, notification-channels, resource-views, mail-templates, workflows, form-builder, translations) + ~58 h of Strata (phases A and B of `docs/designs/strata-plan.md`) + ~150 h of work the plan never estimated (patch trains framework 0.5.1–0.5.9, auth 0.5.1–0.5.8, installer 0.5.1–0.5.7; ~25 RFCs; acceptance runs; the 0.6.0/0.7 PRs; CI fixes) *(estimate)* |
+| Live on npm (checked 2026-12-31) | **34 of 50**: framework 0.5.9, auth 0.5.8, ui 0.5.2, create-strutvane 0.5.7, strutvane 0.2.1, three designs 0.5.0, 26 add-ons at 0.1.0–0.3.2. Highest version anywhere: 0.5.9; **no package is at 1.0** |
+| Built, not on npm | files (npm 403), form-builder, workflows (trusted publishers), translations (trusted publisher; version PR #2 open), resource-views (needs framework 0.6.0) |
+| Not started | 11: sso, mcp-server, graphql, billing, invoicing, realtime, ai, cms, browser-testing, payments, geo (repos exist, npm names hold `0.0.0-reserved.0`) |
+| R1–R9 evidence | **0 of 50 packages have all nine gates.** Recorded for the live version: tags 3/9 (R1, R2, R5); activity-log, oauth-server, privacy 2/9 (R1, R5); design-strata 3/9 (R1–R3, local or agent evidence, not re-run). Everything else 0/9 for its live version. CI checks the machine-checkable parts of R1, R2, R3 and R5 on every release, but nobody has recorded them |
+| Known failures | 106 open issues in the package repos (62 titled as acceptance defects, 18 high or blocker); 107 open PRs of ours; acceptance from npm on 29 Dec: core 73/96 pass, add-ons 56/105 pass *(agent-run)* |
+| LTS | **Not in force.** ADR-0020 is *Proposed* (since 2026-11-14) and assumes a monorepo |
+| External security audit | **Not started**; no auditor, date or budget yet |
 
-### 0.2 Package status (2026-12-20)
-✅ done · 🟡 partly done · 🔧 being built · ⬜ not started. Hours are agent-hour estimates (±30%).
+### 0.2 Package status to 1.0 (2026-12-31)
+Hours are agent-hours to "complete" (±30%). **Gates** = R1–R9 recorded as pass for the **live** version in the repo's `RELEASE-READINESS.md` (T = the file is still the blank template; S = last filled for 0.2.0-next in Nov, so stale; — = no file). "% to 1.0" is work done ÷ (done + left) for that package, rounded.
 
-| Package | Live on npm | % done | Hours left | What's left |
-|---|---|---|---|---|
-| framework | **0.5.7** (2026-12-20, Release v0.5.7) | 98% | ~3 | 0.5.8 CLI error codes (#59, #60, #62, in flight); RFC-0027 for the 0.5.5–0.5.7 surface; #56; 0.6: #55, #61 |
-| auth | **0.5.5** (2026-12-20, Release v0.5.5) | 98% | ~2 | 0.5.6 deadlock retry (#38, in flight); #29, #32 |
-| ui | 0.5.0 | 98% | ~1 | design-contract §7 many-to-many hooks; use the framework's screen types |
-| design-crisp, design-vivid | 0.5.0 | 100% | — | — |
-| create-strutvane (installer) | **0.5.5** (2026-12-20, Release v0.5.5) | 98% | ~1 | #26 e2e stack cleanup (in flight), #25 failure-message fixtures; catalogue (hub#59) |
-| skeleton | inside the installer (main 6ce501a) | 100% | — | test-cleanup PR skeleton#17 |
-| inspector | 0.2.1 | 100% | — | access token after RFC-0026 |
-| dashboards | **0.2.1** (2026-12-19) | 100% | — | — |
-| observability | 0.1.2 | 95% | ~1 | RFC-0015 (hub#40) acceptance; tracing seams (framework#43) |
-| search, import-export, queue-dashboard | 0.1.1, 0.1.0, 0.1.0 | 100% | — | — |
-| charts | **0.1.2** (2026-12-15) | 100% | — | — |
-| log-viewer | 0.1.1 | 100% | — | access token after RFC-0026 |
-| files | — (npm 403) | 95% | ~0.2 | npm support |
-| health, redis, social-login | 0.2.1, 0.2.1, 0.3.2 | 100% | — | social accounts binding after RFC-0025 |
-| strutvane (npx launcher) | 0.2.1 | 100% | — | — |
-| agent-tools, activity-log, settings, comments, tags, privacy, api-explorer | — | 85% | ~1 each | RFCs (hub#49, hub#50) reviewed; PR; your npm setup |
-| backup | — | 85% | ~1 | PR, RFC to the hub, tooling target, your npm setup |
-| tooling | — | 95% | ~1 | release-hygiene branch (private) |
-| docs site | live, 0.5.x line up to framework 0.5.7 / auth 0.5.4 / installer 0.5.4 | 80% | ~3 | docs#25 (sync keeps the repo's NEXT.md); pages for auth 0.5.5, installer 0.5.5 and the next patches |
+**Core train (1.0 together, with LTS)**
 
-### 0.3 ⏭ Next (in order; updated 2026-12-30)
+| Package | Live | Gates | % to 1.0 | Hours left | What's left / blocker |
+|---|---|---|---|---|---|
+| framework | 0.5.9 | 0/9 (T) | 70% | 95 | 0.6.0 (merge #115; stages it) → 0.6.1 (#146, #149, #152, #156) → 0.7 seams (RFC-0042: #120–#123, #147, #150); 24 acceptance issues open, 7 high (#124–#127, #129, #130, #151); ~17 add-on seam issues; parity gaps (#142: file columns, hasOne, polymorphic, nested includes; doc 20 refresh); RFC-0010 Phase B (v2 OpenAPI) before 1.0; a 1.0 API review; R1–R9 evidence (threat model, fuzzing, soak for server, queue worker and scheduler, resilience suites) |
+| auth | 0.5.8 | 0/9 (S) | 75% | 25 | #51 (high: team roles and global tables), #57, #50 (framework 0.6), #32 (PR #54), #29 (PR #49), #52, #53; R1–R9 evidence; part of the external audit's scope |
+| ui | 0.5.2 | 0/9 (S) | 70% | 25 | #28, #29 (add-on and platform screens unreachable), #25–#27, #30; pivot-with-columns screens (framework#129); soft-delete restore (framework#137); browser and accessibility checks; R1–R9 evidence |
+| create-strutvane | 0.5.7 | 0/9 (S) | 70% | 18 | 0.5.8 MySQL fix (#43 → #44; #39 blocker); catalogue (#38), auth kits (#34), Strata default (#33); #40–#42, #45, #46, #31; R6 end-to-end as the acceptance test |
+| skeleton (no npm package) | main 5df9f92 | — | 75% | 6 | #29 (high: tenancy config format), #25 (0.6), #27; PRs #24 (0.6 notes), #30 (design fonts); a readiness file |
+| strutvane (npx launcher) | 0.2.1 | 0/9 (T) | 80% | 3 | R1–R9 evidence; 1.0 |
+| design-crisp | 0.5.0 | 0/9 (S) | 80% | 5 | Fontsource 6 (held for a look check); conformance kit re-run; R1–R9 evidence |
+| design-vivid | 0.5.0 | 0/9 (S) | 80% | 5 | #26 (layout at 1024 px); release of 0.5.1 (#25); R1–R9 evidence |
+| design-strata | 0.5.0 | 3/9 (local) | 65% | 28 | Phase C (installer default: create-strutvane#38 → skeleton#22 → #33, after the lead's look), phase D (docs site in Strata, 13 h), phase E; #12; evidence PRs #11, #14, #15 |
+| **Core subtotal** | | | | **210** | |
+
+**Ecosystem work the 1.0 date needs (not one package)**
+
+| Item | Hours left | What |
+|---|---|---|
+| LTS (ADR-0020) | 35 | Revise ADR-0020 for the polyrepo; once accepted: `1.x` line branches and release-from-branch in tooling, the support table (`versions.json`) and one docs build per line, the backport/forward-port flow, EOL notices in `about`/`doctor` |
+| Hub ecosystem job (R6) | 20 | A nightly hub workflow that installs every package alone and all together in any order, checks that re-install is a no-op, and runs the Northwind acceptance app; the hub has no CI workflow today |
+| Tooling for 1.0 evidence | 10 | A canonical `test:soak` harness, `security:check`, and a script that fills `RELEASE-READINESS.md` from CI runs |
+| Zero-failure acceptance runs | 20 | Fresh apps from npm (core + add-ons) at each milestone until every check passes (10 h for core, 5 + 5 for the add-on waves) |
+| Docs site to 1.0 | 20 | The 1.x line, the 0.x → 1.0 upgrade guide, tested examples (12 h core, 4 + 4 add-ons) |
+| External audit prep | 10 | Threat models gathered, evidence pack, scope letter |
+| External audit fixes | 30 | **Unknown**; a placeholder until the audit report exists |
+| Release coordination and npm hygiene | 10 | 1.0 version PRs, staging, GitHub Releases, deprecating the 50 undeprecated `0.0.0-stage` versions and the absorbed packages |
+| **Ecosystem subtotal** | **155** | |
+
+**Add-ons released as 0.x (1.0 after core 1.0, because they need `@strutvane/framework@^1.0.0` published)**
+
+| Package | Live | Gates | % to 1.0 | Hours left | What's left / blocker |
+|---|---|---|---|---|---|
+| log-viewer | 0.1.1 | 0/9 (S) | 65% | 6 | #16 (Docker app: viewer can't be opened), #15; R1–R9 |
+| redis | 0.2.2 | 0/9 (S) | 65% | 7 | #22 (Redis queue driver not registered); soak against a real Redis; R1–R9 |
+| queue-dashboard | 0.1.0 | 0/9 | 60% | 7 | #10 (high: teams apps answer 500); R1–R9 |
+| search | 0.1.2 | 0/9 (S) | 60% | 8 | #13 (high: `.for(user)` empty for a team owner), #14; R1–R9 |
+| import-export | 0.1.0 | 0/9 (T) | 60% | 7 | #11 (no installer or commands); R1–R9 |
+| inspector | 0.2.1 | 0/9 | 60% | 7 | #19 (high: teams apps record nothing); access token (RFC-0026); R1–R9 |
+| observability | 0.1.3 | 0/9 | 60% | 8 | tracing seams (framework#43); soak; R1–R9 |
+| health | 0.2.1 | 0/9 (S) | 70% | 5 | R1–R9 |
+| agent-tools | 0.1.0 | 0/9 | 65% | 6 | #8 (Docker stdin); R1–R9 |
+| charts | 0.1.3 | 0/9 (T) | 60% | 8 | permission naming with dashboards (#18, charts#19 on hold), #10, #20; R1–R9 |
+| dashboards | 0.2.2 | 0/9 (T) | 60% | 7 | #13 (permission naming), #20, #21; R1–R9 |
+| activity-log | 0.1.1 | 2/9 | 65% | 6 | #14 (high: teams apps record nothing), #15; R2–R4, R6–R9 |
+| settings | 0.1.1 | 0/9 | 65% | 6 | #13; R1–R9 |
+| media-library | 0.1.1 | 0/9 | 60% | 8 | #14 (high: thumbnails stay pending), #15, #16; R1–R9 |
+| tags | 0.1.1 | 3/9 | 70% | 4 | #17 (table clash check); R3, R4, R6–R9 |
+| comments | 0.1.0 | 0/9 | 60% | 6 | #10 (high: teams apps answer 503), #11; R1–R9 |
+| pdf | 0.1.1 | 0/9 | 65% | 6 | R1–R9 |
+| privacy | 0.1.1 | 2/9 | 65% | 6 | #15, #16; R2–R4, R6–R9 |
+| backup | 0.1.1 | 0/9 | 60% | 7 | restore-drill soak; R1–R9 |
+| api-explorer | 0.1.0 (0.1.1 merged, not live) | 0/9 | 65% | 5 | 0.1.1 staging; #11 (high: 404 for a permitted admin), #12; R1–R9 |
+| social-login | 0.3.2 | 0/9 (S) | 70% | 6 | #18; social accounts binding (RFC-0025); R1–R9 |
+| oauth-server | 0.1.1 | 2/9 | 55% | 12 | security-heavy surface (threat model, fuzzing, audit scope); R2–R4, R6–R9 |
+| feature-flags | 0.1.1 | 0/9 | 65% | 5 | R1–R9 |
+| webhooks | 0.1.1 | 0/9 | 65% | 7 | #13; outgoing-request soak; R1–R9 |
+| notification-channels | 0.1.1 | 0/9 | 50% | 12 | WhatsApp (in the catalogue, deferred from 0.1); R1–R9 |
+| mail-templates | 0.1.1 | 0/9 | 65% | 6 | R1–R9 |
+| **Subtotal (26)** | | | | **178** | Teams-app failures in 8 add-ons share one framework fix (framework#151, skeleton#29) |
+
+**Add-ons built, not on npm**
+
+| Package | Live | Gates | % to 1.0 | Hours left | What's left / blocker |
+|---|---|---|---|---|---|
+| files | — (`0.0.0-reserved.0`) | 0/9 (T) | 60% | 6 | **npm answers 403 to staging** (support ticket since 13 Dec); then R1–R9 |
+| form-builder | — | 0/9 | 45% | 14 | **the lead's npm trusted publisher** (0.1.0 merged); tenant custom fields (in the catalogue, not in 0.1); R1–R9 |
+| workflows | — | 0/9 | 45% | 14 | **trusted publisher** (0.1.0 merged); durable runner still `@experimental`; R1–R9 |
+| translations | — | 0/9 (T) | 55% | 6 | **trusted publisher**; version PR #2; R1–R9 |
+| resource-views | — | — | 50% | 7 | **needs framework 0.6.0 on npm**; package PR #1; R1–R9 |
+| **Subtotal (5)** | | | | **47** | |
+
+**Add-ons not started** (build hours = the 16 Nov estimate ×1.3, because every 0.1 add-on in December needed RFC follow-ups and a 0.1.1 fix round; plus 4–8 h of 1.0 hardening each)
+
+| Package | Hours left | Note |
+|---|---|---|
+| sso | 31 | RFC-0044 draft (hub#112); needs auth changes; security-heavy |
+| billing | 34 | |
+| cms | 32 | |
+| realtime | 24 | RFC-0043 draft (hub#112); soak-heavy |
+| payments | 24 | |
+| graphql | 22 | |
+| invoicing | 22 | |
+| ai | 22 | |
+| mcp-server | 15 | |
+| geo | 14 | |
+| browser-testing | 13 | |
+| **Subtotal (11)** | **253** | |
+
+**Totals:** core 210 + ecosystem 155 + released add-ons 178 + built add-ons 47 + new add-ons 253 = **843 h left** (±30%: ~590–1,100 h). With ~570 h done, the plan is **~1,410 h, about 40% done**.
+
+### 0.3 ⏭ Next (in order; updated 2026-12-31)
 | Order | Item |
 |---|---|
-| 1 | Your npm approvals; trusted publishers for form-builder, workflows, translations (then re-run their release runs) |
-| 2 | framework 0.6.0: merge framework#115 → stage → you approve → Release; then 0.6.1 (#146, #149, #152, #156) |
-| 3 | auth 0.5.8 (auth#48) → auth#49; create-strutvane 0.5.8 (skeleton#28 → create-strutvane#43 → #44) |
-| 4 | Add-on 0.1.1 version PRs (acceptance fixes); charts#17 + dashboards#22 (charts#19 held for naming) |
-| 5 | Strata as the installer default (create-strutvane#38 → skeleton#22 → #33 after your look) → hub#117/#118 |
-| 6 | After 0.6.0: add-on peer ranges, skeleton/installer on 0.6, resource-views 0.1.0, then the 0.7 PRs (RFC-0042) |
-| 7 | Your decisions: tooling#18 + rulesets (macOS), Dependabot rules, RFC-0043/0044 (hub#112), RFC-0045 (hub#115); files npm 403 |
+| 1 | Your npm approvals (api-explorer 0.1.1 and any other staged ids); trusted publishers for form-builder, workflows, translations, then re-run their release runs |
+| 2 | framework 0.6.0 (merge #115) → you approve → Release; then 0.6.1 (#146, #149, #152, #156); then resource-views 0.1.0, add-on peer ranges, skeleton/installer on 0.6 |
+| 3 | The 18 high/blocker acceptance issues first: create-strutvane 0.5.8 (#43 → #44), framework#151 + skeleton#29 (fixes the teams-app failures in 8 add-ons), framework #124–#127, #129, #130, auth#51 |
+| 4 | Start the 1.0 machinery in parallel: revised ADR-0020 draft, tooling soak harness + readiness script, the hub nightly ecosystem job |
+| 5 | Strata as the installer default (create-strutvane#38 → skeleton#22 → #33, after your look) |
+| 6 | framework 0.7 (RFC-0042 PRs), then the rest of the core issues and parity gaps; core R1–R9 evidence → **core code freeze → external audit** |
+| 7 | During the audit: add-on 1.0 hardening; after core 1.0: add-on 1.0 releases; then the 11 new add-ons in the order of §2.1 (sso, billing first) |
 
-### 0.4 Release timeline
-| Release | Expected | Note |
+### 0.4 Release timeline (re-estimated 2026-12-31)
+Dates count from 1 Jan 2027. **Pace** = agent-hours a week, set by the share of the weekly allowance the lead allows (planning rate: ~1 agent-hour per 1% of the weekly allowance; §0.6). The audit is assumed to start the day the core code freezes and to take 3 weeks (4 weeks in the buffer columns); its fixes are the 30 h placeholder.
+
+| Milestone | Hours (cumulative) | 30%/week (~30 h) | **50%/week (~50 h)** | 70%/week (~70 h) | 50% with +30% buffer |
+|---|---|---|---|---|---|
+| ✅ 0.2 / 0.3 / 0.4 / 0.5 trains | done | 2 Dec / 5 Dec / 6 Dec / 13 Dec 2026 | | | |
+| framework 0.6.0 | in the queue | early Jan 2027 | early Jan 2027 | early Jan 2027 | — |
+| Core code freeze (audit starts) | 313 | 15 Mar 2027 | **14 Feb 2027** | 1 Feb 2027 | 27 Feb 2027 |
+| **Core 1.0 with LTS in force** (framework, auth, ui, installer, skeleton, npx, three designs) | 343 + audit | 12 Apr 2027 | **11 Mar 2027** | 25 Feb 2027 | 1 Apr 2027 |
+| **Every built add-on at 1.0** (26 released + files, form-builder, workflows, translations, resource-views) | 579 | 16 May 2027 | **23 Mar 2027** | 4 Mar 2027 | 16 Apr 2027 |
+| **Everything at 1.0** (the 11 new add-ons built and at 1.0) | 843 | 17 Jul 2027 | **29 Apr 2027** | 26 Mar 2027 | 3 Jun 2027 |
+| Everything, +30% buffer | 1,096 | 14 Sep 2027 | 3 Jun 2027 | 21 Apr 2027 | — |
+
+**Planning pace (the lead, 1 Jan 2027: "more than 30%, probably less than 50%, sometimes 50%"): plan at ~40%/week (~40 h).** At that pace: core code freeze **~24 Feb**, core 1.0 with LTS **~23 Mar**, every built add-on at 1.0 **~11 Apr**, everything at 1.0 **~28 May 2027** (same ±30% and audit assumptions; a week at 50% pulls these in, a week at 30% pushes them out).
+
+**The external audit is the one real unknown.** If the auditor can't start at core freeze, core 1.0 and every add-on 1.0 move by the same delay (add-ons wait for the published framework 1.0); the add-on hardening itself keeps going. A longer audit or a large fix list moves them further.
+
+### 0.5 What the lead must do, and by when (for the 40% planning dates to hold)
+| By | What | Why |
 |---|---|---|
-| 0.2 + demo | ✅ **done 2026-12-02** | works end to end from npm |
-| 0.3.0 | ✅ **done 2026-12-05** | patches 0.3.1–0.3.4 done 2026-12-06 |
-| 0.4.0 | ✅ **done 2026-12-06** | framework, auth, ui, designs, installer; 0.4.1/0.4.2 2026-12-08/09 |
-| 0.5.0 | ✅ **core train live 2026-12-13** | patches to framework 0.5.7, auth 0.5.5, create-strutvane 0.5.5 by 2026-12-20 |
-| 0.5.x | ✅ **framework 0.5.9 live 2026-12-29** | auth 0.5.7, ui 0.5.2, create-strutvane 0.5.7; the released add-ons at 0.1.x or later; auth 0.5.8 and create-strutvane 0.5.8 next |
-| 0.6.0 | early January 2027 *(estimate)* | framework#115 ready (includes drizzle-kit optional and the https `APP_URL` check, #55 and #61); needs macOS CI and your approval; 0.6.1 fixes follow |
-| 1.0 | **Feb 2027** | add-ons + R1–R9 evidence + external audit |
-| Everything (47 packages) | **Mar 2027** | at ~35 agent-hours a week |
+| **2 Jan** | Approve the staged npm versions (api-explorer 0.1.1 and any others); set the npm trusted publishers for form-builder, workflows, translations | 4 packages can't release without them |
+| **3 Jan** | Choose the weekly pace for Jan–Apr (30%, 50% or 70% of the weekly allowance) | Every date in §0.4 depends on it |
+| **7 Jan** | Look at Strata (screenshots) and say yes or what to change | The installer default chain waits for it |
+| **7 Jan** | Follow up the npm support ticket for files (403 since 13 Dec) | files can't release; no workaround on our side |
+| **10 Jan** | **LTS:** accept a revised ADR-0020: support lengths (the plan says Laravel's 18 months of bug fixes and 24 months of security fixes from 1.0), which packages get LTS (proposal: everything on the 1.x train), `1.x` line branches | LTS is part of "complete"; the machinery takes ~35 h and must exist before core 1.0. The current text assumes a monorepo, which the ecosystem never moved to |
+| **15 Jan** | **Book the external security auditor**: scope (framework incl. tenancy/RLS, auth, installer, ui), budget, start date ≈ 14 Feb (≈ 1 Feb at 70%, ≈ 15 Mar at 30%) | Auditors usually need weeks of notice *(unverified)*; a late booking moves every 1.0 date |
+| **15 Jan** | **Freeze the 1.0 scope:** which doc 20 parity rows (P1–P3) and catalogue features must be in 1.0 (e.g. framework#142 polymorphic relations, notification-channels WhatsApp, form-builder custom fields, the workflows durable runner); whether RFC-0045 `pages` (not one of the 47) counts — this estimate leaves it out | Without a freeze, "complete" keeps moving |
+| **31 Jan** | Accept or change RFC-0043 realtime and RFC-0044 SSO (hub#112) | The new add-on wave starts in February |
+| Daily | Approve staged versions in one batch (2FA): ~50 1.0 releases plus patches by May | Releases wait for your 2FA |
+| Before core 1.0 | npm clean-up with 2FA: deprecate the 50 undeprecated `0.0.0-stage` versions and the absorbed packages (commands prepared by the coordinator); decide on the trademark clearance (doc 03, pending) before a public 1.0 | R8 release hygiene; a 1.0 launch draws attention to the name |
+| If release runs keep waiting for macOS | Decide on a paid larger macOS runner or a self-hosted Mac | Release runs still need a macOS job (bottlenecks note §2) |
+
+### 0.6 How this estimate was made
+- **Facts checked on 2026-12-31:** `npm view` for all 50 packages (versions and publish dates), `gh repo list` (all 50 package repos plus skeleton exist), each repo's open issues and PRs, and each repo's `RELEASE-READINESS.md` through the GitHub API.
+- **Pace, measured from npm publish dates and STATE/HANDOFF:** 16 Nov–13 Dec, ~275 plan-hours in ~3.9 weeks (~70 h a week). 13–31 Dec, 84 versions published (21 of them first releases), 12 new add-ons built to 0.1 and Strata built to 0.5: ~255–305 plan-hours in ~2.6 weeks (~100–115 h a week). Both periods ran at roughly 85% of the weekly allowance *(approximate, from the caps and stop notes in HANDOFF §5; usage was not measured per week)*. That is ~0.8 h and ~1.3 h per 1% of the weekly allowance. **Planning rate: ~1 agent-hour per 1%** (30% → ~30 h a week, 50% → ~50 h, 70% → ~70 h), because 1.0 hardening waits more on CI, reviews and 2FA than building did.
+- **Per-package hours:** open issues × ~0.5–1 h, plus R3 (threat model, attack tests, fuzzing) 1.5–3 h, R4 (resilience suite, soak) 1–3 h, R7 (docs with tested examples) 1–2 h, R8/R9 ~1 h, plus the catalogue features still missing. New add-ons: the 16 Nov build estimate ×1.3, plus 4–8 h of hardening.
+- **Not verified:** the staging ids waiting on npm (`npm stage list` not run); whether the absorbed packages (core, contracts, cli, devkit, logs) are already deprecated; weekly usage per week; the "done" hours (an estimate, not a measurement); whether oauth-server's "milestone A" (28 Dec) leaves a milestone B; any auditor's lead time, length or cost.
+- **The 16 Nov plan (§1, §4, §6) is kept below as history.** Its dates (1.0 in Feb 2027, everything in Mar–Apr 2027 at ~35 h a week) measured first 0.x releases, not "complete".
 
 ---
 
@@ -173,6 +280,8 @@ This section is updated at every milestone and before every stop, together with 
 | **Everything (47 packages + 2 designs)** | | **~546** | **6 Mar 2027 (110 days)** | **8 Apr 2027 (~143 days)** |
 
 The dates assume the current plan: about **35 agent-hours a week**, using the weekly limit fully each week. See §6 for other paces.
+
+> **Superseded on 2026-12-31** by §0.4: this table measured first 0.x releases. To "complete" (every package 1.0, R1–R9 with evidence, LTS) the plan is ~1,410 agent-hours, and everything reaches 1.0 around 29 Apr 2027 at 50% of the weekly allowance a week (3 Jun 2027 with buffer).
 
 ---
 
@@ -409,7 +518,7 @@ The **Order** column is the order the coordinator takes packages in. **Depends o
 | B. Weekends only (about 2 usage windows a week) | ~10 | ~1.4 |
 | C. More capacity (higher plan or extra usage) | ~120 | ~17 |
 
-### 6.2 Release dates at pace A (start: 16 Nov 2026)
+### 6.2 Release dates at pace A (start: 16 Nov 2026; superseded by §0.4 on 2026-12-31)
 | Milestone | Cumulative hours | Days from start | Date (no buffer) | Date (+30% buffer) |
 |---|---|---|---|---|
 | 0.2 | 84 | 17 | 3 Dec 2026 | 8 Dec 2026 |
