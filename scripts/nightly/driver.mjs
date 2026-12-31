@@ -14,7 +14,8 @@
 //   plan       list the published @strutvane packages and pick the add-ons to install
 //   addons     node strut add <id> --yes for each, in the plan's order
 //   resource   node strut make:migration create_widgets_table --seeder (+ a title column)
-//   prepare    node strut migrate, node strut doctor, node strut build
+//   prepare    node strut migrate, node strut doctor, node strut build (teams app: also
+//              node strut make:policy Widget --template team after migrate)
 //   check      node strut start, wait for /up, run the HTTP checks (lib.mjs runChecks); in a teams
 //              app first create two team owners and their teams, then also run runTeamChecks
 //   reinstall  commit, re-run every add-on's installer and migrate; git must show no change
@@ -58,6 +59,7 @@ import {
   runTeamChecks,
   smokeRoutes,
   TEAM_OWNERS,
+  teamPolicyArgs,
   teamSetupCommands,
   verdictProblems,
 } from './lib.mjs'
@@ -267,6 +269,8 @@ async function prepare(ctx) {
   const steps = []
   for (const [name, args] of [
     ['migrate', ['migrate']],
+    // Teams app: the generated resource needs the team policy, or only the team-less admin may use it.
+    ...(ctx.teams ? [['policy', teamPolicyArgs(TABLE)]] : []),
     ['doctor', ['doctor']],
     ['build', ['build']],
   ]) {

@@ -339,6 +339,21 @@ export function envValue(text, key) {
 // ── Teams ──────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * The `node strut` arguments that give the generated resource the framework's team policy. Without
+ * a policy file a generated resource serves platform admins only, and in a teams app the admin is
+ * in no team, so nobody could use it: `make:policy <Model> --template team` is the documented step
+ * (members list, view and create in their current team; owners also update and delete).
+ *
+ * @example
+ * teamPolicyArgs('widgets') // ['make:policy', 'Widget', '--template', 'team']
+ */
+export function teamPolicyArgs(table) {
+  if (!/^[a-z][a-z0-9]{0,40}s$/.test(table)) throw new Error(`"${table}" is not a simple plural table name`)
+  const singular = table.slice(0, -1)
+  return ['make:policy', `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`, '--template', 'team']
+}
+
+/**
  * The two team owners of the teams job: ordinary accounts (no platform role), each owning one team.
  * Two separate owners, not one admin with two teams: a platform admin could be let through by a
  * rule that never applies to customers, and the point is that one customer can't read another's

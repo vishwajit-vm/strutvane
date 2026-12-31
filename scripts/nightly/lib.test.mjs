@@ -25,6 +25,7 @@ import {
   shuffled,
   smokeRoutes,
   TEAM_OWNERS,
+  teamPolicyArgs,
   teamSetupCommands,
   verdictProblems,
 } from './lib.mjs'
@@ -234,6 +235,10 @@ describe('command lines', () => {
     assert.equal(envValue('APP_NAME=x\nDB_CONNECTION=mysql\nDB_CONNECTION="mariadb"\n', 'DB_CONNECTION'), 'mariadb')
     assert.equal(envValue('export DB_CONNECTION=pgsql\r\n', 'DB_CONNECTION'), 'pgsql')
     assert.equal(envValue('# DB_CONNECTION=mysql\nXDB_CONNECTION=y', 'DB_CONNECTION'), undefined)
+  })
+  test('teamPolicyArgs gives the generated resource the framework team policy, and refuses odd names', () => {
+    assert.deepEqual(teamPolicyArgs('widgets'), ['make:policy', 'Widget', '--template', 'team'])
+    for (const bad of ['widget', 'Widgets', '../xs', 'a b s', '']) assert.throws(() => teamPolicyArgs(bad))
   })
   test('teamSetupCommands: two accounts, password from the environment only, then one team each', () => {
     const commands = teamSetupCommands(TEAM_OWNERS, 'NIGHTLY_ADMIN_PASSWORD')
