@@ -1,6 +1,12 @@
 # RFC-0042: Add-on seams for framework 0.7 (vetted fetch, tenancy context, safe writes, request locale, secret helpers, event tenant, one clock, query timing, small exports)
 
 - **Status:** Accepted (2026-12-29, by the coordinator on the project lead's delegation; decision #174). All ten questions of §17 are resolved with the recommended answers.
+- **Status 2027-01-01 (what the 0.7.0 train holds):** the summary table and §13.2 place all nine batch-1 items in 0.7.0. The 0.7.0 integration PR, [framework#176](https://github.com/vishwajit-vm/strutvane-framework/pull/176) (open, not yet merged), holds only five of them: X1 (#121), K1 (#122), O1 (#120), E2 (#123) and N1 (#147). The other four move to a later train:
+  - **W1** ([framework#150](https://github.com/vishwajit-vm/strutvane-framework/pull/150)) is held. Its CI is red, the real-server run required for a tenancy-critical change has not happened, and the findings of a security review of its diff must be resolved before it ships.
+  - **T1, L1 and E1** have no implementation PR yet.
+  - The queue-table boot error (§3.4) is not in the train either, so a queue table with a tenant column still only warns.
+
+  The design in this RFC is unchanged. Only the release each item ships in has moved. Also left out of 0.7.0, though not an item of this RFC: the devkit `installTenancy` helper ([framework#167](https://github.com/vishwajit-vm/strutvane-framework/pull/167), framework#151), which needs rework on top of 0.6.0's `readAppTenancy`.
 - **Created:** 2026-12-29
 - **Affects:**
   - `@strutvane/framework`: the root entry (`HttpClient`, `safeFetch`, `Encrypter`, `HttpContext`, storage and throttle helpers, the bound event bus), `/database` (ORM builder, tenancy reads, `QueryEvent`), `/core`, `/devkit`, the queue worker, and two optional app config files (`config/http.ts`, `locales` in `config/app.ts`);
