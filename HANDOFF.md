@@ -79,6 +79,14 @@ Template:
 - Next session should start with: …
 ```
 
+### 2027-01-01 ~06:15 IST: account A — overnight run 31 Dec → 1 Jan (cap 50% weekly, strict; the lead asleep); framework 0.6.0 live, 32 versions staged
+- Did: decision #175 (CI is the merge evidence); tooling#18/#19/#20 merged and synced. Went live on the lead's approval: framework 0.6.0, create-strutvane 0.5.8, auth 0.5.8, form-builder/workflows/translations 0.1.0, charts 0.2.0, dashboards 0.3.0, design-vivid 0.5.1 and about 20 add-on patches. Staged: framework 0.6.1, three designs, 28 add-ons that accept framework 0.6. Merged in the hub: the R6 nightly (hub#128/#129), the readiness evidence (hub#126) and the plan re-estimate (hub#123). Proposed: ADR-0025 (hub#124). Filed six issues.
+- Commits / branches (pushed? yes): every PR in STATE's top entry; hub `docs/state-0101` (this PR).
+- Verified: `npm view` versions and gitHeads, the release-run logs ("has been staged"), PR and issue states with `gh`. | Agent-reported only: the readiness scores and the agents' local test numbers.
+- Lessons: (1) never merge into a release-enabled repo while it has a merged but unreleased version (create-strutvane#53 and the design-vivid #25 mismerge slipped, and both were fixed); (2) auto mode blocks templated review comments across our own PRs: write each review for its own diff; (3) check hard-coded `VERSION` constants in version PRs.
+- Left half-done: auth#63 (CI running), the ui version PR (needs a minor-or-0.6.0 decision), pdf#19, and GitHub Releases for design-vivid 0.5.1, pdf 0.1.2 and webhooks 0.1.2.
+- Next session should start with: §1; the lead approves the 32 staged versions, then `npm view` and GitHub Releases; framework#176 (0.7.0) after 0.6.1 is live; the hold-rule PRs in STATE; the lead's decision list in STATE.
+
 ### 2026-12-28 ~23:10 IST: account A — save before the lead slept; run continues to a strict 70% weekly stop
 - **Did:**
   - five releases live, each with a GitHub Release: auth 0.5.7, comments, backup, agent-tools, api-explorer 0.1.0
