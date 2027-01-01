@@ -76,7 +76,7 @@ export function repoSlug(name) {
 }
 
 /**
- * The local folder name under packages/ for a repo argument (`strutvane-files` → `files`).
+ * The local folder name under packages/ for a repo argument (`strutvane-storage` → `storage`).
  *
  * @param {string} name
  * @returns {string}

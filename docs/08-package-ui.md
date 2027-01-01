@@ -102,7 +102,7 @@ For each resource in the manifest the renderer auto-registers routes:
 | `address` / `geoPoint` | Address fieldset / map picker (adapter) | One-line address / coordinates | within radius (PG + PostGIS, later) |
 | `belongsTo` | Async combobox (searches the related resource's `title`) | Link to the related record | eq, in |
 | `hasMany` / `manyToMany` | Inline table editor / multi-combobox | Count with popover | has, hasNone |
-| `file` / `image` / `files` | Dropzone with preview (future files package) | Thumbnail / file chip | — |
+| `file` / `image` / `files` | Dropzone with preview (future `@strutvane/storage` package) | Thumbnail / file chip | — |
 | `color` | Colour picker | Swatch | eq |
 | `computed` / `virtual` | Read-only display | As underlying type | as underlying type |
 

@@ -41,7 +41,9 @@ export const REPOS = /** @type {const} */ ([
   ['create-strutvane', 'create-strutvane'],
   ['tooling', 'strutvane-tooling'],
   ['docs', 'strutvane-docs'],
-  ['files', 'strutvane-files'],
+  // Renamed from strutvane-files (2027-01-01). A clone made before that sits in packages/files:
+  // move it to packages/storage (git keeps working; the old GitHub URL redirects).
+  ['storage', 'strutvane-storage'],
   ['design-crisp', 'strutvane-design-crisp'],
   ['design-vivid', 'strutvane-design-vivid'],
   // Planned add-ons (README-only placeholders, created 2026-11-17) are not cloned until they are built.
