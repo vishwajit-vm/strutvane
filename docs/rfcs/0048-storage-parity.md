@@ -166,9 +166,13 @@ export interface Filesystem extends StorageDisk {
 
 Native versions in the framework: `local` has `move` (a rename, falling back to copy + delete across devices), `setVisibility` (the metadata, and the mode of §7), `directories`, `makeDirectory`, `deleteDirectory` and `path`; `memory` has `copy`, `move`, `deleteMany` and `setVisibility`.
 
+**The contract's own members go through the view too.** `put`, `get`, `exists`, `stat`, `delete`, `list` and `url` are wrapped like the new operations: keys validated (`assertSafeKey` / `assertSafePrefix`) and writes refused on a `readOnly` disk before the disk is called, so a package disk that declares `readOnly: true` or forgets key validation is still covered. The view can't be frozen or made non-extensible (a library deep-freezing container values would otherwise break `instanceof` on every disk).
+
 ### 2.3 Cross-disk copies and tenants
 
 `copyTo(target, key, targetKey = key)` reads from this disk and writes to `target` in one stream. **Tenant rule:** when either side is a tenant disk (`forTenant()`, or a wrapper built on one), both sides must belong to the **same tenant**; otherwise the call fails with `storage_cross_tenant` (403) before anything is read. A tenant disk's keys are confined to `tenants/<id>/` (ADR-0007), and without this rule `forTenant(a).copyTo(storage.disk(), 'x', 'tenants/<b>/x')` would write into tenant B's space through an API that is meant to confine tenant A. Code that really moves files between tenants (an admin tool) does it on the unscoped disk with full keys, where holding the unscoped disk is the explicit permission.
+
+**The same stored file.** `disk.moveTo(disk, key)`, or a move between a disk and a scoped, tenant or read-only alias of the same folder, would copy a file onto itself and then delete it. Wrappers record what they sit on, and `copyTo` / `moveTo` resolve both sides to the base disk and full key first: the same stored file is a no-op that returns its `stat`.
 
 ### 2.4 Response overrides on signed links
 
@@ -249,13 +253,15 @@ For moving to a new disk without copying everything first. Reads look at `primar
 
 The two disks must belong to the same tenant (or neither to one); otherwise construction fails with `storage_cross_tenant`. `exposure` is `'private'` only when both are private. `readOnly` is the primary's.
 
+**No promotion when read-only.** A promotion is a write. `promote: false` (option) serves fallback files from the fallback and writes nothing; it is set automatically when the entry is `readOnly: true`, when the primary is read-only, and when a read-through disk is wrapped with `readOnlyDisk()` (the wrapper reads through a non-promoting twin), so a read-only disk can never be made to write by reading it.
+
 ## 4. S3: `Storage.build(config)`
 
 ```ts
 const disk = Storage.build({ driver: 'local', root: 'storage/imports/2027-01' })
 ```
 
-An on-demand disk from the same config shape as one entry of `config/filesystems.ts`, **validated by the same function** (`buildConfiguredDisk`): unknown drivers refused, roots resolved against the project root, a local root that is, contains or sits inside a configured local disk's root refused (it would reach that disk's files, private ones included), the signing secret of the configured disks, `exposure` computed by `diskExposure`, `readOnly` and `permissions` honoured, `scoped` and `read-through` resolved against the manager's disks. The disk is not registered (as in Laravel). Its name is `ondemand` unless given, and may not be the name of a configured disk, so its signed links can never be mistaken for another disk's. Its signed links are not served by the app (no route is mounted for an on-demand disk); use a configured disk for links, or `buildTemporaryUrlsUsing`.
+An on-demand disk from the same config shape as one entry of `config/filesystems.ts`, **validated by the same function** (`buildConfiguredDisk`): unknown drivers refused, roots resolved against the project root, a local root that is, contains or sits inside a configured local disk's root refused (it would reach that disk's files, private ones included), the signing secret of the configured disks, `exposure` computed by `diskExposure`, `readOnly` and `permissions` honoured, `scoped` and `read-through` resolved against the manager's disks. **Roots are confined:** an on-demand local root must be inside `<project>/storage`, outside `storage/framework`, `storage/logs`, every disk's metadata folder and every web-served folder (compared after resolving links, as the file system compares). A root built from data could otherwise point at `config/` (code on the next boot) or `public/` (stored XSS). Configured disks are not confined (the config is the operator's). The disk is not registered (as in Laravel). Its name is `ondemand` unless given, and may not be the name of a configured disk, so its signed links can never be mistaken for another disk's. Its signed links are not served by the app (no route is mounted for an on-demand disk); use a configured disk for links, or `buildTemporaryUrlsUsing`.
 
 A manager created in code without a config (`createStorageManager({ default, disks })`) has no project root and refuses `build()` with a message saying so.
 
@@ -413,4 +419,5 @@ Specification for the add-on's RFC and implementation:
 ## Review log
 
 - 2027-01-01: drafted, with the framework implementation on `feat/storage-parity` (framework PR linked from the hub PR).
+- 2027-01-01: after the security review of the implementation: contract members validated by the view (§2.2), `copyTo`/`moveTo` onto the same stored file (same disk, a view, a scoped/tenant/read-only alias) are no-ops instead of copy-then-delete (§2.3), no promotion on read-only read-through disks (§3.3), `build()` root confinement (§4), driver error messages redacted of setting values (§4.1), scoped listings pass opaque parent cursors through (§3.1), local files created with their final mode before they are renamed into place and destructive local operations refuse paths that leave the root through a link (§7).
 - 2027-01-01: added §4.1 storage drivers from packages (framework#204) and the `CopyingDisk` alignment (§2.1); removed "config-driven custom drivers" from out of scope.
