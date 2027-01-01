@@ -1,6 +1,6 @@
 # RFC-0048: Storage parity with Laravel's File Storage (disk operations, scoped / read-only / read-through disks, on-demand disks, storage drivers from packages, fakes, `storage:unlink`, local permissions, FTP/SFTP)
 
-- **Status:** Draft
+- **Status:** Accepted (the project lead, 2027-01-01: "Accept as recommended"; decision #178). Q1–Q4 take the recommended answers (see §14).
 - **Created:** 2027-01-01
 - **Affects:**
   - `@strutvane/framework`: the storage contract (`/contracts`, additive and optional only), `src/storage/` (disks, manager, signing, serving), `config/filesystems.ts`, a storage driver registry (`StorageDriverRegistryToken`, framework#204), the `Storage` facade, a new console command `storage:unlink`, three new problem codes;
@@ -409,7 +409,10 @@ Specification for the add-on's RFC and implementation:
 4. **FTP/SFTP in the framework.** Rejected (§9.2).
 5. **Memory for `persistentFake` too.** Would not persist across runs, which is the point of Laravel's persistent fake. Rejected.
 
-## 14. Open questions for the lead
+## 14. Questions answered by the lead
+
+Answered 2027-01-01 ("Accept as recommended", decision #178): **Q1 yes** (local permissions on by default in 0.8, with an upgrade note), **Q2 `deleteMany`**, **Q3 501**, **Q4 delete from both disks**. Also confirmed: `Storage.build()` local roots stay confined to `storage/`, and `StorageDriverRegistryToken` gets a row in docs/17.
+
 
 - **Q1.** Turn Laravel's local permissions (`0644`/`0600`, `0755`/`0700`) on by default in 0.8? Recommended: yes in 0.8, with an upgrade note (private files becoming `0600` can break a setup where another OS account reads the storage folder, such as a backup agent).
 - **Q2.** `deleteMany` as a separate method (recommended, keeps `delete(key)` unchanged) versus `delete(key | keys)` as in Laravel.
@@ -418,6 +421,7 @@ Specification for the add-on's RFC and implementation:
 
 ## Review log
 
+- 2027-01-01: accepted by the lead with the recommended answers (decision #178).
 - 2027-01-01: drafted, with the framework implementation on `feat/storage-parity` (framework PR linked from the hub PR).
 - 2027-01-01: after the security review of the implementation: contract members validated by the view (§2.2), `copyTo`/`moveTo` onto the same stored file (same disk, a view, a scoped/tenant/read-only alias) are no-ops instead of copy-then-delete (§2.3), no promotion on read-only read-through disks (§3.3), `build()` root confinement (§4), driver error messages redacted of setting values (§4.1), scoped listings pass opaque parent cursors through (§3.1), local files created with their final mode before they are renamed into place and destructive local operations refuse paths that leave the root through a link (§7).
 - 2027-01-01: added §4.1 storage drivers from packages (framework#204) and the `CopyingDisk` alignment (§2.1); removed "config-driven custom drivers" from out of scope.
