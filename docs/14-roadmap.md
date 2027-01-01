@@ -165,6 +165,7 @@
 7. **`search`, `realtime`, `i18n`, `flags`, `webhooks`, `workflows`**, and a Vue renderer for `ui`.
 8. **Visual Studio (optional):** a local web UI that edits model files (it reads and writes the same TS files, never a separate DB).
 9. **Marketplace:** a curated community plugin directory on the docs site.
+10. **`@strutvane/graphql`:** an optional GraphQL API beside REST, generated from the same models, relations and policies; the installer asks "Also add a GraphQL API?" (default No). Starts after RFC-0046 (resource API extras) ships. Outline and challenges: [RFC-0047](rfcs/0047-graphql.md).
 
 ## Milestone summary
 
