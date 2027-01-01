@@ -5,6 +5,11 @@
   "type": "module",
   "description": "Spike 15: a Laravel-style, versioned documentation site for Strutvane (Starlight, one build per version, merged into one GitHub Pages site).",
   "license": "MIT",
+  "author": {
+    "name": "Vishwajit Mall",
+    "email": "vishwajitmall50@gmail.com",
+    "url": "https://github.com/vishwajitvm"
+  },
   "engines": {
     "node": ">=24"
   },
