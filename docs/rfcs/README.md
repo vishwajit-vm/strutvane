@@ -64,7 +64,7 @@ You need one for any change to:
 | [0040](0040-form-builder.md) | `@strutvane/form-builder` 0.1: admin-designed forms, server-side validation, versioned definitions, submissions with CSV export | Accepted (2026-12-29) |
 | [0041](0041-workflows.md) | `@strutvane/workflows` 0.1: state machines, durable workflows and approvals | Accepted (2026-12-29) |
 | [0042](0042-addon-seams-0-7.md) | Add-on seams for framework 0.7: a vetted fetch for user-supplied URLs, tenancy context reads, safe writes (`update()`, `lockForUpdate()`), a configurable locale list, secret helpers, the event tenant, one clock, query timing, small exports; later batches sketched | Accepted (2026-12-29) |
-| [0048](0048-storage-parity.md) | Storage parity with Laravel's File Storage: disk operations (copy, move, cross-disk copies, append, directories, visibility, downloads), scoped / read-only / read-through disks, `Storage.build`, `Storage.fake`, `storage:unlink`, local permissions; FTP/SFTP specified for `@strutvane/storage` | Draft |
+| [0048](0048-storage-parity.md) | Storage parity with Laravel's File Storage: disk operations (copy, move, cross-disk copies, append, directories, visibility, downloads), scoped / read-only / read-through disks, `Storage.build`, storage drivers from packages (framework#204), `Storage.fake`, `storage:unlink`, local permissions; FTP/SFTP specified for `@strutvane/storage` | Draft |
 
 ## Template
 

@@ -1,11 +1,12 @@
-# RFC-0048: Storage parity with Laravel's File Storage (disk operations, scoped / read-only / read-through disks, on-demand disks, fakes, `storage:unlink`, local permissions, FTP/SFTP)
+# RFC-0048: Storage parity with Laravel's File Storage (disk operations, scoped / read-only / read-through disks, on-demand disks, storage drivers from packages, fakes, `storage:unlink`, local permissions, FTP/SFTP)
 
 - **Status:** Draft
 - **Created:** 2027-01-01
 - **Affects:**
-  - `@strutvane/framework`: the storage contract (`/contracts`, additive and optional only), `src/storage/` (disks, manager, signing, serving), `config/filesystems.ts`, the `Storage` facade, a new console command `storage:unlink`, three new problem codes;
+  - `@strutvane/framework`: the storage contract (`/contracts`, additive and optional only), `src/storage/` (disks, manager, signing, serving), `config/filesystems.ts`, a storage driver registry (`StorageDriverRegistryToken`, framework#204), the `Storage` facade, a new console command `storage:unlink`, three new problem codes;
   - `@strutvane/storage` (repo `strutvane-storage`): a follow-up that implements the new optional disk methods natively on its cloud disks, and adds FTP and SFTP drivers (§9). Nothing in this RFC forces a change there: every new method has a framework fallback.
-- **Amends (on acceptance):** [RFC-0002](0002-file-storage-and-uploads.md) §5 (disks and the manager), [RFC-0003](0003-errors-and-messages.md) (three codes, §8), [RFC-0029](0029-framework-extension-points.md) §5.3 (exposure of derived disks, §4.4).
+- **Amends (on acceptance):** [RFC-0002](0002-file-storage-and-uploads.md) §5 (disks and the manager), [RFC-0003](0003-errors-and-messages.md) (three codes, §8), [RFC-0029](0029-framework-extension-points.md) §5.3 (exposure of derived disks, §4.4), and [docs/17](../17-integration-map.md) (a container-token row for `StorageDriverRegistryToken`, §4.1).
+- **Closes:** framework#204 (storage drivers from packages, §4.1).
 - **Related:** ADR-0007 (tenancy), RFC-0002 (storage keys, signed links, served types), RFC-0029 §5.3 (`isPrivate`), RFC-0042 X1 (`parseJsonSafely`).
 - **Read against:** framework `origin/main` `37e1c00` (0.7.1 line). File references are to that commit.
 
@@ -17,7 +18,7 @@ Laravel's File Storage chapter is the feature set developers coming from Laravel
 |---|---|---|
 | S1 | **Disk operations**: `copy`, `move`, `copyTo` / `moveTo` (cross-disk, streamed), `prepend` / `append`, `json`, `missing`, `deleteMany`, `files` / `allFiles`, `directories` / `allDirectories`, `makeDirectory` / `deleteDirectory`, `getVisibility` / `setVisibility`, `path` (local disks only), `download` / `response` (safe HTTP responses), response content type and disposition on `temporaryUrl` (§2) | framework |
 | S2 | **Disk wrappers**: `scoped` (a prefix on any disk), `readOnly` (writes refused with a problem code), `read-through` (primary + fallback, copy on read) (§3) | framework |
-| S3 | **`Storage.build(config)`**: on-demand disks, validated exactly like `config/filesystems.ts` (§4) | framework |
+| S3 | **`Storage.build(config)`**: on-demand disks, validated exactly like `config/filesystems.ts` (§4); **storage drivers from packages** (`StorageDriverRegistryToken`, framework#204), so `config/filesystems.ts` and `FILESYSTEM_DISK` can name `s3`, `azure-blob`, `gcs` (§4.1) | framework |
 | S4 | **`Storage.fake()` / `Storage.persistentFake()`** with `assertExists`, `assertMissing`, `assertCount`, `assertDirectoryEmpty`, `assertEmpty` (§5) | framework |
 | S5 | **`node strut storage:unlink`** (§6) | framework |
 | S6 | **Local permissions**: file and folder modes per visibility, in config (§7) | framework |
@@ -103,6 +104,8 @@ export interface StorageDisk {
   path?(key: string): string
 }
 ```
+
+**Alignment with `@strutvane/storage`'s `CopyingDisk`.** The add-on's optional capability (storage PR #24: `copy(from, to): Promise<StoredFile>`, `move(from, to): Promise<StoredFile>`, detected by `isCopying(disk)`) has exactly the signatures of the optional `copy?` / `move?` above. So the add-on's cloud disks satisfy the framework contract as they are, and the `Filesystem` view calls their server-side copy instead of streaming through the app, with no change on either side. Once this ships, the add-on can type its disks against the framework's `StorageDisk` and drop its own interface (or keep it as an alias).
 
 Widening `temporaryUrl`'s options is compatible for both sides: callers may pass more, and an implementation typed with the old `{ expiresInSeconds }` still satisfies the interface (method parameters are bivariant).
 
@@ -256,6 +259,29 @@ An on-demand disk from the same config shape as one entry of `config/filesystems
 
 A manager created in code without a config (`createStorageManager({ default, disks })`) has no project root and refuses `build()` with a message saying so.
 
+### 4.1 Storage drivers from packages (framework#204)
+
+Before this RFC, `config/filesystems.ts` knew only `local` and `memory`, and a cloud disk needed the add-on to rebind `StorageManagerToken` (which turned off the framework's own disk building, nesting checks, exposure and signed mounts). Laravel's `Storage::extend('dropbox', fn)` lets any package add a driver name that config entries use. The framework gets the same, shaped like the cache and mail driver registries (`src/cache/drivers.ts`, `src/mail/drivers.ts`):
+
+```ts
+// a package's provider
+override register(app: Application): void {
+  app.make(StorageDriverRegistryToken).extend('gcs', (settings, context) => createGcsDisk(settings, context))
+}
+
+// config/filesystems.ts in the app
+default: env.string('FILESYSTEM_DISK', 'local'),   // may be 'gcs'
+disks: { gcs: { driver: 'gcs', bucket: env.string('GOOGLE_CLOUD_STORAGE_BUCKET') } }
+```
+
+- **Registry** (`src/storage/drivers.ts`): `StorageDriverRegistry.extend(driver, factory)`, `factories`, `seal()`; token `StorageDriverRegistryToken` (`strutvane.storage.drivers`), bound when the app is created so providers can use it in `register()`, sealed when storage is built. Each failure is a `BootError` naming the fix: a name that isn't `/^[a-z][a-z0-9_-]{0,63}$/` (`invalid_storage_driver_name`), no factory (`invalid_storage_driver`), a built-in name (`local`, `memory`, `scoped`, `read-through`) or a second registration of a name (`duplicate_storage_driver`: silently swapping a disk would change where files go), registration after boot (`storage_driver_after_boot`).
+- **Factory:** `(settings, { name, root, exposure }) => StorageDisk`, **synchronous** (boot is; a driver that needs an SDK returns a disk that loads it on first use, as the add-on already does). `settings` is the whole config entry, unchecked: the driver validates it. `exposure` is computed by the framework from the entry (`diskExposure`, RFC-0029 §5.3).
+- **Checks on what a factory returns:** it must be a disk named `context.name`, and it may not declare `exposure: 'private'` when the framework computed `'public'` (fail closed). A factory that throws stops boot with `invalid_filesystems_config`, naming the disk, the driver and the factory's message, never the settings (they may hold credentials).
+- **Unknown drivers still fail closed:** a disk whose driver nobody registered stops boot with `invalid_filesystems_config`, and the message lists the available drivers and says `node strut add storage`.
+- **What the framework still does for package disks:** exposure, `readOnly` wrapping, `scoped` / `read-through` disks built on them, `default` / `FILESYSTEM_DISK`, `isPrivate()`. **What it doesn't:** the local nesting check (not a folder) and signed-link mounts (the framework can't serve a bucket; the driver signs its own links, as the add-on does).
+- **Integration map:** one new container-token row in docs/17 (`StorageDriverRegistryToken`, provided by the framework, used by `@strutvane/storage` and any storage add-on), added with this RFC's acceptance.
+- **Add-on follow-up:** `@strutvane/storage` registers `s3`, `azure-blob` and `gcs` with `extend()` instead of (or besides, during a transition) rebinding `StorageManagerToken`. Nothing breaks if it keeps rebinding: a bound manager still wins, as today.
+
 ## 5. S4: fakes
 
 ```ts
@@ -342,7 +368,6 @@ Specification for the add-on's RFC and implementation:
 
 ## 10. Out of scope
 
-- Config-driven custom drivers (`Storage::extend('dropbox', fn)` with `driver: 'dropbox'` in config). Today an add-on registers disk instances; a driver registry is a separate RFC if a second add-on needs one.
 - Merged listings for read-through disks (§3.3).
 - Streaming `Range` requests in `response()` / signed links (a later item; today the whole file is sent).
 
@@ -358,6 +383,8 @@ Specification for the add-on's RFC and implementation:
 | A custom builder leaking bad input | the builder runs after validation and must return a string | traversal keys and out-of-range expiries never reach it |
 | Unbounded memory or loops | `json` capped (10 MiB default); `files`/`directories` bounded; `deleteDirectory` stops on a repeated page | large file refused by `json`; a disk whose delete does nothing |
 | World-readable private files | `permissions` validation refuses "other" bits on private modes and world-writable modes | boot refuses them; modes applied on put and `setVisibility` (POSIX only) |
+| A package driver claiming a public disk is private, or a factory error leaking credentials | the framework computes exposure and refuses a private claim on a public entry; factory errors are reported with the factory's message only, never the settings | a lying driver stops boot; a secret in the settings is absent from the boot error |
+| A driver silently replacing another (where files go changes) | built-in names reserved, each name once, registration sealed at boot | duplicate, built-in and late registrations are `BootError`s |
 | Removing real files with `storage:unlink` | only links/junctions removed; paths inside the app | real folder at the link path untouched |
 
 ## 12. Compatibility and migration
@@ -386,3 +413,4 @@ Specification for the add-on's RFC and implementation:
 ## Review log
 
 - 2027-01-01: drafted, with the framework implementation on `feat/storage-parity` (framework PR linked from the hub PR).
+- 2027-01-01: added §4.1 storage drivers from packages (framework#204) and the `CopyingDisk` alignment (§2.1); removed "config-driven custom drivers" from out of scope.
