@@ -123,6 +123,12 @@ node scripts/setup-workspace.mjs          # add --pull to fast-forward clean rep
 
 Bug reports from real apps and design feedback are the most valuable contributions right now. See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately: see [SECURITY.md](SECURITY.md).
 
+## Author
+
+Strutvane is created and maintained by **Vishwajit Mall** — [@vishwajitvm](https://github.com/vishwajitvm) · vishwajitmall50@gmail.com
+
+Trademarks: see [TRADEMARKS.md](TRADEMARKS.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Vishwajit Mall. The name Strutvane™ is covered by [TRADEMARKS.md](TRADEMARKS.md).
