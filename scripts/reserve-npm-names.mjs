@@ -31,7 +31,7 @@ const PACKAGES = {
   'design-crisp': 'strutvane-design-crisp',
   'design-vivid': 'strutvane-design-vivid',
   'design-glass': 'strutvane-design-glass',
-  files: 'strutvane-files',
+  storage: 'strutvane-storage', // renamed from files (2027-01-01); @strutvane/files keeps its placeholder
 }
 for (const id of [
   'agent-tools', 'queue-dashboard', 'redis', 'social-login', 'charts', 'dashboards', 'health',

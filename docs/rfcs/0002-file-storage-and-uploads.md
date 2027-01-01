@@ -2,7 +2,8 @@
 
 - **Status:** **Accepted** on 2026-11-14 by the project lead (standing approval).
 - **Created:** 2026-11-13
-- **Affects:** `@strutvane/contracts`, `@strutvane/framework` (new `/storage` and upload pipeline), new package `@strutvane/files`, `@strutvane/ui` (upload widgets)
+- **Affects:** `@strutvane/contracts`, `@strutvane/framework` (new `/storage` and upload pipeline), new package `@strutvane/storage`, `@strutvane/ui` (upload widgets)
+- **Renamed:** on 2027-01-01 the project lead renamed the package `@strutvane/files` to `@strutvane/storage` (repo `vishwajit-vm/strutvane-files` → `vishwajit-vm/strutvane-storage`) before its first release. This RFC now uses the new name; the design is unchanged.
 
 ## Summary
 
@@ -13,7 +14,7 @@ Handle files the Laravel way: storage disks and upload handling are built into t
    - a disk manager with local and in-memory drivers
    - a streaming upload pipeline that enforces limits *while bytes arrive*
    - an `UploadedFile` class with Laravel-style helpers
-3. **`@strutvane/files`:**
+3. **`@strutvane/storage`:**
    - cloud drivers
    - `file` / `image` / `files` model fields with validation and UI widgets
    - attachments, direct-to-cloud uploads, image variants, virus scanning, signed URLs and per-tenant quotas
@@ -58,7 +59,7 @@ const url = await storage.disk('s3').temporaryUrl('reports/2026-11.pdf', { expir
 
 ### 2. Responsibilities by layer
 
-| Concern | Contracts | Framework core | `@strutvane/files` |
+| Concern | Contracts | Framework core | `@strutvane/storage` |
 |---|---|---|---|
 | `StorageDisk` interface (put/get as streams, delete, exists, stat, list, url, temporaryUrl) | ✅ defines | implements `local` and `memory` (tests) | implements `s3` (also R2/MinIO), `azure-blob` (managed identity), `gcs` |
 | `config/filesystems.ts` disks, default disk, tenant key prefixing | | ✅ | |
@@ -128,7 +129,7 @@ export default defineFilesystemsConfig({
   disks: {
     local:  { driver: 'local', root: 'storage/app', visibility: 'private' },
     public: { driver: 'local', root: 'storage/app/public', visibility: 'public', url: '/storage' },
-    s3:     { driver: 's3', bucket: env.S3_BUCKET, region: env.S3_REGION },           // @strutvane/files
+    s3:     { driver: 's3', bucket: env.S3_BUCKET, region: env.S3_REGION },           // @strutvane/storage
     azure:  { driver: 'azure-blob', account: env.AZURE_STORAGE_ACCOUNT, container: env.AZURE_STORAGE_CONTAINER, auth: 'managed-identity' },
   },
   uploads: { maxFileSize: '25MB', maxFiles: 10, maxTotalSize: '100MB', tempDir: 'storage/tmp' },
@@ -144,7 +145,7 @@ The installer adds `FILESYSTEM_DISK`, `S3_*` and `AZURE_STORAGE_*` to `.env` and
 
 ## Compatibility & migration
 
-This is new functionality, so there are no breaking changes. The framework's core upload pipeline ships in Phase 1, together with the first forms. `@strutvane/files` ships in Phase 3, together with the UI widgets.
+This is new functionality, so there are no breaking changes. The framework's core upload pipeline ships in Phase 1, together with the first forms. `@strutvane/storage` ships in Phase 3, together with the UI widgets.
 
 ## Alternatives considered
 
