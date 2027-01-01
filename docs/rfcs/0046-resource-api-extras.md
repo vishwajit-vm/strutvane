@@ -1,6 +1,6 @@
 # RFC-0046: Resource API extras: options, count, export, bulk writes, trash, and related data (`include=*`, nested includes, related lists, relation counts)
 
-- **Status:** Proposed (requested by the project lead 2027-01-01). Lifecycle state: Draft (README §Lifecycle). Nothing here is in force until it is accepted.
+- **Status:** Accepted (the project lead, 2027-01-01: "Accept it"; decision #177). Lifecycle state: Accepted (README §Lifecycle).
 - **Revised:** 2027-01-01, after the architecture review (two blockers and seven major findings folded in: extras are opt-in for existing apps and never generated for an app's own controller, extras inherit `only`/`except`/per-action middleware, bulk delete is `POST …/bulk/delete`, the export stream has deadlines, CSV neutralising is by column kind, a Compatibility & migration section, the docs to update).
 - **Created:** 2027-01-01
 - **Affects:**
