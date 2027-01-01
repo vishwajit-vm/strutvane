@@ -7,9 +7,47 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Note 2027-01-01 — **R6 ecosystem nightly built** (hub branch `ci/ecosystem-nightly`, PR open, not merged): `.github/workflows/ecosystem-nightly.yml` (SQLite / PostgreSQL / MySQL on Linux; every released add-on via `node strut add` in seeded order, boot, API sign-in, CRUD + add-on route smoke, re-install no-op, `npm ls` artifact; failures open the issue "Ecosystem nightly failed") and the hub's first `ci.yml` (script unit tests). Driver unit tests 57/57 on Windows *(agent-reported)*; the first scheduled run happens only after the merge. How it works and what it does not cover yet: `docs/19-production-readiness.md` § "The ecosystem nightly (R6)"._
+_Last updated: 2027-01-01 ~06:15 IST — **overnight run 31 Dec → 1 Jan.** The lead: cap 50% weekly, strict ("stop immediately at 50%"); work on many packages in parallel; asleep from ~04:30 IST; approves staged versions in the morning. npm versions, staging and PR states below were checked at ~06:15 IST with `npm view`, the release-run logs and `gh pr view`. Agent numbers are *(agent-reported)*._
+- **Process:** decision #175 (the lead, 31 Dec): GitHub CI is the merge evidence in every repo; no more local 3× gates (hub#122). strutvane-tooling#18 (macOS off PRs, one required check `ci passed`, macOS in nightly and release), #19 (fewer Dependabot PRs) and #20 (release.yml `issues: write`; #18 had broken every release run at startup) are merged and synced.
+- **Live since the last update** (the lead approved; version + gitHead checked):
+  - 31 Dec evening: auth 0.5.8; backup, activity-log, privacy, pdf, settings, oauth-server, feature-flags, mail-templates, notification-channels, webhooks, api-explorer 0.1.1.
+  - First releases: form-builder, workflows, translations 0.1.0. files still gets 403 from npm on the stage request, with the same setup as pdf (npm support ticket; evidence in `packages/_work/files-npm-403-evidence.md`).
+  - 1 Jan ~03:15 IST: **framework 0.6.0** (f4aee15), create-strutvane 0.5.8 (61647bd), charts 0.2.0, dashboards 0.3.0, search 0.2.0, inspector 0.2.2, activity-log 0.1.2, api-explorer 0.1.2, media-library 0.1.2, comments 0.1.1, queue-dashboard 0.1.1. ~03:45 IST: design-vivid 0.5.1, pdf 0.1.2, webhooks 0.1.2.
+  - GitHub Releases exist for all of these except the ~03:45 batch (design-vivid v0.5.1, pdf v0.1.2, webhooks v0.1.2): create them.
+- **Staged, waiting for the lead's approval: 32 versions** (each release run's log says "has been staged"):
+  - **framework 0.6.1** (c9494c8; integration PR #175, patch fixes only);
+  - design-vivid 0.5.2 (#36 fix), design-crisp 0.5.1, design-strata 0.5.1;
+  - 28 add-on patches that accept framework 0.6: activity-log 0.1.3, agent-tools 0.1.1, api-explorer 0.1.3, backup 0.1.2, charts 0.2.1, comments 0.1.2, dashboards 0.3.1, feature-flags 0.1.2, form-builder 0.1.1, health 0.2.2, import-export 0.1.1, inspector 0.2.3, log-viewer 0.1.2, mail-templates 0.1.2, media-library 0.1.3, notification-channels 0.1.2, oauth-server 0.1.2, observability 0.1.4, privacy 0.1.2, queue-dashboard 0.1.2, redis 0.2.3, search 0.2.1, settings 0.1.2, social-login 0.3.3, tags 0.1.2, translations 0.1.1, webhooks 0.1.3, workflows 0.1.1.
+- **Not staged yet:**
+  - auth 0.5.9: auth#63 (accept framework 0.6) is open. Its CI against 0.6.0 found two framework MySQL keys missing from `DATABASE_ENV_KEYS`, and mysql2 3.27 needs TLS for MySQL 8.4. Both are fixed on the branch (b675b1d); CI is running.
+  - ui: ui#38 (accept framework 0.6) is merged, but there is no version PR yet. Two changesets wait on `main`, and `board-calendar-screens` is a **minor**. Decide whether this is ui 0.6.0 (ui#36 is the 0.6.0 draft).
+  - pdf: pdf#19 (accept framework 0.6) is open. pdf 0.1.2 is live now, so it can merge and get a version.
+- **Open PRs held, and why:**
+  - framework 0.7.0 #176 (#157 #171 #121 #122 #120 #123 #147) waits for 0.6.1 to go live. Left out: #167 (duplicates 0.6.0's tenancy reader, needs rework) and #150 W1 (CI red; its security review findings are in the private file).
+  - framework 0.6.2 fixes, after 0.6.1 is live (or folded into 0.7.0): #178 (`dev --port`), #179 (planned commands), #180 (factory sequences), #182 (belongsTo with any key name), #183 (signed links for private disks, under security review). #181 is a draft (trashed rows; needs an RFC note).
+  - The lockstep 0.6 core train drafts auth#62, ui#36, create-strutvane#56 and skeleton#36 ship together with the installer later.
+  - auth#56 (team read wildcard on global tables) is held for the lead. framework#170 is its framework half.
+  - Hold rule (each waits for its staged version to go live): import-export#20, api-explorer#23, dashboards#33, media-library#26, design-strata#24, design-vivid#34. create-strutvane#55 (readiness notes) can merge now.
+- **Hub:**
+  - The R6 ecosystem nightly is merged (hub#128, hub#129). Manual run 53052454438 was green on six entries: sqlite, sqlite-node26, postgres, postgres-teams, mysql, mariadb. The first scheduled run (01:17 UTC) has not been checked yet.
+  - ADR-0025 (LTS and release lines) is proposed and open for the lead (hub#124).
+  - Merged: the R1–R9 evidence summary (hub#126; best core package 4/9 *(agent-reported)*), RFC-0027 Amendment 2 (decision #176, hub#127), the RFC-0042 0.7 scope note (hub#108), and the support-window text fix (hub#125, strutvane-docs#46).
+  - Plan re-estimate merged (hub#123): ~1,410 agent-hours, ~40% done. At ~40% of the weekly allowance a week: core 1.0 with LTS ~23 Mar 2027, everything ~28 May 2027 (±30%; the audit is not booked).
+- **Issues filed:** tooling#21 (macOS × Node 26 never runs), strutvane-docs#47 (no 0.6.x docs line), skeleton#37 (CI skips coverage and integration), create-strutvane#57 (MariaDB own-server gets `DB_CONNECTION=mysql`), framework#170 (global tables in ResourceDescription), framework#177 (flaky MariaDB seeding and redact timing tests).
+- **For the lead:**
+  1. Approve the 32 staged versions (0.7.0 waits on framework 0.6.1).
+  2. ADR-0025 (hub#124).
+  3. auth#56.
+  4. framework#136 (debug-only include reason, RFC-0003 amendment) and #137 (trashed list key, RFC note, 0.7 minor).
+  5. Book the external auditor.
+  6. tooling#21 (where macOS × Node 26 runs).
+  7. The stale `next` dist-tags on ui, crisp and vivid (2FA).
+- **Lessons:**
+  1. Never merge into a release-enabled repo while it has a merged but unreleased version. Two slips were caught and fixed: create-strutvane#53 (folded into 0.5.8 by #54) and the design-vivid #25 mismerge (carried by #33).
+  2. Auto mode blocks templated review comments posted across many of our own PRs. Post only reviews written for each diff.
+  3. Check hard-coded `VERSION` constants in every version PR (backup#21 again).
 
-_Last updated: 2026-12-31 ~20:30 IST — **bottleneck fixes** (the lead: "first fix the bottleneck"; cap 30% weekly). Details: `docs/research/2026-12-31-delivery-bottlenecks.md`._
+_Previous update: 2026-12-31 ~20:30 IST — **bottleneck fixes** (the lead: "first fix the bottleneck"; cap 30% weekly). Details: `docs/research/2026-12-31-delivery-bottlenecks.md`._
 - macOS no longer runs on PRs (strutvane-tooling#18, merged 3948447) and Dependabot opens fewer PRs (tooling#19, merged 0a77e95); both synced to every library and app repo (`chore/sync-ci-1231`, `chore/sync-dependabot-1231`), except auth, form-builder and workflows, held until their merged versions are live. framework#161 also carries ws 8.23.4 (new high ws advisories failed the audit gate).
 - **Decision #175 (the lead, 31 Dec): GitHub CI is the merge evidence in every repo** (extends #151); no more local 3× gates.
 - Released notes for the lead's approvals: GitHub Releases tags v0.1.1 and media-library v0.1.1. auth 0.5.8 had not staged (its release run lost the macOS job); re-run 52632893797 attempt 2, waiting for a macOS runner.
