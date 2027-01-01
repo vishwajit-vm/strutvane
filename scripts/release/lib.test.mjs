@@ -24,7 +24,7 @@ import {
 describe('repo names', () => {
   test('repoSlug accepts every spelling the coordinator uses', () => {
     assert.equal(repoSlug('framework'), 'vishwajit-vm/strutvane-framework')
-    assert.equal(repoSlug('strutvane-files'), 'vishwajit-vm/strutvane-files')
+    assert.equal(repoSlug('strutvane-storage'), 'vishwajit-vm/strutvane-storage')
     assert.equal(repoSlug('create-strutvane'), 'vishwajit-vm/create-strutvane')
     assert.equal(repoSlug('strutvane'), 'vishwajit-vm/strutvane')
     assert.equal(repoSlug('someone/else'), 'someone/else')
@@ -34,7 +34,7 @@ describe('repo names', () => {
     assert.throws(() => repoSlug('a/b/c'), UsageError)
   })
   test('packageDir strips the org and the strutvane- prefix', () => {
-    assert.equal(packageDir('vishwajit-vm/strutvane-files'), 'files')
+    assert.equal(packageDir('vishwajit-vm/strutvane-storage'), 'storage')
     assert.equal(packageDir('create-strutvane'), 'create-strutvane')
   })
 })

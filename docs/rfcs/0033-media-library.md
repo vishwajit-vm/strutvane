@@ -62,17 +62,17 @@ Defaults that keep it safe: **deny by default** (no policy, no access); the file
 ### 2.2 Not in 0.1
 
 - **The UI** (upload field, gallery, a Media page): it needs ui's field-widget registries (catalogue U4). The API is shaped for it.
-- **Cloud disks, virus scanning, quotas, direct-to-cloud uploads:** `@strutvane/files` (§3). A disk files adds to the framework's `StorageManager` works here unchanged.
+- **Cloud disks, virus scanning, quotas, direct-to-cloud uploads:** `@strutvane/storage` (§3). A disk storage adds to the framework's `StorageManager` works here unchanged.
 - **Video and PDF previews** (poster frames, first-page thumbnails), **watermarks**, **AVIF/HEIC input**, **animated conversions** (only the first frame of a GIF or WebP is converted).
 - **Copying or moving media between records**, **media shared by several records**, **URL imports** (`addMediaFromUrl`: an SSRF surface; app code may fetch with the framework's `safeFetch` and pass the bytes).
 - **Automatic cleanup when a record is deleted:** the framework has no model-deleted event an add-on can listen to (gap 2, §11). 0.1 offers `media().clear(record)` and an orphan sweep in `media:clean`.
 - **Tenant-wide sweeps without naming the tenant:** `media:clean` takes `--tenant` in a tenancy app (gap 5).
 
-## 3. Relation to `@strutvane/files` and the framework (overlap, decided by decision #165)
+## 3. Relation to `@strutvane/storage` and the framework (overlap, decided by decision #165)
 
-RFC-0002 put attachments, image variants, EXIF stripping and signed download URLs in `@strutvane/files`, and files 0.1.0 shipped them: a `files` table with `(tenant, resource, record, field)` commits, `createVariantJob`/`runVariantJob` with sharp, a quota guard, ClamAV and cloud disks. The catalogue's later conflict **C7** split the two the Laravel way (Flysystem vs spatie/laravel-medialibrary). The overlap is real, so this RFC draws the line explicitly:
+RFC-0002 put attachments, image variants, EXIF stripping and signed download URLs in `@strutvane/storage`, and storage 0.1.0 (then named files) shipped them: a `files` table with `(tenant, resource, record, field)` commits, `createVariantJob`/`runVariantJob` with sharp, a quota guard, ClamAV and cloud disks. The catalogue's later conflict **C7** split the two the Laravel way (Flysystem vs spatie/laravel-medialibrary). The overlap is real, so this RFC draws the line explicitly:
 
-| Concern | Framework 0.5.8 | `@strutvane/files` 0.1 | `@strutvane/media-library` 0.1 |
+| Concern | Framework 0.5.8 | `@strutvane/storage` 0.1 | `@strutvane/media-library` 0.1 |
 |---|---|---|---|
 | disks (`local`, `memory`), `StorageManager`, tenant prefixes, signed links on disks | ✅ | adds S3, Azure, GCS through `StorageManager.extend` | **uses** the app's `StorageManager`; never adds a driver |
 | multipart parsing with limits while streaming, `UploadedFile`, `detectMime`, `mimeMatches`, `sanitizeFileName` | ✅ | | **uses** them; never re-implements |
@@ -81,7 +81,7 @@ RFC-0002 put attachments, image variants, EXIF stripping and signed download URL
 | named conversions shared by collections, responsive widths and `srcset` | | per-field variants | ✅ |
 | a policy-checked file route and a media manager list | | `temporaryUrl` per file id | ✅ (owner record's policy) |
 
-- **media-library never imports files** (add-ons never import each other). They meet only through the framework's `StorageManager`: a disk files registers is a disk media-library can name in `config/media.ts`.
+- **media-library never imports storage** (add-ons never import each other). They meet only through the framework's `StorageManager`: a disk storage registers is a disk media-library can name in `config/media.ts`.
 - **What is duplicated:** both packages strip image metadata and bound image dimensions before decoding. Each needs it for its own write path, and the code can't be shared without a framework seam. This is a **time-boxed exception** to the no-duplication rule (decision #165): the framework gets a shared image probe and strip in `/storage` (gap 6, framework#92), and files and media-library delete their copies in the release that adopts it.
 - **Serving rules come from the framework:** the inline/attachment decision uses the framework's `servedType()` / `isActiveContent()` and then narrows inline to the four raster types; no separate list is kept.
 - **Recommendation (open question 1):** files keeps field-bound uploads; its attachment and variant API stays as is in 0.1.x and is pointed at media-library in its docs for galleries and conversions. Neither package's 0.1 is changed by this RFC.
@@ -148,7 +148,7 @@ A collection is only ever one of the listed names, per table: `add()` to an unli
 4. **Metadata stripping** (default `images.stripMetadata: true`), always by the package's own pure-TS stripper, whichever driver is installed: the file is rewritten from its parsed structure **without re-encoding** (lossless, animation kept), keeping only image data. JPEG: an allowlist of markers (frame headers, Huffman/quantisation/arithmetic tables, restart interval, scan headers and scan data), the JFIF APP0 and Adobe APP14 **rebuilt from their fixed fields only** (their tails can hold a thumbnail or any payload), and ICC profiles (APP2); every other marker (APPn with EXIF, XMP, IPTC, JFXX thumbnails, COM, JPGn, reserved) is dropped, and a non-default EXIF **orientation is re-inserted as a minimal EXIF block holding only that tag**, so photos still display upright. PNG: critical, colour and animation chunks only, no `tEXt`/`zTXt`/`iTXt`/`eXIf`/`tIME`. WebP: image, alpha, animation and ICC chunks only, each animation frame rebuilt with its image and alpha sub-chunks only, the VP8X EXIF/XMP flags cleared. GIF: frames, graphic control and plain-text blocks and the looping extension only, no comments or foreign application extensions. Trailing bytes after the image end are dropped, which also breaks image/archive and image/script polyglots. The result is probed again and must have the same format and size, or the upload is `file_corrupt`.
 5. **Name:** the display name and file name go through `sanitizeFileName` (NFC, path parts, control and bidi characters removed, ≤ 255 characters); a caller-given `name` with control or bidi characters is the issue `invalid_characters`, not silently changed.
 
-Apps that need virus scanning or quotas run them before `add()` (or use `@strutvane/files` for that field).
+Apps that need virus scanning or quotas run them before `add()` (or use `@strutvane/storage` for that field).
 
 ### 5.3 Custom properties
 
@@ -170,7 +170,7 @@ interface ImageDriver {
 
 Stripping is not part of the driver (§5.2 step 4): it is the same pure-TS code for every driver, so an app's own driver can't weaken it.
 
-- **`sharpDriver()`** (the default when `sharp` resolves): `sharp` is an **optional peer dependency** (`"sharp": "^0.35.0"`, `peerDependenciesMeta.sharp.optional: true`; sharp's 0.x minors can break). sharp 0.35 has **no install script**: it ships prebuilt binaries as optional platform packages (`@img/sharp-<platform>`), so it installs under the synced `strict-allow-scripts=true` without an `allowScripts` entry (checked on 2026-12-28 with `npm view sharp@0.35.6 scripts`, and by `@strutvane/files`, which installs it the same way). Its WebAssembly build is not picked automatically (it needs an explicit `--cpu=wasm32` install) *(unverified)*. The prebuilt libvips binaries are LGPL-3.0-or-later *(unverified)*: an app that installs the optional peer takes that licence on, not this MIT package. The driver loads sharp with a dynamic `import('sharp')`; a binary that fails to load gives the boot warning, never a silent fallback. Workers run one media job at a time per process with `sharp.cache(false)`, since one 40 MP decode can take hundreds of MB. Every call sets `limitInputPixels` to `maxPixels`, `animated: false` (first frame), `failOn: 'error'`, `sequentialRead`, a 30 s timeout, auto-rotates by the EXIF orientation (the output has no metadata, so it is stored upright) and never enlarges.
+- **`sharpDriver()`** (the default when `sharp` resolves): `sharp` is an **optional peer dependency** (`"sharp": "^0.35.0"`, `peerDependenciesMeta.sharp.optional: true`; sharp's 0.x minors can break). sharp 0.35 has **no install script**: it ships prebuilt binaries as optional platform packages (`@img/sharp-<platform>`), so it installs under the synced `strict-allow-scripts=true` without an `allowScripts` entry (checked on 2026-12-28 with `npm view sharp@0.35.6 scripts`, and by `@strutvane/storage`, which installs it the same way). Its WebAssembly build is not picked automatically (it needs an explicit `--cpu=wasm32` install) *(unverified)*. The prebuilt libvips binaries are LGPL-3.0-or-later *(unverified)*: an app that installs the optional peer takes that licence on, not this MIT package. The driver loads sharp with a dynamic `import('sharp')`; a binary that fails to load gives the boot warning, never a silent fallback. Workers run one media job at a time per process with `sharp.cache(false)`, since one 40 MP decode can take hundreds of MB. Every call sets `limitInputPixels` to `maxPixels`, `animated: false` (first frame), `failOn: 'error'`, `sequentialRead`, a 30 s timeout, auto-rotates by the EXIF orientation (the output has no metadata, so it is stored upright) and never enlarges.
 - **`pureDriver`** (when sharp is missing or `images.driver: 'pure'`): **does not resize**: conversions are recorded as `skipped` with the reason `no_image_driver`, the original is still stored and served. Probing and stripping work the same as with sharp. One warning at boot says how to enable conversions (`npm install sharp`), only when a collection has conversions or responsive widths.
 - An app may bind its own driver (`MediaImageDriverToken`), for example one that calls an image service.
 
@@ -389,8 +389,8 @@ It prints: run `node strut migrate`; `npm install sharp` for conversions; list t
 
 ## 15. Open questions (decided at acceptance, 2026-12-28)
 
-1. **files overlap:** should files' attachments and variants be deprecated in favour of media-library? *Recommended:* no change in 0.1; files' docs point to media-library for galleries and conversions; decide at files 0.2 once the framework image-safety helper (gap 6) exists.
-   - **Decision:** no change to files in 0.1; files' docs say "variants for field-bound files; use media-library for galleries and conversions"; revisit at files 0.2 after framework#92. **Why:** decision #165 splits them the Laravel way (C7), and neither package imports the other.
+1. **storage overlap:** should storage's attachments and variants be deprecated in favour of media-library? *Recommended:* no change in 0.1; storage's docs point to media-library for galleries and conversions; decide at storage 0.2 once the framework image-safety helper (gap 6) exists.
+   - **Decision:** no change to storage in 0.1; storage's docs say "variants for field-bound files; use media-library for galleries and conversions"; revisit at storage 0.2 after framework#92. **Why:** decision #165 splits them the Laravel way (C7), and neither package imports the other.
 2. **Polymorphic table vs per-model foreign keys:** *Recommended:* the polymorphic table (§4); revisit when morph relations land (gap 1).
    - **Decision:** the polymorphic table, with canonical `model_id` from the loaded record and a column shape kept compatible with a future morph map. **Why:** each row belongs to one record and its files live outside the database, so a foreign key can't clean them up anyway.
 3. **Public disks:** allow them for `responsive` images on a CDN? *Recommended:* refused in 0.1; a per-collection `public: true` with a separate public disk later.

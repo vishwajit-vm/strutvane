@@ -80,7 +80,7 @@
 ### Phase 1 progress (updated 2026-11-14)
 
 - ✅ **Implemented locally** (`0.1.0-next.0`, unpublished): `contracts`, `core`, `devkit`, `cli` + `strutvane` launcher, `create-strutvane`, `framework`, `auth` (ahead of Phase 2: policies, tenancy, identity, audit and the app provider), `ui` (ahead of Phase 3: the manifest-driven renderer) and `@strutvane/logs`.
-- ✅ **`@strutvane/files`** built locally ([RFC-0002](rfcs/0002-file-storage-and-uploads.md) layer 3), ahead of its Phase 3 slot.
+- ✅ **`@strutvane/storage`** built locally ([RFC-0002](rfcs/0002-file-storage-and-uploads.md) layer 3), ahead of its Phase 3 slot.
 - ✅ **Security review** of every implemented package, with fixes and regression tests landed. The resulting normative rules are in the specs: CLI project detection and production guard ([09 §1.1, §4](09-cli-reference.md)), tenant resolution, rate limits and policy binding ([07](07-package-auth.md), [ADR-0017](adr/0017-allow-rules-bind-fail-closed-on-null-actor-values.md)), the HTTP hook protocol ([17 §4](17-integration-map.md#4-hooks-where-packages-plug-into-each-others-pipelines)) and the log viewer and redaction rules ([RFC-0004](rfcs/0004-logs-package.md)).
 - ✅ **End-to-end local journey** (`node scripts/e2e-local.mjs` in the hub): create a project from the local packages, install, generate, migrate and serve. Green.
 - **Pending:** publishing the `next` pre-releases to npm ([ADR-0016](adr/0016-release-flow-version-on-main.md)); framework hardening still in progress; Gate 1 (tutorial and cross-OS check).
@@ -117,7 +117,7 @@
 - `full` preset end-to-end, with one `pnpm dev` for API + UI.
 - UI-only preset against arbitrary OpenAPI.
 - **Form error handling** (RFC-0003 §4, all 16 categories): field and form messages, focus management, keeping the draft on 401, conflict view, offline autosave and idempotent retry.
-- **`@strutvane/files`** ([RFC-0002](rfcs/0002-file-storage-and-uploads.md)): S3 and Azure Blob drivers, `file`/`image`/`files` fields, attachments, presigned uploads, image variants, signed URLs. Dropzone widgets in the UI.
+- **`@strutvane/storage`** (named `@strutvane/files` until 2027-01-01; [RFC-0002](rfcs/0002-file-storage-and-uploads.md)): S3 and Azure Blob drivers, `file`/`image`/`files` fields, attachments, presigned uploads, image variants, signed URLs. Dropzone widgets in the UI.
 
 **Gate 3:**
 - "Build a B2B app (10 models, auth, RBAC, UI) in 2 hours" tutorial validated with 5 external developers. Median ≤ 2 h.
@@ -157,7 +157,7 @@
 **Priority order, driven by user demand:**
 
 1. **`@strutvane/notify`:** email/SMS/push/in-app/Slack/Teams notifications, templates, preferences, digests.
-2. ~~`@strutvane/files`~~ **moved earlier** (see Phase 1 and Phase 3, [RFC-0002](rfcs/0002-file-storage-and-uploads.md)).
+2. ~~`@strutvane/storage`~~ **moved earlier** (see Phase 1 and Phase 3, [RFC-0002](rfcs/0002-file-storage-and-uploads.md)).
 3. **`@strutvane/logs`:** log/audit shipping, retention, SIEM export, log explorer UI.
 4. **`@strutvane/reports`:** saved queries, scheduled reports, PDF/XLSX export, report builder UI.
 5. **`@strutvane/payments` + `billing`:** Stripe/Razorpay/Adyen adapters, subscriptions, invoices, tenant plans and limits.

@@ -241,7 +241,7 @@ Labels are catalog keys (`form-builder.screen.*`) registered with `app.addMessag
 
 Dependencies: `@strutvane/framework` as peer + dev only; no other add-on is imported. docs/17 rows are added with this RFC's acceptance: §3, §6 and §7.
 
-**Overlap with other packages (decided, #166):** form-builder uses the framework's `parseMultipart`, `UploadedFile`, `detectMime` and `StorageManager` and re-implements none of them (D21's framework layer, so D21 needs no amendment). `@strutvane/files` owns field-bound uploads, scanning and quotas; form-builder doesn't scan (the scanner isn't a framework contract, gap 15) and keeps no quota beyond §6.3's budget. media-library: galleries, no overlap. mail-templates: the submission mail is a code-defined notification; editable templates are out of scope. notification-channels: `mail` channel only. webhooks: out of scope until a submission event exists (§14 Q9). None of them imports another.
+**Overlap with other packages (decided, #166):** form-builder uses the framework's `parseMultipart`, `UploadedFile`, `detectMime` and `StorageManager` and re-implements none of them (D21's framework layer, so D21 needs no amendment). `@strutvane/storage` owns field-bound uploads, scanning and quotas; form-builder doesn't scan (the scanner isn't a framework contract, gap 15) and keeps no quota beyond §6.3's budget. media-library: galleries, no overlap. mail-templates: the submission mail is a code-defined notification; editable templates are out of scope. notification-channels: `mail` channel only. webhooks: out of scope until a submission event exists (§14 Q9). None of them imports another.
 
 ## 7. CSV export
 

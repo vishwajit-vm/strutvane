@@ -72,7 +72,7 @@ Every question has a flag, so `--yes` (or CI, or no terminal) takes the defaults
 | 16 | Data | First admin account | email **admin@\<name\>.test**; password generated and shown once (or typed, masked) | — |
 | 17 | Data | Sample data | **yes for the admin starter**, no | — |
 | 18 | Infra | Cache, queue and sessions | **database (no extra service)**, Redis | `@strutvane/redis` |
-| 19 | Infra | File storage | **local disk**, S3-compatible | `@strutvane/files` |
+| 19 | Infra | File storage | **local disk**, S3-compatible | `@strutvane/storage` |
 | 20 | Infra | Production mailer | **decide later** (dev uses the inbox/Mailpit), SMTP, Resend, Postmark, SES | framework |
 | 21 | Infra | Language, time zone, currency | **en**, **detected time zone**, **USD** | framework |
 | 22 | Features | Extra features (multi-select, grouped, popular first, type to search) | **log viewer** preselected; see below | one per pick |
@@ -281,7 +281,7 @@ Everything lives in the GitHub org **`vishwajit-vm`**, one repo per role, exactl
 | Fortify + Sanctum | `strutvane-auth` | `@strutvane/auth` |
 | Filament / Nova | `strutvane-ui` | `@strutvane/ui` (behaviour; no look of its own) |
 | (starter-kit looks) | `strutvane-design-strata` (the default once published, ADR-0024), `strutvane-design-crisp` (default until then), `strutvane-design-vivid` | `@strutvane/design-crisp`, `@strutvane/design-vivid` (§5.1) |
-| Horizon, Telescope, Cashier, Scout, Socialite… | `strutvane-log-viewer` (from today's logs), `strutvane-files`, later one repo per add-on | `@strutvane/<name>` |
+| Horizon, Telescope, Cashier, Scout, Socialite… | `strutvane-log-viewer` (from today's logs), `strutvane-storage`, later one repo per add-on | `@strutvane/<name>` |
 | (governance) | `strutvane`: the ecosystem hub (blueprint, ADRs, RFCs, roadmap, spikes, package index) | — |
 
 - **Add-ons depend on the published `@strutvane/framework`** from npm, never on local links in committed code. For changing several repos at once, contributors use a dev-only umbrella workspace (`scripts/setup-workspace.mjs`, npm workspaces linking sibling clones, never committed), like Laravel's composer path repositories.

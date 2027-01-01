@@ -182,7 +182,7 @@ CREATE POLICY tenant_isolation ON products
 | Validation & business logic | Standard Schema validation on every input, idempotency, rate limits | ✅ |
 | Web frontend security | CSP, headers, cookie flags | ✅ |
 | API & web service | problem+json, CORS, content-type enforcement, versioning | ✅ |
-| File handling | Framework uploads: content-sniffed MIME types, active content (SVG/HTML) never matched by wildcards, lowercase validated keys, `tenantDisk()` / `storage.forTenant(id)`, signed links (HKDF subkey) served by `serveSignedFile` with `nosniff` and a sandbox CSP. `@strutvane/files` adds cloud disks, image safety, AV scanning and quotas (RFC-0002) | Phase 1 (framework), files package built locally |
+| File handling | Framework uploads: content-sniffed MIME types, active content (SVG/HTML) never matched by wildcards, lowercase validated keys, `tenantDisk()` / `storage.forTenant(id)`, signed links (HKDF subkey) served by `serveSignedFile` with `nosniff` and a sandbox CSP. `@strutvane/storage` adds cloud disks, image safety, AV scanning and quotas (RFC-0002) | Phase 1 (framework), files package built locally |
 | Authentication | Identity adapter, scrypt password hashing, MFA, passkeys | ✅ |
 | Session management | Rotation, timeouts, revoke | ✅ |
 | Authorization | Policy engine, RBAC/ABAC, field-level, tenancy | ✅ |

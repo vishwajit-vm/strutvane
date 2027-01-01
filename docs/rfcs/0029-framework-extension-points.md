@@ -401,7 +401,7 @@ interface StorageManager {
 - **Failure behaviour:** `false` for anything unproven. An unknown name throws.
 - **Impact:**
   - An optional contract member, and a new method on an exported interface. The method breaks anyone who implements `StorageManager` themselves, so the changeset lists it.
-  - `@strutvane/files` declares `exposure` on its cloud drivers in its next release. Until then its disks answer `false`, and privacy or backup refuse them with a message naming the fix.
+  - `@strutvane/storage` declares `exposure` on its cloud drivers in its next release. Until then its disks answer `false`, and privacy or backup refuse them with a message naming the fix.
   - Privacy and backup delete their config readers.
 - **Tests:**
   - each config rule: `url`, `visibility`, a served mount;
