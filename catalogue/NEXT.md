@@ -22,15 +22,16 @@ PR (merge commit; the only conflict was decision #130 in `spikes/CONSISTENCY-202
   invalid release still fails the build (test in `builder.test.ts`).
 - **Source:** form-builder (`content`), translations (`data`) and workflows (`back-office`) are
   `released` since `0.5`, categories as their packages publish them; `framework` = each 0.1.0's
-  range. Needs the live npm snapshot (recorded 2027-01-02, 56 names). notification-channels 0.1.5
-  (category `integrations`, notification-channels#29/#30) is live, so the build accepts it. **Still
-  red:** workflows 0.1.0–0.1.3 (61-character description, tag `state machines`). Fix: workflows#23,
-  version PR workflows#24 (0.1.4). Then the lead approves 0.1.4 and deprecates the old ones:
-  `npm deprecate @strutvane/workflows@"<0.1.4" "catalogue manifest fixed in 0.1.4"`.
-- **To finish:** `node src/cli/catalogue.ts build` (live; records the snapshot, writes
-  catalogue.json), `check --offline --docs <strutvane-docs main> --record-known known-findings.json`,
-  review the known-findings diff, `npm run ci`, commit, push; merge on green CI.
-- `known-findings.json` on the live snapshot: 309 entries (manifest 248, docs 59, repos 2). Most
+  range.
+- **Finished 2027-01-02 ~08:35 IST:** workflows 0.1.4 is live, 0.1.0–0.1.3 are deprecated on npm
+  (the lead), notification-channels 0.1.5 and design-strata 0.5.4 are live. The live `build` wrote
+  `catalogue.json`: 50 packages (37 published), 6 in history; the four old workflows versions are
+  skipped with a warning. 33 published entries accept framework 0.8 (every published add-on and
+  design except crisp and vivid, whose newest releases don't accept 0.8 yet).
+- `known-findings.json` on the live snapshot: 309 entries (manifest 248, docs 59, repos 2), against
+  strutvane-docs `main` a306ba1. The last re-record swapped one entry: design-strata 0.5.3's "range does
+  not accept framework 0.8" (0.5.4 accepts it) for 0.5.4's "catalogue fields without manifestVersion"
+  (the same finding 0.5.0–0.5.3 have). Most
   manifest ones are add-on releases since 2026-12-29 whose description is over 60 characters (the
   build lists those with the source's text).
 
