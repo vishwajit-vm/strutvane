@@ -66,6 +66,7 @@ You need one for any change to:
 | [0042](0042-addon-seams-0-7.md) | Add-on seams for framework 0.7: a vetted fetch for user-supplied URLs, tenancy context reads, safe writes (`update()`, `lockForUpdate()`), a configurable locale list, secret helpers, the event tenant, one clock, query timing, small exports; later batches sketched | Accepted (2026-12-29) |
 | [0046](0046-resource-api-extras.md) | Resource API extras: `/options`, `/count`, `/export`, bulk create/update/delete, trash (`/trashed`, force delete, bulk restore), and related data (`include=*`, nested includes, related list routes, `withCount`) | Accepted 2027-01-01 (#177) |
 | [0048](0048-storage-parity.md) | Storage parity with Laravel's File Storage: disk operations (copy, move, cross-disk copies, append, directories, visibility, downloads), scoped / read-only / read-through disks, `Storage.build`, storage drivers from packages (framework#204), `Storage.fake`, `storage:unlink`, local permissions; FTP/SFTP specified for `@strutvane/storage` | Accepted 2027-01-01 (#178) |
+| [0049](0049-scheduled-work-per-tenant.md) | Scheduled work once per tenant: `schedule.…().eachTenant()` runs a task inside each tenant of the `TenantDirectory` (failure, timeout and lock rules, audit logs), and auth binds the directory over its teams (framework#210) | Draft |
 
 ## Template
 
