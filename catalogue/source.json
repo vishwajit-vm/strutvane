@@ -376,16 +376,17 @@
       "kind": "package",
       "npm": "@strutvane/form-builder",
       "repo": "strutvane-form-builder",
-      "status": "planned",
+      "status": "released",
       "phase": 7,
-      "category": "back-office",
+      "category": "content",
       "tags": [
         "forms",
         "custom-fields"
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-form-builder#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.8",
+      "since": "0.5"
     },
     {
       "id": "framework",
@@ -904,16 +905,17 @@
       "kind": "package",
       "npm": "@strutvane/translations",
       "repo": "strutvane-translations",
-      "status": "planned",
+      "status": "released",
       "phase": 7,
-      "category": "content",
+      "category": "data",
       "tags": [
         "i18n",
         "languages"
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-translations#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.0",
+      "since": "0.5"
     },
     {
       "id": "ui",
@@ -977,7 +979,7 @@
       "kind": "package",
       "npm": "@strutvane/workflows",
       "repo": "strutvane-workflows",
-      "status": "planned",
+      "status": "released",
       "phase": 7,
       "category": "back-office",
       "tags": [
@@ -986,7 +988,8 @@
       ],
       "popular": false,
       "docs": "https://github.com/vishwajit-vm/strutvane-workflows#readme",
-      "framework": "^1.0"
+      "framework": "^0.5.8",
+      "since": "0.5"
     },
     {
       "id": "cli",

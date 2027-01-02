@@ -109,11 +109,6 @@
     },
     {
       "check": "docs",
-      "subject": "docs:form-builder",
-      "message": "status is \"available\" in the docs but \"planned\" in the catalogue"
-    },
-    {
-      "check": "docs",
       "subject": "docs:framework",
       "message": "phase is 1 in the docs but none in the catalogue"
     },
@@ -294,11 +289,6 @@
     },
     {
       "check": "docs",
-      "subject": "docs:translations",
-      "message": "status is \"available\" in the docs but \"planned\" in the catalogue"
-    },
-    {
-      "check": "docs",
       "subject": "docs:ui",
       "message": "phase is 1 in the docs but none in the catalogue"
     },
@@ -308,13 +298,33 @@
       "message": "phase is 5 in the docs but none in the catalogue"
     },
     {
-      "check": "docs",
-      "subject": "docs:workflows",
-      "message": "status is \"available\" in the docs but \"planned\" in the catalogue"
+      "check": "manifest",
+      "subject": "@strutvane/activity-log@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
       "check": "manifest",
-      "subject": "@strutvane/activity-log@0.1.0",
+      "subject": "@strutvane/activity-log@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/activity-log@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/activity-log@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/activity-log@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/activity-log@0.1.5",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
@@ -324,17 +334,102 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/agent-tools@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/agent-tools@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/agent-tools@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/api-explorer@0.1.0",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.5",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.6",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/backup@0.1.0",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
       "check": "manifest",
       "subject": "@strutvane/backup@0.1.0",
+      "message": "strutvane.installs.env[0] (\"BACKUP_KEY\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.1",
+      "message": "strutvane.installs.env[0] (\"BACKUP_KEY\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.2",
+      "message": "strutvane.installs.env[0] (\"BACKUP_KEY\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.3",
+      "message": "strutvane.installs.env[0] (\"BACKUP_KEY\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.4",
       "message": "strutvane.installs.env[0] (\"BACKUP_KEY\").description is too long (at most 120 characters)"
     },
     {
@@ -379,6 +474,46 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/charts@0.2.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.2.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.2.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.2.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.3.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.3.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.3.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.3.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/dashboards@0.1.0",
       "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
     },
@@ -425,6 +560,66 @@
     {
       "check": "manifest",
       "subject": "@strutvane/dashboards@0.2.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.3",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.3",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.4",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.4",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.5",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.3.5",
       "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
     },
     {
@@ -435,7 +630,7 @@
     {
       "check": "manifest",
       "subject": "@strutvane/design-crisp@0.2.0-next.1",
-      "message": "framework range \"^0.2.0-next.0\" does not accept the current framework 0.5.9; release a version whose strutvane.compat includes it"
+      "message": "framework range \"^0.2.0-next.0\" does not accept the current framework 0.8.0; release a version whose strutvane.compat includes it"
     },
     {
       "check": "manifest",
@@ -454,12 +649,107 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.5.1",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.5.2",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.5.2",
+      "message": "framework range \"^0.5.0 || ^0.6.0 || ^0.7.0\" does not accept the current framework 0.8.0; release a version whose strutvane.compat includes it"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/design-strata@0.5.0",
       "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/design-strata@0.5.1",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-strata@0.5.2",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-strata@0.5.3",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-strata@0.5.3",
+      "message": "framework range \"^0.5.0 || ^0.6.0 || ^0.7.0\" does not accept the current framework 0.8.0; release a version whose strutvane.compat includes it"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-vivid@0.5.1",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-vivid@0.5.2",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-vivid@0.6.0",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-vivid@0.6.0",
+      "message": "framework range \"^0.5.0 || ^0.6.0 || ^0.7.0\" does not accept the current framework 0.8.0; release a version whose strutvane.compat includes it"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/feature-flags@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/feature-flags@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/feature-flags@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/feature-flags@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/feature-flags@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/form-builder@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/form-builder@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/form-builder@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/form-builder@0.1.3",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
@@ -474,6 +764,36 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/import-export@0.1.2",
+      "message": "declares catalogue fields (category, description, docs, id, installs, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/import-export@0.1.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/import-export@0.2.0",
+      "message": "declares catalogue fields (category, description, docs, id, installs, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/import-export@0.2.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/import-export@0.2.1",
+      "message": "declares catalogue fields (category, description, docs, id, installs, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/import-export@0.2.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/inspector@0.1.0",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
@@ -520,6 +840,46 @@
     {
       "check": "manifest",
       "subject": "@strutvane/inspector@0.2.1",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.2",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.3",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.4",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.5",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.5",
       "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
     },
     {
@@ -540,11 +900,61 @@
     {
       "check": "manifest",
       "subject": "@strutvane/log-viewer@0.1.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.3",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.3",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.4",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.4",
       "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
     },
     {
       "check": "manifest",
       "subject": "@strutvane/mail-templates@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/mail-templates@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/mail-templates@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/mail-templates@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/mail-templates@0.1.4",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
@@ -561,6 +971,36 @@
       "check": "manifest",
       "subject": "@strutvane/media-library@0.1.0",
       "message": "strutvane.installs.env[1] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.1",
+      "message": "strutvane.category is \"data\" but the hub files it under \"back-office\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.2",
+      "message": "strutvane.category is \"data\" but the hub files it under \"back-office\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.3",
+      "message": "strutvane.category is \"data\" but the hub files it under \"back-office\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.4",
+      "message": "strutvane.category is \"data\" but the hub files it under \"back-office\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.5",
+      "message": "strutvane.category is \"data\" but the hub files it under \"back-office\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.6",
+      "message": "strutvane.category is \"data\" but the hub files it under \"back-office\"; change one of them"
     },
     {
       "check": "manifest",
@@ -619,6 +1059,26 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.1",
+      "message": "strutvane.category is \"communication\" but the hub files it under \"integrations\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.2",
+      "message": "strutvane.category is \"communication\" but the hub files it under \"integrations\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.3",
+      "message": "strutvane.category is \"communication\" but the hub files it under \"integrations\"; change one of them"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.4",
+      "message": "strutvane.category is \"communication\" but the hub files it under \"integrations\"; change one of them"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/oauth-server@0.1.0",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
@@ -630,6 +1090,46 @@
     {
       "check": "manifest",
       "subject": "@strutvane/oauth-server@0.1.0",
+      "message": "strutvane.installs.env[3] (\"OAUTH_SERVER_KEY_ROTATION_DAYS\").secret OAUTH_SERVER_KEY_ROTATION_DAYS looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.1",
+      "message": "strutvane.installs.env[2] (\"OAUTH_SERVER_ACCESS_TOKEN_TTL\").secret OAUTH_SERVER_ACCESS_TOKEN_TTL looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.1",
+      "message": "strutvane.installs.env[3] (\"OAUTH_SERVER_KEY_ROTATION_DAYS\").secret OAUTH_SERVER_KEY_ROTATION_DAYS looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.2",
+      "message": "strutvane.installs.env[2] (\"OAUTH_SERVER_ACCESS_TOKEN_TTL\").secret OAUTH_SERVER_ACCESS_TOKEN_TTL looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.2",
+      "message": "strutvane.installs.env[3] (\"OAUTH_SERVER_KEY_ROTATION_DAYS\").secret OAUTH_SERVER_KEY_ROTATION_DAYS looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.3",
+      "message": "strutvane.installs.env[2] (\"OAUTH_SERVER_ACCESS_TOKEN_TTL\").secret OAUTH_SERVER_ACCESS_TOKEN_TTL looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.3",
+      "message": "strutvane.installs.env[3] (\"OAUTH_SERVER_KEY_ROTATION_DAYS\").secret OAUTH_SERVER_KEY_ROTATION_DAYS looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.4",
+      "message": "strutvane.installs.env[2] (\"OAUTH_SERVER_ACCESS_TOKEN_TTL\").secret OAUTH_SERVER_ACCESS_TOKEN_TTL looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.4",
       "message": "strutvane.installs.env[3] (\"OAUTH_SERVER_KEY_ROTATION_DAYS\").secret OAUTH_SERVER_KEY_ROTATION_DAYS looks like a credential; set \"secret\": true so it never gets a value in .env.example"
     },
     {
@@ -654,7 +1154,47 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/observability@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/observability@0.1.5",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/observability@0.1.6",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/pdf@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/pdf@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/pdf@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/pdf@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/pdf@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/pdf@0.1.5",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
@@ -664,7 +1204,47 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/privacy@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/privacy@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/privacy@0.2.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/privacy@0.2.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/queue-dashboard@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/queue-dashboard@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/queue-dashboard@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/queue-dashboard@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/queue-dashboard@0.1.4",
       "message": "strutvane.description is too long (at most 60 characters)"
     },
     {
@@ -695,6 +1275,46 @@
     {
       "check": "manifest",
       "subject": "@strutvane/search@0.1.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.3",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.2.3",
       "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
     },
     {
@@ -704,6 +1324,26 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/settings@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/settings@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/settings@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/settings@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/social-login@0.2.0",
       "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
     },
@@ -750,6 +1390,36 @@
     {
       "check": "manifest",
       "subject": "@strutvane/social-login@0.3.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.3",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.3",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.4",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.4",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.5",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.5",
       "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
     },
     {
@@ -759,8 +1429,113 @@
     },
     {
       "check": "manifest",
+      "subject": "@strutvane/tags@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/tags@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/tags@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/tags@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/translations@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/translations@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/translations@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/translations@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
       "subject": "@strutvane/webhooks@0.1.0",
       "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/webhooks@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/webhooks@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/webhooks@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/webhooks@0.1.4",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/webhooks@0.1.5",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.0",
+      "message": "strutvane.tags[1] must be lower-case words joined by dashes"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.1",
+      "message": "strutvane.tags[1] must be lower-case words joined by dashes"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.2",
+      "message": "strutvane.tags[1] must be lower-case words joined by dashes"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/workflows@0.1.3",
+      "message": "strutvane.tags[1] must be lower-case words joined by dashes"
     },
     {
       "check": "repos",

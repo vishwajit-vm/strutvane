@@ -22,9 +22,17 @@ PR (merge commit; the only conflict was decision #130 in `spikes/CONSISTENCY-202
   invalid release still fails the build (test in `builder.test.ts`).
 - **Source:** form-builder (`content`), translations (`data`) and workflows (`back-office`) are
   `released` since `0.5`, categories as their packages publish them; `framework` = each 0.1.0's
-  range. Needs the live npm snapshot, which today fails the build on notification-channels 0.1.4
-  (category `communication`) and workflows 0.1.0–0.1.3. Fixes: notification-channels#29 (0.1.5)
-  and workflows#23 (0.1.4).
+  range. Needs the live npm snapshot (recorded 2027-01-02, 56 names). notification-channels 0.1.5
+  (category `integrations`, notification-channels#29/#30) is live, so the build accepts it. **Still
+  red:** workflows 0.1.0–0.1.3 (61-character description, tag `state machines`). Fix: workflows#23,
+  version PR workflows#24 (0.1.4). Then the lead approves 0.1.4 and deprecates the old ones:
+  `npm deprecate @strutvane/workflows@"<0.1.4" "catalogue manifest fixed in 0.1.4"`.
+- **To finish:** `node src/cli/catalogue.ts build` (live; records the snapshot, writes
+  catalogue.json), `check --offline --docs <strutvane-docs main> --record-known known-findings.json`,
+  review the known-findings diff, `npm run ci`, commit, push; merge on green CI.
+- `known-findings.json` on the live snapshot: 309 entries (manifest 248, docs 59, repos 2). Most
+  manifest ones are add-on releases since 2026-12-29 whose description is over 60 characters (the
+  build lists those with the source's text).
 
 ## `catalogue/1229-strata` (2026-12-29, agent for the account A coordinator): PR into `catalogue/1229-released-addons`, not merged
 
