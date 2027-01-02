@@ -21,10 +21,12 @@
 | [0017](0017-allow-rules-bind-fail-closed-on-null-actor-values.md) | Allow rules bind fail-closed when a referenced actor value is null | Accepted (refines 0008) |
 | [0018](0018-staged-npm-publishing.md) | CI stages npm releases; a maintainer approves each version with 2FA before it goes live | Accepted (refines 0016) |
 | [0019](0019-script-free-api-docs-page.md) | The framework serves its own script-free API docs page at `/docs` | Accepted under standing approval (refines 0011; supersedes the Scalar row of 11) |
+| [0020](0020-versioning-branches-and-support-policy.md) | Laravel-style versioning: one release train, version branches per line, 18/24-month support (written for a monorepo) | Proposed; revised by 0025 |
 | [0021](0021-generated-apps-may-commit-production-docker-files.md) | Generated apps may commit a production Dockerfile and a dev container (opt-in) | Accepted (refines 0006) |
 | [0022](0022-laravel-style-log-channels.md) | Logging in the framework with Laravel-style channels from `.env`; UI in `log-viewer` | Accepted (refines 0015, RFC-0004) |
 | [0023](0023-native-identity-engine-default.md) | Strutvane's own identity engine is the default; Better Auth retired as default | Accepted (supersedes 0013; refines 0005) |
 | [0024](0024-strata-becomes-the-default-design.md) | Strata becomes the default design; Crisp stays as an option | Accepted (2026-12-28, delegated by the project lead; supersedes the "Crisp default" of blueprint 18 §5.1 and decision #129 once Strata is published) |
+| [0025](0025-lts-and-release-lines-for-the-polyrepo.md) | LTS and release lines for the polyrepo: tiered support (core train 18/24 months, add-ons latest major), `N.x` maintenance branches per repo, backports from `main`, branch-derived dist-tags | Proposed (awaiting the project lead; supersedes the 0020 draft if accepted) |
 
 ## Adding an ADR
 

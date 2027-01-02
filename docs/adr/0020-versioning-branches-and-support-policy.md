@@ -1,6 +1,6 @@
 # ADR-0020: Laravel-style versioning: one release train, version branches per line, 18/24-month support, docs built per branch
 
-- **Status:** Proposed (awaiting project-lead approval)
+- **Status:** Proposed (awaiting project-lead approval); revised for the polyrepo by [ADR-0025](0025-lts-and-release-lines-for-the-polyrepo.md) (proposed 2027-01-01), which supersedes this draft if accepted
 - **Date:** 2026-11-14
 - **Deciders:** project lead (approval pending); drafted by the versioning agent
 - **Related:**
