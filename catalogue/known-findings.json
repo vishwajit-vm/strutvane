@@ -1,0 +1,776 @@
+{
+  "knownFindingsVersion": 1,
+  "note": "Errors from `check` that are already recorded (see src/checks/known.ts). `check --known` prints them, fails on anything not listed here, and fails on an entry that is no longer found. Regenerate with `node src/cli/catalogue.ts check --offline --docs <strutvane-docs> --record-known known-findings.json` and review the diff: every added line is drift someone accepted.",
+  "findings": [
+    {
+      "check": "docs",
+      "subject": "docs:activity-log",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:agent-tools",
+      "message": "phase is 2 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:ai",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-ai in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:api-explorer",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:auth",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:backup",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:billing",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-billing in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:browser-testing",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-browser-testing in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:charts",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:cms",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-cms in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:comments",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:create-strutvane",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:dashboards",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-crisp",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-crisp",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-design-crisp in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-glass",
+      "message": "npm name is null in the docs but @strutvane/design-glass in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-glass",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-design-glass in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-strata",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-vivid",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:design-vivid",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-design-vivid in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:feature-flags",
+      "message": "phase is 5 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:form-builder",
+      "message": "status is \"available\" in the docs but \"planned\" in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:framework",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:geo",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-geo in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:graphql",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-graphql in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:health",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:import-export",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:inspector",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:invoicing",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-invoicing in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:log-viewer",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:logs",
+      "message": "repo is https://github.com/vishwajit-vm/strutvane-logs in the docs but https://github.com/vishwajit-vm/strutvane-log-viewer in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:mail-templates",
+      "message": "phase is 6 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:mcp-server",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-mcp-server in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:media-library",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:notification-channels",
+      "message": "phase is 6 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:oauth-server",
+      "message": "phase is 5 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:observability",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:payments",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-payments in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:pdf",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:privacy",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:queue-dashboard",
+      "message": "phase is 2 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:realtime",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-realtime in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:redis",
+      "message": "phase is 2 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:resource-views",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-resource-views in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:search",
+      "message": "phase is 3 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:settings",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:social-login",
+      "message": "phase is 2 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:sso",
+      "message": "repo is null in the docs but https://github.com/vishwajit-vm/strutvane-sso in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "is on the docs Packages page but has no catalogue entry (npm @strutvane/storage); add it to source.json or remove it from the docs"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.2.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.3.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.4.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.5.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.6.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.7.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:storage",
+      "message": "versions/0.8.x/packages/storage.mdx shows a package with no catalogue entry"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:strutvane",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:tags",
+      "message": "phase is 4 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:translations",
+      "message": "status is \"available\" in the docs but \"planned\" in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:ui",
+      "message": "phase is 1 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:webhooks",
+      "message": "phase is 5 in the docs but none in the catalogue"
+    },
+    {
+      "check": "docs",
+      "subject": "docs:workflows",
+      "message": "status is \"available\" in the docs but \"planned\" in the catalogue"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/activity-log@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/agent-tools@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/api-explorer@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/backup@0.1.0",
+      "message": "strutvane.installs.env[0] (\"BACKUP_KEY\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.3",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/charts@0.1.3",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.1.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.1.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.1.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.1.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.2.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.2.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.2.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.2.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.2.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/dashboards@0.2.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.2.0-next.1",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.2.0-next.1",
+      "message": "framework range \"^0.2.0-next.0\" does not accept the current framework 0.5.9; release a version whose strutvane.compat includes it"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.3.0",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.4.0",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-crisp@0.5.0",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/design-strata@0.5.0",
+      "message": "declares catalogue fields (category, description, displayName, docs, id, kind, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/feature-flags@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/health@0.2.0-next.0",
+      "message": "strutvane.framework is not a range the installer understands (use forms like \"^0.2\", \">=0.2.0 <0.4.0\" or \"^0.2 || ^0.3\"; no pre-releases)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/health@0.2.0-next.1",
+      "message": "strutvane.framework is not a range the installer understands (use forms like \"^0.2\", \">=0.2.0 <0.4.0\" or \"^0.2 || ^0.3\"; no pre-releases)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.1.0",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.1.1",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.1.2",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.0",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/inspector@0.2.1",
+      "message": "strutvane.installs.env[0] (\"INSPECTOR_ENABLED\").description is too long (at most 120 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/log-viewer@0.1.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/mail-templates@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.0",
+      "message": "strutvane.installs.env[0] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/media-library@0.1.0",
+      "message": "strutvane.installs.env[1] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[0] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[1] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[2] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[3] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[4] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[5] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[6] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[7] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[8] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/notification-channels@0.1.0",
+      "message": "strutvane.installs.env[9] is missing"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.0",
+      "message": "strutvane.installs.env[2] (\"OAUTH_SERVER_ACCESS_TOKEN_TTL\").secret OAUTH_SERVER_ACCESS_TOKEN_TTL looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/oauth-server@0.1.0",
+      "message": "strutvane.installs.env[3] (\"OAUTH_SERVER_KEY_ROTATION_DAYS\").secret OAUTH_SERVER_KEY_ROTATION_DAYS looks like a credential; set \"secret\": true so it never gets a value in .env.example"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/observability@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/observability@0.1.1",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/observability@0.1.2",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/observability@0.1.3",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/pdf@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/privacy@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/queue-dashboard@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.1.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.1.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.1.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.1.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.1.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/search@0.1.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/settings@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.2.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.2.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.2.0-next.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.2.0-next.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.0",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.0",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.1",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.1",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.2",
+      "message": "declares catalogue fields (category, description, docs, id, tags) without \"manifestVersion\": 1; the catalogue ignores them until it is added"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/social-login@0.3.2",
+      "message": "strutvane.name is not a known field (runtime: allowConsole, commands, compat, installer, migrations, templates; catalogue: manifestVersion, id, displayName, …)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/tags@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "manifest",
+      "subject": "@strutvane/webhooks@0.1.0",
+      "message": "strutvane.description is too long (at most 60 characters)"
+    },
+    {
+      "check": "repos",
+      "subject": "strutvane-files",
+      "message": "is named by files but does not exist in vishwajit-vm (renamed or deleted?)"
+    },
+    {
+      "check": "repos",
+      "subject": "strutvane-storage",
+      "message": "is a repository in vishwajit-vm but no source.json entry names it; add one (kind \"repo\" if it is not a package)"
+    }
+  ]
+}

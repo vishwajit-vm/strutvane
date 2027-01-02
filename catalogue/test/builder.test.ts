@@ -191,6 +191,20 @@ describe('published state and the compatibility table', () => {
     ])
   })
 
+  it('skips a deprecated version whose manifest is invalid, and still fails on a listed one', () => {
+    const broken = { ...pkg('charts', { tags: ['state machines'] }), version: '0.1.1' }
+    const { index, warnings } = buildCatalogue(
+      [snap({ ...pkg('charts'), version: '0.1.2' }, { published: true }), snap(broken, { published: true, npmDeprecated: true })],
+      testHub,
+    )
+    expect(index.entries[0]?.versions.map((v) => v.version)).toEqual(['0.1.2'])
+    expect(warnings).toEqual(['test:@strutvane/charts@0.1.1: deprecated on npm, and its manifest is invalid (strutvane.tags[0]); that version is not listed'])
+    // Not deprecated: the same manifest stops the build (fail closed).
+    expect(() => buildCatalogue([snap({ ...pkg('charts'), version: '0.1.2' }, { published: true }), snap(broken, { published: true })], testHub)).toThrow(
+      /lower-case words joined by dashes/,
+    )
+  })
+
   it('warns when no version fits any known framework line', () => {
     const { warnings } = buildCatalogue([snap(pkg('future', { framework: '^9.0' }))], testHub)
     expect(warnings).toEqual(['@strutvane/future: no version works with a known framework line (0.1, 0.2)'])

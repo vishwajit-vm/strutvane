@@ -35,11 +35,15 @@ export type ListRepos = (org: string) => Promise<readonly Repo[]>
 const ghAnswerSchema = z.array(z.looseObject({ name: z.string(), isArchived: z.boolean() })).max(5_000)
 
 /**
- * `gh repo list <org>` (public and private repos the token can see; archived included). Fails
- * loudly when `gh` is missing, not signed in, or answers something unexpected.
+ * `gh repo list <org> --visibility public` (archived included). Fails loudly when `gh` is missing,
+ * not signed in, or answers something unexpected.
+ *
+ * Public repositories only: the recorded list is committed to this public repo, and a maintainer's
+ * login also sees the org's private repositories, whose names must not be published. Every
+ * Strutvane package repo is public, so the check loses nothing.
  */
 export const listReposWithGh: ListRepos = async (org) => {
-  const { stdout } = await run('gh', ['repo', 'list', org, '--limit', '5000', '--json', 'name,isArchived'], {
+  const { stdout } = await run('gh', ['repo', 'list', org, '--visibility', 'public', '--limit', '5000', '--json', 'name,isArchived'], {
     timeout: 60_000,
     maxBuffer: 16 * 1024 * 1024,
     windowsHide: true,

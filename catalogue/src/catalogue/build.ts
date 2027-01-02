@@ -8,7 +8,8 @@
  *   written in a fixed order, no timestamps. Input order never matters.
  * - **Fail closed:** one invalid manifest stops the whole build with {@link CatalogueBuildError},
  *   naming every package and every problem. A half-built catalogue would silently drop a package
- *   from every installer in the world.
+ *   from every installer in the world. The one exception is a version npm has deprecated: it is
+ *   never listed, so an invalid manifest there is a warning (how a broken release is retired).
  * - **Verified is earned:** only a conformance results file for that exact version, with every
  *   required kit passed, sets `verified` (`conformance.ts`).
  *
@@ -82,6 +83,15 @@ export function buildCatalogue(snapshots: readonly VersionSnapshot[], hub: HubCo
       const onlyMissing = result.problems.length === 1 && result.problems[0]?.path === 'strutvane' && result.problems[0].message.startsWith('is missing')
       if (onlyMissing && snapshot.published) {
         warnings.push(`${snapshot.source}: no strutvane manifest; that version is not listed`)
+        continue
+      }
+      // A version npm has deprecated is never listed (below), so its manifest cannot reach the
+      // index: an invalid one is reported, not fatal. This is how a package retires a release
+      // whose manifest can't be fixed (npm versions are immutable): release a fixed version, then
+      // `npm deprecate` the old ones. `check` still reports their problems.
+      if (snapshot.npmDeprecated === true && snapshot.published) {
+        const where = [...new Set(result.problems.map((problem) => problem.path))].join(', ')
+        warnings.push(`${snapshot.source}: deprecated on npm, and its manifest is invalid (${where}); that version is not listed`)
         continue
       }
       for (const problem of result.problems) {

@@ -1,5 +1,31 @@
 # NEXT: hub `catalogue/` (branch `feat/catalogue`)
 
+## `catalogue/0102-land` (2027-01-02, agent for the account A coordinator): lands the tool on hub `main`
+
+Brings #107 (`catalogue/1229-released-addons`) and #118 (`catalogue/1229-strata`) onto `main` as one
+PR (merge commit; the only conflict was decision #130 in `spikes/CONSISTENCY-2026-11-15.md`).
+
+- **Offline CI was red on `check`:** 183 errors, none of them fixable in the hub: immutable npm
+  releases with long descriptions or catalogue fields without `manifestVersion` (90 unique), the docs
+  site's package data (62), the repo snapshot. New `known-findings.json` + `check --known`
+  (`src/checks/known.ts`): recorded errors are printed apart, anything new fails, and a recorded entry
+  that is no longer found fails too, so the file only shrinks. 154 entries recorded with the docs at
+  strutvane-docs `main` 74826e7. The builder's fail-closed rules don't read it.
+- **Repo snapshot:** `gh repo list --visibility public` (a maintainer's login also lists private
+  repos, which must not land in this public snapshot); refreshed: design-strata is there now.
+  `strutvane-files` was renamed to `strutvane-storage` (repo description: `@strutvane/storage`);
+  the source still says files / strutvane-files. Recorded as two known findings: someone must
+  decide the source entry (rename the package, or a new one).
+- **Builder:** a version npm has deprecated is never listed, so an invalid manifest there is now a
+  warning, not fatal. Needed because workflows 0.1.0–0.1.3 can never become valid: after 0.1.4
+  is live they must be deprecated (the lead, with 2FA) or the build stays red. Not deprecated, an
+  invalid release still fails the build (test in `builder.test.ts`).
+- **Source:** form-builder (`content`), translations (`data`) and workflows (`back-office`) are
+  `released` since `0.5`, categories as their packages publish them; `framework` = each 0.1.0's
+  range. Needs the live npm snapshot, which today fails the build on notification-channels 0.1.4
+  (category `communication`) and workflows 0.1.0–0.1.3. Fixes: notification-channels#29 (0.1.5)
+  and workflows#23 (0.1.4).
+
 ## `catalogue/1229-strata` (2026-12-29, agent for the account A coordinator): PR into `catalogue/1229-released-addons`, not merged
 
 Goal: the Strata default switch (ADR-0024, RFC-0028 §4) takes Strata's catalogue entry from this source,

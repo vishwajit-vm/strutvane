@@ -87,6 +87,10 @@
       "archived": false
     },
     {
+      "name": "strutvane-design-strata",
+      "archived": false
+    },
+    {
       "name": "strutvane-design-vivid",
       "archived": false
     },
@@ -100,10 +104,6 @@
     },
     {
       "name": "strutvane-feature-flags",
-      "archived": false
-    },
-    {
-      "name": "strutvane-files",
       "archived": false
     },
     {
@@ -216,6 +216,10 @@
     },
     {
       "name": "strutvane-sso",
+      "archived": false
+    },
+    {
+      "name": "strutvane-storage",
       "archived": false
     },
     {

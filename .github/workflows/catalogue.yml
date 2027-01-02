@@ -4,7 +4,9 @@
 #   offline  Pull requests and pushes that touch the catalogue. No registry calls: it replays the
 #            recorded npm and GitHub state in catalogue/snapshots/, so the result is deterministic.
 #            Typecheck + tests, then "catalogue.json is exactly what source.json builds", then
-#            every check (manifest conformance, npm, repos, docs drift).
+#            every check (manifest conformance, npm, repos, docs drift). Drift that is already
+#            recorded in catalogue/known-findings.json is printed but not counted; anything new,
+#            and any recorded entry that is no longer found, fails the job (src/checks/known.ts).
 #   online   Nightly and on demand. Reads npm and the org's repo list live, rebuilds
 #            catalogue.json and the snapshots, runs every check, and commits the files only when
 #            they changed AND the repo variable CATALOGUE_AUTOCOMMIT is "true" (off until the
@@ -87,8 +89,8 @@ jobs:
       - name: catalogue.json is exactly what source.json and the npm snapshot build
         run: node src/cli/catalogue.ts build --offline --check
 
-      - name: Drift checks (manifests, npm, repos, docs) against the recorded snapshots
-        run: node src/cli/catalogue.ts check --offline --docs ../_docs
+      - name: Drift checks (manifests, npm, repos, docs) against the recorded snapshots; fails on new drift
+        run: node src/cli/catalogue.ts check --offline --docs ../_docs --known known-findings.json
 
   online:
     name: online (live npm + GitHub, nightly)
@@ -135,7 +137,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node src/cli/catalogue.ts check --docs ../_docs
+        run: node src/cli/catalogue.ts check --docs ../_docs --known known-findings.json
 
       - name: Commit the refreshed index (only when it changed and CATALOGUE_AUTOCOMMIT is true)
         env:

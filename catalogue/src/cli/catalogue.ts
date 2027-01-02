@@ -5,7 +5,8 @@
  * node src/cli/catalogue.ts build                     # read npm, record snapshots/npm.json, write catalogue.json
  * node src/cli/catalogue.ts build --offline --check   # PR CI: replay snapshots/npm.json; fail if catalogue.json is stale
  * node src/cli/catalogue.ts check --docs <dir>        # read the org's repos (gh), record snapshots/repos.json, run every check
- * node src/cli/catalogue.ts check --offline --docs <dir>
+ * node src/cli/catalogue.ts check --offline --docs <dir> --known known-findings.json   # PR CI: fail only on new drift
+ * node src/cli/catalogue.ts check --offline --docs <dir> --record-known known-findings.json
  * node src/cli/catalogue.ts check-manifest <package.json> [--framework 0.2.0-next.1]
  * ```
  *
@@ -21,6 +22,7 @@ import { CatalogueBuildError, serializeCatalogue } from '../catalogue/build.ts'
 import { checkBlock } from '../checks/manifest-block.ts'
 import { checkDocs, readDocsPackages } from '../checks/docs.ts'
 import { formatFindings, type Finding } from '../checks/findings.ts'
+import { applyKnown, formatKnown, knownFindingsFileSchema, recordKnown } from '../checks/known.ts'
 import { checkNpm } from '../checks/npm-state.ts'
 import { checkRepos } from '../checks/repos.ts'
 import { fetchPackumentOverHttp, npmSnapshotSchema, readNpm, serializeSnapshot, type NpmSnapshot } from '../live/npm.ts'
@@ -153,9 +155,12 @@ async function check(args: readonly string[]): Promise<number> {
       source: { type: 'string', default: 'source.json' },
       'npm-snapshot': { type: 'string', default: 'snapshots/npm.json' },
       'repos-snapshot': { type: 'string', default: 'snapshots/repos.json' },
+      known: { type: 'string' },
+      'record-known': { type: 'string' },
     },
     strict: true,
   })
+  if (values.known !== undefined && values['record-known'] !== undefined) throw new UsageError('use either --known or --record-known, not both')
   const source = await loadSource(resolve(root, values.source))
   // npm is always read from the snapshot here: the online `build` refreshes it first, so build
   // and check judge the very same registry state.
@@ -166,6 +171,23 @@ async function check(args: readonly string[]): Promise<number> {
     out('docs check skipped (pass --docs <strutvane-docs checkout> to run it)')
   } else {
     findings.push(...checkDocs(source, await readDocsPackages(resolve(process.cwd(), values.docs))))
+  }
+  if (values['record-known'] !== undefined) {
+    const file = recordKnown(findings)
+    const path = resolve(root, values['record-known'])
+    const changed = await writeIfChanged(path, `${JSON.stringify(file, null, 2)}\n`)
+    out(`${changed ? 'Wrote' : 'Unchanged:'} ${relative(path)}: ${file.findings.length} known findings. Review the diff: every added line is drift someone accepts.`)
+    return 0
+  }
+  if (values.known !== undefined) {
+    const path = resolve(root, values.known)
+    const parsed = knownFindingsFileSchema.safeParse(await readJson(path, 'The known findings file'))
+    if (!parsed.success) throw new UsageError(`The known findings file (${path}) is malformed: ${parsed.error.issues[0]?.message ?? 'unknown problem'}`)
+    const split = applyKnown(findings, parsed.data.findings)
+    out(formatFindings(split.findings))
+    const known = formatKnown(split.known)
+    if (known !== '') out(known)
+    return split.findings.some((finding) => finding.severity === 'error') ? 1 : 0
   }
   out(formatFindings(findings))
   return findings.some((finding) => finding.severity === 'error') ? 1 : 0
