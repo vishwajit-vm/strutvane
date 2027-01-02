@@ -28,6 +28,12 @@ PR (merge commit; the only conflict was decision #130 in `spikes/CONSISTENCY-202
   `catalogue.json`: 50 packages (37 published), 6 in history; the four old workflows versions are
   skipped with a warning. 33 published entries accept framework 0.8 (every published add-on and
   design except crisp and vivid, whose newest releases don't accept 0.8 yet).
+- **Refreshed 2027-01-02 (design patches):** design-crisp 0.5.3 and design-vivid 0.6.1 are live and
+  accept framework 0.8. The live `build` now lists 35 published entries for 0.8 (every published
+  add-on and all three designs). `known-findings.json` stays at 309 (against strutvane-docs `main`
+  a306ba1): crisp 0.5.2's and vivid 0.6.0's "range does not accept framework 0.8" are gone, replaced
+  by 0.5.3's and 0.6.1's "catalogue fields without manifestVersion" (the same finding every earlier
+  design release has). Nothing else changed.
 - `known-findings.json` on the live snapshot: 309 entries (manifest 248, docs 59, repos 2), against
   strutvane-docs `main` a306ba1. The last re-record swapped one entry: design-strata 0.5.3's "range does
   not accept framework 0.8" (0.5.4 accepts it) for 0.5.4's "catalogue fields without manifestVersion"

@@ -2490,11 +2490,35 @@
     },
     "@strutvane/design-crisp": {
       "distTags": {
-        "latest": "0.5.2",
+        "latest": "0.5.3",
         "next": "0.2.0-next.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.5.3": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.5.0 || ^0.6.0",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "crisp",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-crisp#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "default",
+              "minimal",
+              "dense",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0",
+            "category": "design",
+            "description": "Clean, minimal and business-first (recommended).",
+            "displayName": "Crisp"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-crisp.git"
+        },
         "0.5.2": {
           "peerDependencies": {
             "@strutvane/ui": "^0.5.0 || ^0.6.0",
@@ -2786,11 +2810,35 @@
     },
     "@strutvane/design-vivid": {
       "distTags": {
-        "latest": "0.6.0",
+        "latest": "0.6.1",
         "next": "0.2.0-next.1",
         "reserved": "0.0.0-reserved.0"
       },
       "versions": {
+        "0.6.1": {
+          "peerDependencies": {
+            "@strutvane/ui": "^0.6.0",
+            "react": "^19.2.0"
+          },
+          "strutvane": {
+            "id": "vivid",
+            "docs": "https://github.com/vishwajit-vm/strutvane-design-vivid#readme",
+            "kind": "design",
+            "tags": [
+              "design",
+              "colourful",
+              "modern",
+              "gradient",
+              "light",
+              "dark"
+            ],
+            "compat": "^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0",
+            "category": "design",
+            "description": "Colourful, modern dashboards: soft-shadow cards, gradient charts and an icon rail.",
+            "displayName": "Vivid"
+          },
+          "repository": "git+https://github.com/vishwajit-vm/strutvane-design-vivid.git"
+        },
         "0.6.0": {
           "peerDependencies": {
             "@strutvane/ui": "^0.6.0",
