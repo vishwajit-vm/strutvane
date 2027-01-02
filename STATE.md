@@ -7,7 +7,27 @@
 > - **Run `node scripts/state-check.mjs` at the start of every session and before reporting status.** It fails if any repo has uncommitted or unpushed work, or if this file names a commit that doesn't exist.
 > - Details live elsewhere and are linked, not copied: decisions in `spikes/CONSISTENCY-2026-11-15.md`, the plan in `docs/21-delivery-plan.md`, rules in `docs/19-production-readiness.md`, each branch's `NEXT.md`.
 
-_Last updated: 2027-01-01 ~12:50 IST — **day run 1 Jan** (the lead: cap 50% weekly, strict; "keep working, don't sit idle"; weekly ~28% at this save). Versions checked with `npm view <pkg>@<v> gitHead` (= the merge commit) and `gh release view`; PRs with `gh pr view`._
+_Last updated: 2027-01-02 ~16:10 IST — **framework 0.8 train, 2 Jan** (the lead: cap 60% weekly, strict; weekly 46% at this save). Versions checked with `npm view <pkg>@<v> gitHead` and `gh release view`; PRs with `gh pr view`._
+- **Live on npm (the lead approved), each with a GitHub Release:**
+  - **framework 0.8.0** (265504c: RFC-0046 resource API extras, related data, RFC-0048 storage parity).
+  - 31 packages that accept framework 0.8: auth 0.5.11, ui 0.6.3, activity-log 0.1.5, agent-tools 0.1.3, api-explorer 0.1.6, backup 0.1.4, charts 0.3.1, comments 0.1.4, dashboards 0.3.5, feature-flags 0.1.4, form-builder 0.1.3, health 0.2.4, import-export 0.2.1, inspector 0.2.5, log-viewer 0.1.4, mail-templates 0.1.4, media-library 0.1.6, notification-channels 0.1.5 (category `integrations`), oauth-server 0.1.4, observability 0.1.6, pdf 0.1.5, privacy 0.2.1, queue-dashboard 0.1.4, redis 0.2.5, search 0.2.3, settings 0.1.4, social-login 0.3.5, tags 0.1.4, translations 0.1.3, webhooks 0.1.5, workflows 0.1.4 (0.1.0–0.1.3 deprecated by the lead: their manifests broke the catalogue build).
+  - Designs: design-strata 0.5.4, design-crisp 0.5.3, design-vivid 0.6.1. All three accept 0.8 and fix the ui 0.6 switcher/user-menu popups (design-strata#31).
+  - **create-strutvane 0.6.0** (6c9d9d9): new apps start on framework 0.8, with **Strata as the default design**. Checked by the coordinator from npm: `npm create strutvane@latest smoke-app -- --db sqlite --no-docker --yes` installed framework 0.8.0, auth 0.5.11, ui 0.6.3 and design-strata 0.5.4; `/up` answered 200; the app's tests passed 4/4.
+- **Merged:**
+  - strutvane-skeleton#42: a CHANGELOG rebuilt from history, plus Changesets.
+  - strutvane-skeleton#45: skeleton 0.4.0 on framework 0.8.
+  - strutvane-tooling#24: the CI changeset check (`check-changeset.mjs`), synced to 38 repos. storage#27 and resource-views#7 are held until their first releases.
+  - hub#140: the package catalogue tool is now on main (it replaces #107, #118, #59).
+  - hub#141: the catalogue lists 35 packages for framework 0.8.
+  - create-strutvane#64 and #65.
+- **Hospital test app** (`C:\personal_projects\strutvane-hms`, local): on framework 0.8 with every package at `latest`, running at localhost:3000. Results are in `UPGRADE-0.8.md` *(agent-reported)*. Issues filed: design-strata#31 (fixed), framework#210 (no per-tenant scheduled work, so prunes do nothing under RLS), ui#60, tooling#25.
+- **Still open:**
+  - storage 0.1.0 (npm 403, support ticket #5246631; the trusted publisher's pending validation expires 3 Jan 19:08 IST);
+  - resource-views first release (the lead's trusted publisher);
+  - the lead's decisions: RFC-0047 GraphQL (hub#134), ADR-0025 (hub#124), UX RFC outlines R1–R5, auth#72;
+  - the catalogue source still names `files`/`strutvane-files` for storage.
+
+_Previous update: 2027-01-01 ~12:50 IST — **day run 1 Jan** (the lead: cap 50% weekly, strict; "keep working, don't sit idle"; weekly ~28% at this save). Versions checked with `npm view <pkg>@<v> gitHead` (= the merge commit) and `gh release view`; PRs with `gh pr view`._
 - **Live on npm since the 06:15 update (the lead approved), each with a GitHub Release:** every one of the 32 versions staged at 06:15 (framework 0.6.1, the three designs, the 28 add-on patches); auth 0.5.9; ui 0.6.0; pdf 0.1.3; then ~11:00 IST api-explorer 0.1.4, dashboards 0.3.2, media-library 0.1.4, design-strata 0.5.2, import-export 0.1.2, and ~12:30 IST **framework 0.6.2** (2a86dc1: #178 `dev --port`, #179 planned commands, #180 factory sequences, #182 belongsTo any key, #183 signed links for private disks). `rel-check.sh` found no live version without a Release (framework v0.6.2 created after it ran).
 - **Author credit and trademark (the lead's request, 1 Jan):** `chore/author-credit` merged in every non-archived repo: LICENSE holder "Vishwajit Mall", package.json `author` (name, email, GitHub URL), a README "Author" section, `TRADEMARKS.md` (Strutvane™ as an unregistered mark, never ®), docs-site footer, tooling/new-package templates. Generated-app templates untouched on purpose (skeleton#38, create-strutvane#58 touch only the repo's own README/TRADEMARKS/package.json).
 - **Demo app `my-app-strata-32ee67`:** the lead saw it "not working": the `app` container only runs `sleep infinity`, and the server runs only while `npm run dev` runs (stopped at the 31 Dec stop). Filed skeleton#39 (Docker Desktop shows a running app with a dead port). The lead then asked to clean it: `node strut services:destroy --yes` removed its containers, volumes and network (files kept).
