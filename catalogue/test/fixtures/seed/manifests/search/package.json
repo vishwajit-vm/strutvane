@@ -1,0 +1,83 @@
+{
+  "name": "@strutvane/search",
+  "version": "0.1.0",
+  "description": "Search: the database (no server), Meilisearch or Typesense",
+  "license": "MIT",
+  "type": "module",
+  "peerDependencies": {
+    "@strutvane/framework": "^1.0"
+  },
+  "strutvane": {
+    "manifestVersion": 1,
+    "id": "search",
+    "displayName": "Search",
+    "description": "Search: the database (no server), Meilisearch or Typesense",
+    "category": "data",
+    "tags": [
+      "full-text",
+      "database",
+      "meilisearch",
+      "typesense"
+    ],
+    "kind": "package",
+    "popular": true,
+    "docs": "https://github.com/vishwajit-vm/strutvane-search#readme",
+    "framework": "^1.0",
+    "installs": {
+      "config": [
+        "config/search.ts"
+      ],
+      "env": [
+        {
+          "key": "SEARCH_DRIVER",
+          "description": "Search engine: database (no server), meilisearch or typesense",
+          "secret": false,
+          "example": "database"
+        },
+        {
+          "key": "MEILISEARCH_HOST",
+          "description": "Meilisearch URL (only with SEARCH_DRIVER=meilisearch)",
+          "secret": false,
+          "example": "http://127.0.0.1:7700"
+        },
+        {
+          "key": "MEILISEARCH_KEY",
+          "description": "Meilisearch admin key (only with SEARCH_DRIVER=meilisearch)",
+          "secret": true
+        }
+      ],
+      "commands": [
+        {
+          "name": "search:import",
+          "description": "Index every searchable record"
+        },
+        {
+          "name": "search:flush",
+          "description": "Empty the search index"
+        }
+      ]
+    },
+    "questions": [
+      {
+        "id": "engine",
+        "type": "select",
+        "label": "Search: which engine?",
+        "choices": [
+          {
+            "value": "database",
+            "label": "The database (no server needed)"
+          },
+          {
+            "value": "meilisearch",
+            "label": "Meilisearch"
+          },
+          {
+            "value": "typesense",
+            "label": "Typesense"
+          }
+        ],
+        "default": "database"
+      }
+    ]
+  }
+}
